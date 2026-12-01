@@ -1,8 +1,22 @@
-VerdantPulse is an open-source, offline-first Android app built for speed, clarity, and privacy.
+VerdantPulse is an offline plant watering tracker with no ads, no mandatory account, and no recurring subscription wall — a calm, botanical Planta alternative free and offline for Android.
 
-Features:
-- Works 100% offline with zero account required
-- Zero ads, zero analytics, zero tracking
-- Modern Material 3 design with dark mode
+Built like a sunlit herbarium notebook, VerdantPulse pairs a real-time ambient plant light meter (Lux & Foot-Candles) with a seasonal evapotranspiration watering calculator and 207+ offline houseplant care cards.
 
-Open source under an OSI-approved license.
+FREE FOREVER — 100% OFFLINE, ZERO ADS
+• Unlimited Houseplant Inventory: Track custom pot material (terracotta, glazed ceramic, plastic, self-watering), pot size, substrate mix, room tags, and soil-dryness rules.
+• Seasonal Evapotranspiration Calculator: Automatically adjusts watering cadence by season (Spring/Summer/Autumn/Winter + Southern Hemisphere), pot porosity, soil drainage, and room microclimate.
+• Live Plant Light Meter (Lux & FC): Uses your device's ambient light sensor (TYPE_LIGHT) to measure foot-candles and classify Low, Medium, Bright Indirect, and Direct Sun zones — with instant suitability checks for your plants and zero camera uploads.
+• 207+ Bundled Offline Species Cards: Instant search and filters for Pet-Safe plants, light zones, watering cadence, humidity ranges, and toxicity alerts.
+• Today's Care Queue + Native Android Superpowers: One-tap Water & Snooze (+2d), Jetpack Glance Home Screen Widget with 1-tap Mark Watered, Quick Settings Tile ('Quick Lux Meter'), and App Shortcuts ('Measure Light', 'Log Watering').
+• Full Data Ownership: One-tap offline JSON backup and restore with zero cloud lock-in.
+
+PRO CONSERVATORY STUDIO (LOCAL PREVIEW BUILT-IN)
+• Propagation & Growth Studio: Log cutting milestones in water, sphagnum, perlite, or LECA with rooting velocity (mm/day) and a side-by-side growth comparison slider.
+• Smart NPK Fertilizer & Repotting Planner: Seasonal dilution schedules with automatic winter dormancy auto-pause and root-bound repotting alerts.
+• Multi-Room Microclimate Matrix: Link measured room lux and humidity readings to automatically flag misplaced plants and suggest better rooms.
+• Plant-Sitter PDF & PNG Care Sheet Generator: Create printable room-by-room watering guides and botanical care cards with pet-toxicity flags for travel.
+
+PRIVACY & OPEN SOURCE GUARANTEE
+• Zero ads, zero analytics, zero trackers.
+• Zero INTERNET permission required in the FOSS build.
+• 100% local Room & DataStore storage — your gardening journal stays on your device.

@@ -22,11 +22,20 @@
 -keepclassmembers class <1> {
     static <1>$Companion Companion;
 }
+-keep @kotlinx.serialization.Serializable class io.appfactory.verdantpulse.domain.model.** { *; }
 
-# Room & domain models
+# Room database, entities, DAOs, and TypeConverters
 -keep class * extends androidx.room.RoomDatabase
 -keep @androidx.room.Entity class * { *; }
 -keep @androidx.room.Dao class * { *; }
+-keep class io.appfactory.verdantpulse.data.local.PlantEnumConverters { *; }
+-keep class io.appfactory.verdantpulse.data.local.ConservatoryEnumConverters { *; }
+
+# Jetpack Glance AppWidget, ActionCallbacks & Quick Settings Tile
+-keep class * extends androidx.glance.appwidget.GlanceAppWidget { <init>(); }
+-keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
+-keep class io.appfactory.verdantpulse.platform.tile.QuickLuxTileService { *; }
 
 # Coroutines
 -dontwarn kotlinx.coroutines.debug.**
