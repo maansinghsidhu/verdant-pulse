@@ -2,7 +2,9 @@ package io.appfactory.verdantpulse.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -10,26 +12,84 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 
-// Replace these starter tokens with your bespoke palette from docs/DESIGN_IDENTITY.md
-private val LightColors =
+private val HerbariumLightColors =
     lightColorScheme(
-        primary = Color(0xFF1F5E5B),
-        onPrimary = Color(0xFFFFFFFF),
-        surface = Color(0xFFFBF9F5),
-        onSurface = Color(0xFF191C1B),
+        primary = ChlorophyllSage,
+        onPrimary = Color.White,
+        primaryContainer = ChlorophyllContainer,
+        onPrimaryContainer = OnChlorophyllContainer,
+        secondary = TerracottaClay,
+        onSecondary = Color.White,
+        secondaryContainer = TerracottaContainer,
+        onSecondaryContainer = OnTerracottaContainer,
+        tertiary = SunbeamOchre,
+        onTertiary = Color.White,
+        tertiaryContainer = SunbeamContainer,
+        onTertiaryContainer = OnSunbeamContainer,
+        background = LinenBackground,
+        onBackground = InkMoss,
+        surface = LinenBackground,
+        onSurface = InkMoss,
+        surfaceVariant = LinenSurfaceContainer,
+        onSurfaceVariant = InkMossVariant,
+        surfaceContainerLowest = Color(0xFFFDFBF6),
+        surfaceContainerLow = LinenSurfaceLow,
+        surfaceContainer = LinenSurfaceContainer,
+        surfaceContainerHigh = LinenSurfaceHigh,
+        surfaceContainerHighest = Color(0xFFDCD2BC),
+        outline = PressedPaperOutline,
+        outlineVariant = PressedPaperHairline,
+        error = RustError,
+        onError = Color.White,
+        errorContainer = RustErrorContainer,
+        onErrorContainer = Color(0xFF410E0B),
     )
 
-private val DarkColors =
+private val GreenhouseDarkColors =
     darkColorScheme(
-        primary = Color(0xFF7FD5CE),
-        onPrimary = Color(0xFF003734),
-        surface = Color(0xFF111413),
-        onSurface = Color(0xFFE1E3E1),
+        primary = LuminousLeaf,
+        onPrimary = OnLuminousLeaf,
+        primaryContainer = DeepLeafContainer,
+        onPrimaryContainer = OnDeepLeafContainer,
+        secondary = WarmTerracotta,
+        onSecondary = OnWarmTerracotta,
+        secondaryContainer = DeepTerracottaContainer,
+        onSecondaryContainer = OnDeepTerracottaContainer,
+        tertiary = GoldenPollen,
+        onTertiary = OnGoldenPollen,
+        tertiaryContainer = DeepPollenContainer,
+        onTertiaryContainer = OnDeepPollenContainer,
+        background = GreenhouseBackground,
+        onBackground = WarmHerbariumCream,
+        surface = GreenhouseBackground,
+        onSurface = WarmHerbariumCream,
+        surfaceVariant = GreenhouseSurfaceContainer,
+        onSurfaceVariant = MutedSageText,
+        surfaceContainerLowest = Color(0xFF0A120E),
+        surfaceContainerLow = GreenhouseSurfaceLow,
+        surfaceContainer = GreenhouseSurfaceContainer,
+        surfaceContainerHigh = GreenhouseSurfaceHigh,
+        surfaceContainerHighest = Color(0xFF293E33),
+        outline = MossOutline,
+        outlineVariant = MossHairline,
+        error = DarkRustError,
+        onError = Color(0xFF410E0B),
+        errorContainer = DarkRustErrorContainer,
+        onErrorContainer = Color(0xFFFFDAD6),
+    )
+
+val VerdantShapes =
+    Shapes(
+        small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(20.dp),
+        large = RoundedCornerShape(26.dp),
+        extraLarge = RoundedCornerShape(32.dp),
     )
 
 @Composable
-fun AppFactoryTheme(
+fun VerdantPulseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
@@ -40,12 +100,25 @@ fun AppFactoryTheme(
                 val context = LocalContext.current
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             }
-            darkTheme -> DarkColors
-            else -> LightColors
+            darkTheme -> GreenhouseDarkColors
+            else -> HerbariumLightColors
         }
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = VerdantTypography,
+        shapes = VerdantShapes,
         content = content,
     )
 }
+
+@Composable
+fun AppFactoryTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
+    content: @Composable () -> Unit,
+) = VerdantPulseTheme(
+    darkTheme = darkTheme,
+    dynamicColor = dynamicColor,
+    content = content,
+)

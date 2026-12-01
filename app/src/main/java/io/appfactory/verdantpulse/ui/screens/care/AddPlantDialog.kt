@@ -1,0 +1,271 @@
+package io.appfactory.verdantpulse.ui.screens.care
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.data.repository.AddPlantRequest
+import io.appfactory.verdantpulse.domain.model.PlantSpecies
+import io.appfactory.verdantpulse.domain.model.PotMaterial
+import io.appfactory.verdantpulse.domain.model.PotSize
+import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
+import io.appfactory.verdantpulse.domain.model.SubstrateType
+import io.appfactory.verdantpulse.domain.model.WindowDirection
+
+private fun defaultRoom(): RoomMicroclimate = RoomMicroclimate(
+    id = "room-default",
+    name = "Living Room",
+    windowDirection = WindowDirection.EAST,
+    measuredLux = 2_400f,
+    measuredFootCandles = 223f,
+    humidityPercent = 50,
+    tempCelsius = 22f,
+    lastMeasuredEpochMillis = 0L,
+)
+
+@Composable
+fun AddPlantDialog(
+    rooms: List<RoomMicroclimate>,
+    speciesCatalog: List<PlantSpecies>,
+    initialSpecies: PlantSpecies?,
+    onDismiss: () -> Unit,
+    onSave: (AddPlantRequest) -> Unit,
+) {
+    var selectedSpecies by remember(initialSpecies) { mutableStateOf(initialSpecies) }
+    var nickname by remember(initialSpecies) { mutableStateOf(initialSpecies?.commonName.orEmpty()) }
+    var selectedRoom by remember(rooms) { mutableStateOf(rooms.firstOrNull() ?: defaultRoom()) }
+    var potMaterial by remember { mutableStateOf(PotMaterial.TERRACOTTA) }
+    var potSize by remember { mutableStateOf(PotSize.MEDIUM) }
+    var substrate by remember(initialSpecies) {
+        mutableStateOf(initialSpecies?.recommendedSubstrate ?: SubstrateType.ALL_PURPOSE_PEAT)
+    }
+    var baseDays by remember(initialSpecies) { mutableIntStateOf(initialSpecies?.baseWateringDays ?: 8) }
+    var mistingEnabled by remember(initialSpecies) { mutableStateOf(initialSpecies?.mistingBeneficial ?: false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.testTag("dialog_add_plant"),
+        title = { Text(text = "Add Houseplant", style = MaterialTheme.typography.headlineSmall) },
+        text = {
+            AddPlantFormBody(
+                nickname = nickname,
+                onNicknameChange = { nickname = it },
+                speciesCatalog = speciesCatalog,
+                selectedSpecies = selectedSpecies,
+                onSelectSpecies = { sp ->
+                    selectedSpecies = sp
+                    if (nickname.isBlank()) nickname = sp.commonName
+                    baseDays = sp.baseWateringDays
+                    substrate = sp.recommendedSubstrate
+                    mistingEnabled = sp.mistingBeneficial
+                },
+                rooms = rooms,
+                selectedRoom = selectedRoom,
+                onSelectRoom = { selectedRoom = it },
+                potMaterial = potMaterial,
+                onSelectPotMaterial = { potMaterial = it },
+                potSize = potSize,
+                onSelectPotSize = { potSize = it },
+                baseDays = baseDays,
+                onBaseDaysChange = { baseDays = it.coerceIn(2, 45) },
+                mistingEnabled = mistingEnabled,
+                onMistingChange = { mistingEnabled = it },
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSave(
+                        AddPlantRequest(
+                            nickname = nickname.ifBlank { selectedSpecies?.commonName ?: "My Houseplant" },
+                            species = selectedSpecies,
+                            room = selectedRoom,
+                            potMaterial = potMaterial,
+                            potSize = potSize,
+                            substrate = substrate,
+                            baseWateringDays = baseDays,
+                            mistingEnabled = mistingEnabled,
+                        ),
+                    )
+                },
+                modifier = Modifier.testTag("btn_save_plant"),
+            ) {
+                Text("Save Plant")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun AddPlantFormBody(
+    nickname: String,
+    onNicknameChange: (String) -> Unit,
+    speciesCatalog: List<PlantSpecies>,
+    selectedSpecies: PlantSpecies?,
+    onSelectSpecies: (PlantSpecies) -> Unit,
+    rooms: List<RoomMicroclimate>,
+    selectedRoom: RoomMicroclimate,
+    onSelectRoom: (RoomMicroclimate) -> Unit,
+    potMaterial: PotMaterial,
+    onSelectPotMaterial: (PotMaterial) -> Unit,
+    potSize: PotSize,
+    onSelectPotSize: (PotSize) -> Unit,
+    baseDays: Int,
+    onBaseDaysChange: (Int) -> Unit,
+    mistingEnabled: Boolean,
+    onMistingChange: (Boolean) -> Unit,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        OutlinedTextField(
+            value = nickname,
+            onValueChange = onNicknameChange,
+            label = { Text("Plant nickname") },
+            placeholder = { Text("e.g. Sunroom Fiddle Leaf") },
+            singleLine = true,
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("input_plant_nickname"),
+        )
+        QuickSpeciesPickerRow(speciesCatalog.take(8), selectedSpecies, onSelectSpecies)
+        RoomSelectorRow(rooms, selectedRoom, onSelectRoom)
+        PotMaterialSelectorRow(potMaterial, onSelectPotMaterial)
+        PotSizeSelectorRow(potSize, onSelectPotSize)
+        WateringDaysRow(baseDays, onBaseDaysChange)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Misting reminders", style = MaterialTheme.typography.bodyMedium)
+            Switch(checked = mistingEnabled, onCheckedChange = onMistingChange)
+        }
+    }
+}
+
+@Composable
+private fun QuickSpeciesPickerRow(
+    speciesCatalog: List<PlantSpecies>,
+    selected: PlantSpecies?,
+    onSelect: (PlantSpecies) -> Unit,
+) {
+    if (speciesCatalog.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Species preset (optional)", style = MaterialTheme.typography.labelMedium)
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            speciesCatalog.forEach { sp ->
+                FilterChip(
+                    selected = selected?.id == sp.id,
+                    onClick = { onSelect(sp) },
+                    label = { Text(sp.commonName) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoomSelectorRow(
+    rooms: List<RoomMicroclimate>,
+    selected: RoomMicroclimate,
+    onSelect: (RoomMicroclimate) -> Unit,
+) {
+    if (rooms.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Room", style = MaterialTheme.typography.labelMedium)
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            rooms.forEach { room ->
+                FilterChip(
+                    selected = selected.id == room.id,
+                    onClick = { onSelect(room) },
+                    label = { Text(room.name) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PotMaterialSelectorRow(selected: PotMaterial, onSelect: (PotMaterial) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Pot material", style = MaterialTheme.typography.labelMedium)
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            PotMaterial.entries.forEach { mat ->
+                FilterChip(
+                    selected = selected == mat,
+                    onClick = { onSelect(mat) },
+                    label = { Text(mat.label) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PotSizeSelectorRow(selected: PotSize, onSelect: (PotSize) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Pot size", style = MaterialTheme.typography.labelMedium)
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            PotSize.entries.forEach { size ->
+                FilterChip(
+                    selected = selected == size,
+                    onClick = { onSelect(size) },
+                    label = { Text("${size.label} (${size.inchesLabel})") },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Base watering interval", style = MaterialTheme.typography.bodyMedium)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { onChange(baseDays - 1) }) { Text("−") }
+            Text("${baseDays}d", style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = { onChange(baseDays + 1) }) { Text("+") }
+        }
+    }
+}

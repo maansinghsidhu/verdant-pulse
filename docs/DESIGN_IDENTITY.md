@@ -1,10 +1,34 @@
 # Design Identity — VerdantPulse
 
-Complete this brief **before** implementing UI screens (see `.agents/skills/android-design-craft/SKILL.md`).
-
-- **Archetype**: (Editorial Ink / Tactile Instrument / Organic Calm / Swiss Utility / Vivid Expressive / Darkroom Studio)
-- **Brand Mood**:
+- **Archetype**: Botanical Herbarium & Terracotta Greenhouse (*Organic Calm* + *Editorial Ink* tactile instrumentation)
+- **Brand Mood**: Calm, sunlit conservatory notebook — unbleached archival linen paper, kiln-fired terracotta pots, chlorophyll sage foliage, and crisp brass-gauge optical measurements. Zero generic purple gradients, zero clutter, zero neon gaming aesthetics.
 - **Primary & Accent Palette (Light / Dark)**:
+  - **Light (Unbleached Herbarium Linen)**:
+    - `background` / `surface`: `#F7F3EB` (Warm Unbleached Linen)
+    - `surfaceContainerLow`: `#F1ECE0` | `surfaceContainer`: `#EBE4D5` | `surfaceContainerHigh`: `#E4DBC8`
+    - `onSurface`: `#17221B` (Deep Ink Moss) | `onSurfaceVariant`: `#4A594F`
+    - `primary`: `#2E7D52` (Chlorophyll Sage) | `onPrimary`: `#FFFFFF` | `primaryContainer`: `#CBEED9` | `onPrimaryContainer`: `#0B3820`
+    - `secondary`: `#C85A32` (Kiln Terracotta Clay) | `onSecondary`: `#FFFFFF` | `secondaryContainer`: `#FAD9CC` | `onSecondaryContainer`: `#4C1B09`
+    - `tertiary`: `#9B6B16` (Sunbeam Ochre) | `tertiaryContainer`: `#F7E3BA`
+    - `outlineVariant`: `#D4CAB8` (Pressed-Paper Hairline)
+  - **Dark (Deep Greenhouse Moss)**:
+    - `background` / `surface`: `#0F1914` (Deep Greenhouse Moss)
+    - `surfaceContainerLow`: `#14211A` | `surfaceContainer`: `#192820` | `surfaceContainerHigh`: `#213329`
+    - `onSurface`: `#EDE8DD` (Warm Herbarium Cream) | `onSurfaceVariant`: `#B1BEB5`
+    - `primary`: `#7AD69F` (Luminous New Leaf) | `onPrimary`: `#06381D` | `primaryContainer`: `#175333` | `onPrimaryContainer`: `#B9F3CE`
+    - `secondary`: `#F08A64` (Warm Clay Glow) | `onSecondary`: `#4D1906` | `secondaryContainer`: `#752E14` | `onSecondaryContainer`: `#FFDAD0`
+    - `tertiary`: `#E8B857` (Golden Pollen) | `tertiaryContainer`: `#543E0C`
+    - `outlineVariant`: `#2C3E34` (Moss Hairline)
+  - **Material You Dynamic Color**: Supported via an opt-in Settings toggle (`default = false`) so the signature Botanical Herbarium identity leads first impression and screenshots.
 - **Typography Pairing**:
-- **Signature Micro-Interaction & Haptics**:
-- **Native Android Superpower** (Widget / Quick Settings Tile / App Shortcuts / Share Target):
+  - **Display & Screen Headlines**: `FontFamily.Serif` with tight editorial tracking and medium/semibold weight for botanical specimen headers and greenhouse titles.
+  - **Body & Labels**: `FontFamily.SansSerif` with generous line height and high contrast (`>= 4.5:1`).
+  - **Optical Metrics & Counters**: `fontFeatureSettings = "tnum"` tabular numerals on live Lux/Foot-Candle readouts, watering countdowns, root length (`mm`), and harmony percentages.
+- **Signature Micro-Interactions & Haptics**:
+  - **Radial Lux-Meter Instrument (`Canvas`)**: 240° botanical gauge with 4 horticultural arcs (Low / Medium / Bright Indirect / Direct Sun), spring-damped needle, and live peak/min tick markers.
+  - **Water-Drop Completion Ripple**: Tapping "Water" triggers an expanding chlorophyll-sage ripple + `HapticFeedbackType.LongPress` tactile confirmation.
+  - **Side-by-Side Propagation Comparator**: Interactive split slider comparing dated cutting milestones on bespoke botanical growth plates.
+- **Native Android Superpowers**:
+  - **Jetpack Glance Home Screen Widget**: *"Today's Watering Queue"* displaying urgent plants with 1-tap `Mark Watered` action callback directly from the home screen.
+  - **Quick Settings Tile (`TileService`)**: *"Quick Lux Meter"* launching directly into the live Ambient Light Meter.
+  - **Static App Shortcuts (`shortcuts.xml`)**: *"Measure Light"* and *"Log Watering"* deep links.
