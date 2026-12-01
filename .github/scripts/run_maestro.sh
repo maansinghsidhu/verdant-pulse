@@ -13,6 +13,10 @@ fi
 
 maestro --version
 
+# Prevent background system ANR dialogs (e.g. Pixel Launcher) from stealing focus on CI emulators
+adb shell settings put secure anr_show_background 0 || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+
 APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
 if [ -z "$APK" ]; then
   echo "ERROR: Could not find fossDebug APK under app/build/outputs/apk/foss/debug"
@@ -37,8 +41,9 @@ else
   sleep 4
 fi
 
-# Collect any screenshots written to working directory into maestro-artifacts/
+# Collect named screenshots into maestro-artifacts/
 find . -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/ \; || true
+find .maestro -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/ \; || true
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
 adb shell pkill -INT screenrecord || true

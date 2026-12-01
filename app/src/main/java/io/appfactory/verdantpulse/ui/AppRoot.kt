@@ -13,9 +13,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -39,6 +42,7 @@ import io.appfactory.verdantpulse.ui.viewmodel.ProStudioViewModel
 import io.appfactory.verdantpulse.ui.viewmodel.SettingsViewModel
 import io.appfactory.verdantpulse.ui.viewmodel.VerdantViewModelFactory
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AppRoot(
     modifier: Modifier = Modifier,
@@ -65,7 +69,7 @@ fun AppRoot(
 
     VerdantPulseTheme(dynamicColor = settingsState.preferences.dynamicColorEnabled) {
         Scaffold(
-            modifier = modifier.fillMaxSize(),
+            modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = { VerdantBottomBar(navController = navController, fallbackRoute = startDestination) },
         ) { innerPadding ->
