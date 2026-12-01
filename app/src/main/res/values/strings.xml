@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VerdantPulse</string>
+    <string name="widget_watering_description">Today\'s houseplant watering queue with 1-tap completion.</string>
+    <string name="tile_quick_lux_label">Quick Lux Meter</string>
+    <string name="shortcut_measure_light_short">Measure Light</string>
+    <string name="shortcut_measure_light_long">Measure Ambient Plant Light (Lux &amp; FC)</string>
+    <string name="shortcut_log_watering_short">Log Watering</string>
+    <string name="shortcut_log_watering_long">Open Today\'s Watering Queue</string>
 </resources>

@@ -1,6 +1,7 @@
 package io.appfactory.verdantpulse
 
 import android.content.Context
+import io.appfactory.verdantpulse.data.export.CareSheetExporter
 import io.appfactory.verdantpulse.data.local.VerdantPulseDatabase
 import io.appfactory.verdantpulse.data.prefs.UserPreferencesRepository
 import io.appfactory.verdantpulse.data.repository.BackupRepository
@@ -66,6 +67,8 @@ class AppContainer(context: Context) {
             preferencesRepository = userPreferencesRepository,
         )
     }
+
+    val careSheetExporter: CareSheetExporter by lazy { CareSheetExporter(appContext) }
 
     suspend fun warmUpOfflineData() {
         speciesRepository.ensureBundledCatalogLoaded()

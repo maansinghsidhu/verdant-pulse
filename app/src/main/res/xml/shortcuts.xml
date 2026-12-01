@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="measure_light"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_measure_light_short"
+        android:shortcutLongLabel="@string/shortcut_measure_light_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.appfactory.verdantpulse"
+            android:targetClass="io.appfactory.verdantpulse.MainActivity">
+            <extra android:name="extra_start_tab" android:value="lux" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="log_watering"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_log_watering_short"
+        android:shortcutLongLabel="@string/shortcut_log_watering_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.appfactory.verdantpulse"
+            android:targetClass="io.appfactory.verdantpulse.MainActivity">
+            <extra android:name="extra_start_tab" android:value="care" />
+        </intent>
+    </shortcut>
+</shortcuts>

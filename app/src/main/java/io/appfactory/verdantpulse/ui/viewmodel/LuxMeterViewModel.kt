@@ -1,0 +1,113 @@
+package io.appfactory.verdantpulse.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.appfactory.verdantpulse.AppContainer
+import io.appfactory.verdantpulse.domain.engine.LuxMeterEngine
+import io.appfactory.verdantpulse.domain.engine.LuxMeterSampleAccumulator
+import io.appfactory.verdantpulse.domain.model.LightZone
+import io.appfactory.verdantpulse.domain.model.OwnedPlant
+import io.appfactory.verdantpulse.domain.model.PlantLightFit
+import io.appfactory.verdantpulse.domain.model.PlantSpecies
+import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class OwnedPlantLightMatch(val plant: OwnedPlant, val fit: PlantLightFit)
+
+data class LuxMeterUiState(
+    val lux: Float = 2_850f,
+    val footCandles: Float = 264.8f,
+    val zone: LightZone = LightZone.BRIGHT_INDIRECT,
+    val minLux: Float = 2_850f,
+    val maxLux: Float = 2_850f,
+    val isSimulated: Boolean = true,
+    val hasHardwareSensor: Boolean = false,
+    val calibrationFactor: Float = 1.0f,
+    val ownedMatches: List<OwnedPlantLightMatch> = emptyList(),
+    val matchingSpecies: List<PlantSpecies> = emptyList(),
+    val rooms: List<RoomMicroclimate> = emptyList(),
+    val feedbackMessage: String? = null,
+)
+
+class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
+    private val accumulator = LuxMeterSampleAccumulator(windowSize = 5)
+    private val feedback = MutableStateFlow<String?>(null)
+
+    private val contextDataFlow =
+        combine(
+            container.conservatoryRepository.plants,
+            container.speciesRepository.allSpecies,
+            container.roomRepository.rooms,
+        ) { plants, species, rooms ->
+            Triple(plants, species, rooms)
+        }
+
+    val uiState: StateFlow<LuxMeterUiState> =
+        combine(
+            container.luxSensorSource.readings,
+            container.userPreferencesRepository.preferences,
+            contextDataFlow,
+            feedback,
+        ) { reading, prefs, (plants, species, rooms), message ->
+            val snapshot = accumulator.record(reading.rawLux, prefs.luxCalibrationFactor)
+            val ownedMatches =
+                plants.map { plant ->
+                    OwnedPlantLightMatch(
+                        plant = plant,
+                        fit = LuxMeterEngine.evaluateOwnedPlantFit(plant, snapshot.smoothedFootCandles),
+                    )
+                }
+            val topSpecies =
+                species
+                    .filter { sp ->
+                        LuxMeterEngine.evaluateSpeciesFit(sp, snapshot.smoothedFootCandles).fit == PlantLightFit.IDEAL
+                    }.take(8)
+            LuxMeterUiState(
+                lux = snapshot.smoothedLux,
+                footCandles = snapshot.smoothedFootCandles,
+                zone = snapshot.zone,
+                minLux = snapshot.minRawLux,
+                maxLux = snapshot.maxRawLux,
+                isSimulated = reading.isSimulated,
+                hasHardwareSensor = reading.hasHardwareSensor,
+                calibrationFactor = prefs.luxCalibrationFactor,
+                ownedMatches = ownedMatches,
+                matchingSpecies = topSpecies,
+                rooms = rooms,
+                feedbackMessage = message,
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000L),
+            initialValue = LuxMeterUiState(hasHardwareSensor = container.luxSensorSource.hasHardwareSensor),
+        )
+
+    fun setSimulatedLux(lux: Float?) {
+        accumulator.reset()
+        container.luxSensorSource.setSimulatedLux(lux)
+        feedback.value = if (lux == null) "Live sensor mode active" else "Simulated ${lux.toInt()} lux"
+    }
+
+    fun setCalibrationFactor(factor: Float) {
+        viewModelScope.launch {
+            container.userPreferencesRepository.setLuxCalibrationFactor(factor)
+        }
+    }
+
+    fun saveReadingToRoom(roomId: String, roomName: String) {
+        val currentLux = uiState.value.lux
+        viewModelScope.launch {
+            container.roomRepository.updateRoomLux(roomId, currentLux)
+            feedback.value = "Saved ${currentLux.toInt()} lux to $roomName"
+        }
+    }
+
+    fun clearFeedback() {
+        feedback.value = null
+    }
+}
