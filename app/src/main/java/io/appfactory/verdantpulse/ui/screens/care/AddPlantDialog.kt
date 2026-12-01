@@ -22,8 +22,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.data.repository.AddPlantRequest
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
@@ -44,6 +47,7 @@ private fun defaultRoom(): RoomMicroclimate = RoomMicroclimate(
     lastMeasuredEpochMillis = 0L,
 )
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AddPlantDialog(
     rooms: List<RoomMicroclimate>,
@@ -65,7 +69,7 @@ fun AddPlantDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("dialog_add_plant"),
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_add_plant"),
         title = { Text(text = "Add Houseplant", style = MaterialTheme.typography.headlineSmall) },
         text = {
             AddPlantFormBody(

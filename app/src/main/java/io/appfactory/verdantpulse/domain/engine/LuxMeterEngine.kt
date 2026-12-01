@@ -46,8 +46,9 @@ class LuxMeterSampleAccumulator(private val windowSize: Int = 6) {
     private var maxRaw = 0f
 
     fun record(rawLux: Float, calibrationFactor: Float = 1.0f): LuxSampleSnapshot {
-        val safeRaw = max(0f, rawLux)
-        val clampedCalibration = calibrationFactor.coerceIn(0.5f, 2.0f)
+        val safeRaw = if (rawLux.isFinite() && rawLux >= 0f) rawLux else 0f
+        val safeFactor = if (calibrationFactor.isFinite()) calibrationFactor else 1.0f
+        val clampedCalibration = safeFactor.coerceIn(0.5f, 2.0f)
         val calibrated = safeRaw * clampedCalibration
 
         minRaw = min(minRaw, safeRaw)
@@ -81,14 +82,16 @@ class LuxMeterSampleAccumulator(private val windowSize: Int = 6) {
 object LuxMeterEngine {
     const val LUX_PER_FOOT_CANDLE = 10.7639104f
 
-    fun luxToFootCandles(lux: Float): Float = max(0f, lux) / LUX_PER_FOOT_CANDLE
+    private fun sanitize(value: Float): Float = if (value.isFinite() && value >= 0f) value else 0f
 
-    fun footCandlesToLux(footCandles: Float): Float = max(0f, footCandles) * LUX_PER_FOOT_CANDLE
+    fun luxToFootCandles(lux: Float): Float = sanitize(lux) / LUX_PER_FOOT_CANDLE
+
+    fun footCandlesToLux(footCandles: Float): Float = sanitize(footCandles) * LUX_PER_FOOT_CANDLE
 
     fun classifyLux(lux: Float): LightZone = classifyLightZone(luxToFootCandles(lux))
 
     fun classifyLightZone(footCandles: Float): LightZone {
-        val fc = max(0f, footCandles)
+        val fc = sanitize(footCandles)
         return when {
             fc < 75f -> LightZone.LOW
             fc < 250f -> LightZone.MEDIUM

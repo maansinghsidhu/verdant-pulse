@@ -1,0 +1,35 @@
+appId: io.appfactory.verdantpulse
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "VerdantPulse"
+    timeout: 15000
+- tapOn:
+    id: "nav_lux"
+- extendedWaitUntil:
+    visible: "Ambient Light Meter"
+    timeout: 10000
+- tapOn:
+    id: "sim_lux_bright"
+- extendedWaitUntil:
+    visible: "Bright Indirect.*"
+    timeout: 10000
+- takeScreenshot: "04-lux-meter-bright"
+- tapOn:
+    id: "nav_care"
+- extendedWaitUntil:
+    visible: "Conservatory Monstera"
+    timeout: 10000
+- tapOn:
+    id: "btn_water_plant-calathea-2"
+- extendedWaitUntil:
+    visible: "Watered Velvet Orbifolia"
+    timeout: 10000
+- takeScreenshot: "05-care-watered"
+- tapOn:
+    id: "nav_species"
+- extendedWaitUntil:
+    visible: "Herbarium Library"
+    timeout: 10000
+- takeScreenshot: "06-species-library"
