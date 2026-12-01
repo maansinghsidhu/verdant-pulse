@@ -1,7 +1,7 @@
-VerdantPulse 1.0.0 — Initial Release:
-• Unlimited offline houseplant care queue with seasonal evapotranspiration cadence calculator
-• Real-time ambient Lux & Foot-Candle light meter with plant zone classifier
-• 207+ bundled offline houseplant care cards with pet-safety filters
-• Glance Home Screen Widget, Quick Settings Tile, and App Shortcuts
-• Pro Conservatory Studio: Propagation comparator, NPK dormancy planner, Microclimate Matrix, and PDF/PNG Plant-Sitter Care Sheets
+VerdantPulse 1.0.0:
+• Offline houseplant watering tracker with seasonal evapotranspiration calculator
+• Live Lux & Foot-Candle light meter with plant zone classifier
+• 207+ offline houseplant care cards with pet-safety filters
+• Glance Widget, Quick Settings Tile & App Shortcuts
+• Pro Studio: Propagation comparator, NPK dormancy planner, Microclimate Matrix & PDF/PNG Plant-Sitter Care Sheets
 • Offline JSON backup & restore
