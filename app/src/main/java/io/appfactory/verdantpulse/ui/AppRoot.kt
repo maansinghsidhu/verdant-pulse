@@ -208,11 +208,14 @@ private fun VerdantNavHost(
     ) {
         addCoreTabRoutes(
             navController = navController,
-            conservatoryVm = conservatoryVm,
-            luxVm = luxVm,
-            studioVm = studioVm,
-            pendingSpeciesForAdd = pendingSpeciesForAdd,
-            onSelectPendingSpecies = { pendingSpeciesId = it },
+            deps =
+            CoreTabDeps(
+                conservatoryVm = conservatoryVm,
+                luxVm = luxVm,
+                studioVm = studioVm,
+                pendingSpeciesForAdd = pendingSpeciesForAdd,
+                onSelectPendingSpecies = { pendingSpeciesId = it },
+            ),
         )
         addSettingsAndAccountRoutes(
             navController = navController,
@@ -223,43 +226,47 @@ private fun VerdantNavHost(
     }
 }
 
+private data class CoreTabDeps(
+    val conservatoryVm: ConservatoryViewModel,
+    val luxVm: LuxMeterViewModel,
+    val studioVm: ProStudioViewModel,
+    val pendingSpeciesForAdd: PlantSpecies?,
+    val onSelectPendingSpecies: (String?) -> Unit,
+)
+
 private fun NavGraphBuilder.addCoreTabRoutes(
     navController: NavHostController,
-    conservatoryVm: ConservatoryViewModel,
-    luxVm: LuxMeterViewModel,
-    studioVm: ProStudioViewModel,
-    pendingSpeciesForAdd: PlantSpecies?,
-    onSelectPendingSpecies: (String?) -> Unit,
+    deps: CoreTabDeps,
 ) {
     composable(VerdantTab.CARE.route) {
-        val conservatoryState by conservatoryVm.uiState.collectAsStateWithLifecycle()
+        val conservatoryState by deps.conservatoryVm.uiState.collectAsStateWithLifecycle()
         CareQueueScreen(
             uiState = conservatoryState,
-            preselectedSpecies = pendingSpeciesForAdd,
-            onClearPreselectedSpecies = { onSelectPendingSpecies(null) },
-            onWaterPlant = conservatoryVm::markWatered,
-            onMistPlant = conservatoryVm::markMisted,
-            onSnoozePlant = { id, name -> conservatoryVm.snoozePlant(id, name, days = 2) },
-            onAddPlant = conservatoryVm::addPlant,
-            onDeletePlant = conservatoryVm::deletePlant,
-            onRestoreStarter = conservatoryVm::restoreStarterSample,
+            preselectedSpecies = deps.pendingSpeciesForAdd,
+            onClearPreselectedSpecies = { deps.onSelectPendingSpecies(null) },
+            onWaterPlant = deps.conservatoryVm::markWatered,
+            onMistPlant = deps.conservatoryVm::markMisted,
+            onSnoozePlant = { id, name -> deps.conservatoryVm.snoozePlant(id, name, days = 2) },
+            onAddPlant = deps.conservatoryVm::addPlant,
+            onDeletePlant = deps.conservatoryVm::deletePlant,
+            onRestoreStarter = deps.conservatoryVm::restoreStarterSample,
         )
     }
     composable(VerdantTab.LUX.route) {
-        val luxState by luxVm.uiState.collectAsStateWithLifecycle()
+        val luxState by deps.luxVm.uiState.collectAsStateWithLifecycle()
         LuxMeterScreen(
             uiState = luxState,
-            onSimulateLux = luxVm::setSimulatedLux,
-            onCalibrationChange = luxVm::setCalibrationFactor,
-            onSaveToRoom = luxVm::saveReadingToRoom,
+            onSimulateLux = deps.luxVm::setSimulatedLux,
+            onCalibrationChange = deps.luxVm::setCalibrationFactor,
+            onSaveToRoom = deps.luxVm::saveReadingToRoom,
         )
     }
     composable(VerdantTab.SPECIES.route) {
-        val conservatoryState by conservatoryVm.uiState.collectAsStateWithLifecycle()
+        val conservatoryState by deps.conservatoryVm.uiState.collectAsStateWithLifecycle()
         SpeciesLibraryScreen(
             allSpecies = conservatoryState.allSpecies,
             onAddFromSpecies = { species ->
-                onSelectPendingSpecies(species.id)
+                deps.onSelectPendingSpecies(species.id)
                 navController.navigate(VerdantTab.CARE.route) {
                     popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                     launchSingleTop = true
@@ -269,19 +276,19 @@ private fun NavGraphBuilder.addCoreTabRoutes(
         )
     }
     composable(VerdantTab.STUDIO.route) {
-        val studioState by studioVm.uiState.collectAsStateWithLifecycle()
+        val studioState by deps.studioVm.uiState.collectAsStateWithLifecycle()
         ProStudioScreen(
             uiState = studioState,
             onViewPlans = { navController.navigate(VerdantRoutes.SUBSCRIPTION) },
-            onCreatePropagation = studioVm::createPropagation,
-            onAddMilestone = studioVm::addMilestone,
-            onMarkFertilized = studioVm::markFertilized,
-            onMarkRepotted = studioVm::markRepotted,
-            onRelocatePlant = studioVm::relocatePlantToRoom,
-            onUpsertRoom = studioVm::upsertRoom,
-            onUpdateDraft = studioVm::updateCareSheetDraft,
-            onExportPdf = { studioVm.exportCareSheet(asPdf = true) },
-            onExportPng = { studioVm.exportCareSheet(asPdf = false) },
+            onCreatePropagation = deps.studioVm::createPropagation,
+            onAddMilestone = deps.studioVm::addMilestone,
+            onMarkFertilized = deps.studioVm::markFertilized,
+            onMarkRepotted = deps.studioVm::markRepotted,
+            onRelocatePlant = deps.studioVm::relocatePlantToRoom,
+            onUpsertRoom = deps.studioVm::upsertRoom,
+            onUpdateDraft = deps.studioVm::updateCareSheetDraft,
+            onExportPdf = { deps.studioVm.exportCareSheet(asPdf = true) },
+            onExportPng = { deps.studioVm.exportCareSheet(asPdf = false) },
         )
     }
 }
