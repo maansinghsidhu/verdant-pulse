@@ -49,17 +49,6 @@ import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.viewmodel.SettingsUiState
 
-enum class PlanOption(
-    val title: String,
-    val price: String,
-    val subtitle: String,
-    val badge: String?,
-) {
-    MONTHLY("Monthly", "$2.99 / mo", "Flexible month-to-month access", null),
-    YEARLY("Yearly", "$19.99 / yr", "Best value for year-round growers", "Save 44%"),
-    LIFETIME("Lifetime", "$39.99 once", "Pay once, keep Pro tools forever", "One-time"),
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubscriptionScreen(

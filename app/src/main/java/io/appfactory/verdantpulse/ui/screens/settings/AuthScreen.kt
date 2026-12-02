@@ -354,7 +354,6 @@ private fun EmailPasswordFormFields(
     onForgotPasswordClick: () -> Unit,
     onSubmit: () -> Unit,
 ) {
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
     val emailTrimmed = email.trim()
     val emailValid = emailTrimmed.isEmpty() || AUTH_EMAIL_REGEX.matches(emailTrimmed)
     val passwordTooShort = isCreateAccount && password.isNotEmpty() && password.length < 6
@@ -374,6 +373,34 @@ private fun EmailPasswordFormFields(
             modifier = Modifier.fillMaxWidth().testTag("input_auth_name"),
         )
     }
+    AuthEmailField(email = email, onEmailChange = onEmailChange, emailValid = emailValid)
+    AuthPasswordField(
+        password = password,
+        onPasswordChange = onPasswordChange,
+        passwordTooShort = passwordTooShort,
+    )
+    if (!isCreateAccount) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onForgotPasswordClick, modifier = Modifier.testTag("btn_forgot_password")) {
+                Text("Forgot password?")
+            }
+        }
+    }
+    Button(
+        onClick = onSubmit,
+        enabled = canSubmit,
+        modifier = Modifier.fillMaxWidth().testTag("btn_email_auth_submit"),
+    ) {
+        Text(
+            text = if (isCreateAccount) "Create Account" else "Sign In with Email",
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun AuthEmailField(email: String, onEmailChange: (String) -> Unit, emailValid: Boolean) {
     OutlinedTextField(
         value = email,
         onValueChange = onEmailChange,
@@ -389,6 +416,15 @@ private fun EmailPasswordFormFields(
         singleLine = true,
         modifier = Modifier.fillMaxWidth().testTag("input_auth_email"),
     )
+}
+
+@Composable
+private fun AuthPasswordField(
+    password: String,
+    onPasswordChange: (String) -> Unit,
+    passwordTooShort: Boolean,
+) {
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(
         value = password,
         onValueChange = onPasswordChange,
@@ -412,24 +448,6 @@ private fun EmailPasswordFormFields(
         singleLine = true,
         modifier = Modifier.fillMaxWidth().testTag("input_auth_password"),
     )
-    if (!isCreateAccount) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onForgotPasswordClick, modifier = Modifier.testTag("btn_forgot_password")) {
-                Text("Forgot password?")
-            }
-        }
-    }
-    Button(
-        onClick = onSubmit,
-        enabled = canSubmit,
-        modifier = Modifier.fillMaxWidth().testTag("btn_email_auth_submit"),
-    ) {
-        Text(
-            text = if (isCreateAccount) "Create Account" else "Sign In with Email",
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
 }
 
 @Composable

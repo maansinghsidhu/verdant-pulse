@@ -13,12 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.platform.DistributionInfo
 
-enum class LegalDialogKind(val title: String) {
-    PRIVACY_POLICY("Privacy Policy"),
-    TERMS_OF_SERVICE("Terms of Service"),
-    OPEN_SOURCE_LICENSES("Open-Source Licenses"),
-}
-
 @Composable
 fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit) {
     AlertDialog(

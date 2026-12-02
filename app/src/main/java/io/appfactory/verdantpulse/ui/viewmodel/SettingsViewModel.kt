@@ -195,7 +195,10 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                             status = "Restored ${backup.plants.size} plants & ${backup.rooms.size} rooms",
                         )
                 }.onFailure {
-                    meta.value = meta.value.copy(status = "Restore failed: please paste a valid VerdantPulse JSON backup.")
+                    meta.value =
+                        meta.value.copy(
+                            status = "Restore failed: please paste a valid VerdantPulse JSON backup.",
+                        )
                 }
         }
     }

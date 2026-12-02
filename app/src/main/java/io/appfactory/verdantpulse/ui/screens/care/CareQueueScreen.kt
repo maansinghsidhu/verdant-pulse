@@ -122,31 +122,56 @@ fun CareQueueScreen(
         }
     }
 
+    CareQueueDialogs(
+        showAddDialog = showAddDialog,
+        pendingDeleteId = pendingDeleteId,
+        pendingDeleteName = pendingDeleteName,
+        uiState = uiState,
+        preselectedSpecies = preselectedSpecies,
+        onDismissAdd = {
+            showAddDialog = false
+            onClearPreselectedSpecies()
+        },
+        onSaveAdd = { request ->
+            onAddPlant(request)
+            showAddDialog = false
+            onClearPreselectedSpecies()
+        },
+        onDismissDelete = { pendingDeleteId = null },
+        onConfirmDelete = { id, name ->
+            onDeletePlant(id, name)
+            pendingDeleteId = null
+        },
+    )
+}
+
+@Composable
+private fun CareQueueDialogs(
+    showAddDialog: Boolean,
+    pendingDeleteId: String?,
+    pendingDeleteName: String,
+    uiState: ConservatoryUiState,
+    preselectedSpecies: PlantSpecies?,
+    onDismissAdd: () -> Unit,
+    onSaveAdd: (AddPlantRequest) -> Unit,
+    onDismissDelete: () -> Unit,
+    onConfirmDelete: (String, String) -> Unit,
+) {
     if (showAddDialog) {
         AddPlantDialog(
             rooms = uiState.rooms,
             speciesCatalog = uiState.allSpecies,
             initialSpecies = preselectedSpecies,
-            onDismiss = {
-                showAddDialog = false
-                onClearPreselectedSpecies()
-            },
-            onSave = { request ->
-                onAddPlant(request)
-                showAddDialog = false
-                onClearPreselectedSpecies()
-            },
+            onDismiss = onDismissAdd,
+            onSave = onSaveAdd,
         )
     }
 
     pendingDeleteId?.let { id ->
         DeletePlantConfirmDialog(
             plantName = pendingDeleteName,
-            onDismiss = { pendingDeleteId = null },
-            onConfirm = {
-                onDeletePlant(id, pendingDeleteName)
-                pendingDeleteId = null
-            },
+            onDismiss = onDismissDelete,
+            onConfirm = { onConfirmDelete(id, pendingDeleteName) },
         )
     }
 }
@@ -263,47 +288,73 @@ private fun PlantCareCard(
             color = MaterialTheme.colorScheme.primary,
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        PlantCareActionsRow(
+            plantId = plant.id,
+            plantNickname = plant.nickname,
+            mistingEnabled = plant.mistingEnabled,
+            mistingDueToday = cadence.mistingDueToday,
+            hapticsEnabled = hapticsEnabled,
+            onWater = onWater,
+            onSnooze = onSnooze,
+            onMist = onMist,
+            onDelete = onDelete,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlantCareActionsRow(
+    plantId: String,
+    plantNickname: String,
+    mistingEnabled: Boolean,
+    mistingDueToday: Boolean,
+    hapticsEnabled: Boolean,
+    onWater: () -> Unit,
+    onSnooze: () -> Unit,
+    onMist: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            FlowRow(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+            WaterRippleButton(
+                label = "Water",
+                onClick = onWater,
+                hapticsEnabled = hapticsEnabled,
+                modifier = Modifier.testTag("btn_water_$plantId"),
+            )
+            OutlinedButton(
+                onClick = onSnooze,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.testTag("btn_snooze_$plantId"),
             ) {
-                WaterRippleButton(
-                    label = "Water",
-                    onClick = onWater,
-                    hapticsEnabled = hapticsEnabled,
-                    modifier = Modifier.testTag("btn_water_${plant.id}"),
-                )
-                OutlinedButton(
-                    onClick = onSnooze,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                    modifier = Modifier.testTag("btn_snooze_${plant.id}"),
+                Icon(Icons.Outlined.Snooze, contentDescription = null)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("+2d", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+            if (mistingEnabled) {
+                TextButton(
+                    onClick = onMist,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
-                    Icon(Icons.Outlined.Snooze, contentDescription = null)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("+2d", style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                }
-                if (plant.mistingEnabled) {
-                    TextButton(
-                        onClick = onMist,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    ) {
-                        Text(if (cadence.mistingDueToday) "Mist Now" else "Mist", maxLines = 1)
-                    }
+                    Text(if (mistingDueToday) "Mist Now" else "Mist", maxLines = 1)
                 }
             }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Outlined.DeleteOutline,
-                    contentDescription = "Remove ${plant.nickname}",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        }
+        IconButton(onClick = onDelete) {
+            Icon(
+                imageVector = Icons.Outlined.DeleteOutline,
+                contentDescription = "Remove $plantNickname",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

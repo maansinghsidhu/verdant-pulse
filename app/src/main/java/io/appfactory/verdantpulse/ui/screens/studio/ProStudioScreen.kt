@@ -222,7 +222,9 @@ private fun ProUpgradeGateCard(onViewPlans: () -> Unit) {
             Text("VerdantPulse Pro Conservatory", style = MaterialTheme.typography.titleLarge)
         }
         Text(
-            text = "Level up your indoor greenhouse with propagation labs, NPK schedules, microclimate diagnostics, and printable sitter sheets:",
+            text =
+            "Level up your indoor greenhouse with propagation labs, NPK schedules, " +
+                "microclimate diagnostics, and printable sitter sheets:",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

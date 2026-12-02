@@ -72,75 +72,98 @@ fun SpeciesLibraryScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "Herbarium Library",
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Text(
-                    text = "${filtered.size} of ${allSpecies.size} offline houseplant care cards",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("species_count_label"),
-                )
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text("Search Monstera, Calathea, Hoya...") },
-                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                    singleLine = true,
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .testTag("input_species_search"),
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilterChip(
-                        selected = petSafeOnly,
-                        onClick = { petSafeOnly = !petSafeOnly },
-                        label = { Text("Pet-Safe") },
-                        modifier = Modifier.testTag("chip_pet_safe"),
-                    )
-                    LightZone.entries.forEach { zone ->
-                        FilterChip(
-                            selected = selectedZone == zone,
-                            onClick = {
-                                selectedZoneName = if (selectedZone == zone) null else zone.name
-                            },
-                            label = { Text(zone.label, maxLines = 1) },
-                        )
-                    }
-                }
-            }
+            SpeciesFilterHeader(
+                filteredCount = filtered.size,
+                totalCount = allSpecies.size,
+                query = query,
+                onQueryChange = { query = it },
+                petSafeOnly = petSafeOnly,
+                onTogglePetSafe = { petSafeOnly = !petSafeOnly },
+                selectedZone = selectedZone,
+                onSelectZone = { zone ->
+                    selectedZoneName = if (selectedZone == zone) null else zone.name
+                },
+            )
         }
 
         if (filtered.isEmpty()) {
             item(key = "empty_species") {
-                HerbariumCard {
-                    Text("No matching species cards", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        text = "Try clearing your search or light-zone filter to browse all ${allSpecies.size} cards.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedButton(
-                        onClick = {
-                            query = ""
-                            petSafeOnly = false
-                            selectedZoneName = null
-                        },
-                    ) {
-                        Text("Clear Filters")
-                    }
-                }
+                SpeciesEmptyFilterCard(
+                    totalCount = allSpecies.size,
+                    onClear = {
+                        query = ""
+                        petSafeOnly = false
+                        selectedZoneName = null
+                    },
+                )
             }
         } else {
             items(items = filtered, key = { it.id }) { species ->
                 SpeciesCard(species = species, onAdd = { onAddFromSpecies(species) })
             }
+        }
+    }
+}
+
+@Composable
+private fun SpeciesFilterHeader(
+    filteredCount: Int,
+    totalCount: Int,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    petSafeOnly: Boolean,
+    onTogglePetSafe: () -> Unit,
+    selectedZone: LightZone?,
+    onSelectZone: (LightZone) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = "Herbarium Library", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            text = "$filteredCount of $totalCount offline houseplant care cards",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("species_count_label"),
+        )
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            placeholder = { Text("Search Monstera, Calathea, Hoya...") },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("input_species_search"),
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = petSafeOnly,
+                onClick = onTogglePetSafe,
+                label = { Text("Pet-Safe") },
+                modifier = Modifier.testTag("chip_pet_safe"),
+            )
+            LightZone.entries.forEach { zone ->
+                FilterChip(
+                    selected = selectedZone == zone,
+                    onClick = { onSelectZone(zone) },
+                    label = { Text(zone.label, maxLines = 1) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpeciesEmptyFilterCard(totalCount: Int, onClear: () -> Unit) {
+    HerbariumCard {
+        Text("No matching species cards", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Try clearing your search or light-zone filter to browse all $totalCount cards.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedButton(onClick = onClear) {
+            Text("Clear Filters")
         }
     }
 }

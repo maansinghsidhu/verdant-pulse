@@ -119,28 +119,53 @@ fun AddPlantDialog(
             )
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    onSave(
-                        AddPlantRequest(
-                            nickname = nickname.ifBlank { selectedSpecies?.commonName ?: "My Houseplant" },
-                            species = selectedSpecies,
-                            room = selectedRoom,
-                            potMaterial = potMaterial,
-                            potSize = potSize,
-                            substrate = substrate,
-                            baseWateringDays = baseDays,
-                            mistingEnabled = mistingEnabled,
-                        ),
-                    )
-                },
-                modifier = Modifier.testTag("btn_save_plant"),
-            ) {
-                Text("Save Plant")
-            }
+            AddPlantConfirmButton(
+                nickname = nickname,
+                selectedSpecies = selectedSpecies,
+                selectedRoom = selectedRoom,
+                potMaterial = potMaterial,
+                potSize = potSize,
+                substrate = substrate,
+                baseDays = baseDays,
+                mistingEnabled = mistingEnabled,
+                onSave = onSave,
+            )
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+@Composable
+private fun AddPlantConfirmButton(
+    nickname: String,
+    selectedSpecies: PlantSpecies?,
+    selectedRoom: RoomMicroclimate,
+    potMaterial: PotMaterial,
+    potSize: PotSize,
+    substrate: SubstrateType,
+    baseDays: Int,
+    mistingEnabled: Boolean,
+    onSave: (AddPlantRequest) -> Unit,
+) {
+    Button(
+        onClick = {
+            onSave(
+                AddPlantRequest(
+                    nickname = nickname.ifBlank { selectedSpecies?.commonName ?: "My Houseplant" },
+                    species = selectedSpecies,
+                    room = selectedRoom,
+                    potMaterial = potMaterial,
+                    potSize = potSize,
+                    substrate = substrate,
+                    baseWateringDays = baseDays,
+                    mistingEnabled = mistingEnabled,
+                ),
+            )
+        },
+        modifier = Modifier.testTag("btn_save_plant"),
+    ) {
+        Text("Save Plant")
+    }
 }
 
 @Composable

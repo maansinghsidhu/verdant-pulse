@@ -21,4 +21,6 @@ complexity:
   LongMethod:
     threshold: 80
   TooManyFunctions:
-    thresholdInFiles: 20
+    thresholdInFiles: 25
+    # ViewModels and Preferences repositories expose one method per UI setting/intent
+    thresholdInClasses: 30

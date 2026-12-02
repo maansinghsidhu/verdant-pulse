@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -256,40 +257,54 @@ private fun VerdantNavHost(
                 onExportPng = { studioVm.exportCareSheet(asPdf = false) },
             )
         }
-        composable(VerdantTab.SETTINGS.route) {
-            SettingsRouteScreen(
-                uiState = settingsState,
-                navController = navController,
-                settingsVm = settingsVm,
-                onRestoreStarter = conservatoryVm::restoreStarterSample,
-            )
-        }
-        composable(VerdantRoutes.AUTH) {
-            AuthScreen(
-                uiState = settingsState,
-                onContinueWithGoogle = { activity ->
-                    settingsVm.signIn(activity) { navController.popBackStack() }
-                },
-                onSignInWithEmail = { email, pass ->
-                    settingsVm.signInWithEmail(email, pass) { navController.popBackStack() }
-                },
-                onCreateAccountWithEmail = { name, email, pass ->
-                    settingsVm.createAccountWithEmail(name, email, pass) { navController.popBackStack() }
-                },
-                onSendPasswordReset = settingsVm::sendPasswordReset,
-                onDismissMessages = settingsVm::clearAuthMessages,
-                onContinueOffline = { navController.popBackStack() },
-            )
-        }
-        composable(VerdantRoutes.SUBSCRIPTION) {
-            SubscriptionScreen(
-                uiState = settingsState,
-                onBack = { navController.popBackStack() },
-                onUpgradeSelected = { settingsVm.setProPreviewEnabled(true) },
-                onRestorePurchases = settingsVm::restorePurchases,
-                onShowMessage = settingsVm::showStatus,
-            )
-        }
+        addSettingsAndAccountRoutes(
+            navController = navController,
+            settingsState = settingsState,
+            settingsVm = settingsVm,
+            onRestoreStarter = conservatoryVm::restoreStarterSample,
+        )
+    }
+}
+
+private fun NavGraphBuilder.addSettingsAndAccountRoutes(
+    navController: NavHostController,
+    settingsState: io.appfactory.verdantpulse.ui.viewmodel.SettingsUiState,
+    settingsVm: SettingsViewModel,
+    onRestoreStarter: () -> Unit,
+) {
+    composable(VerdantTab.SETTINGS.route) {
+        SettingsRouteScreen(
+            uiState = settingsState,
+            navController = navController,
+            settingsVm = settingsVm,
+            onRestoreStarter = onRestoreStarter,
+        )
+    }
+    composable(VerdantRoutes.AUTH) {
+        AuthScreen(
+            uiState = settingsState,
+            onContinueWithGoogle = { activity ->
+                settingsVm.signIn(activity) { navController.popBackStack() }
+            },
+            onSignInWithEmail = { email, pass ->
+                settingsVm.signInWithEmail(email, pass) { navController.popBackStack() }
+            },
+            onCreateAccountWithEmail = { name, email, pass ->
+                settingsVm.createAccountWithEmail(name, email, pass) { navController.popBackStack() }
+            },
+            onSendPasswordReset = settingsVm::sendPasswordReset,
+            onDismissMessages = settingsVm::clearAuthMessages,
+            onContinueOffline = { navController.popBackStack() },
+        )
+    }
+    composable(VerdantRoutes.SUBSCRIPTION) {
+        SubscriptionScreen(
+            uiState = settingsState,
+            onBack = { navController.popBackStack() },
+            onUpgradeSelected = { settingsVm.setProPreviewEnabled(true) },
+            onRestorePurchases = settingsVm::restorePurchases,
+            onShowMessage = settingsVm::showStatus,
+        )
     }
 }
 
