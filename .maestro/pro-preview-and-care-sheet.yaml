@@ -22,11 +22,7 @@ appId: io.appfactory.verdantpulse
     timeout: 15000
 - tapOn:
     id: "section_developer_preview"
-- scrollUntilVisible:
-    element:
-      id: "switch_pro_preview"
-    direction: DOWN
-    timeout: 10000
+- scroll
 - tapOn:
     id: "switch_pro_preview"
 - extendedWaitUntil:

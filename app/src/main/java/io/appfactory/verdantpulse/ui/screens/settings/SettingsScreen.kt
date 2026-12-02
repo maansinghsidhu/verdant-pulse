@@ -181,7 +181,7 @@ private fun SettingsContentList(
     val context = LocalContext.current
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 36.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 56.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header") { SettingsHeader(statusMessage = uiState.statusMessage) }
@@ -802,7 +802,11 @@ private fun CollapsibleDeveloperSection(tier: AppTier, onToggleProPreview: (Bool
 
         if (expanded) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { onToggleProPreview(tier != AppTier.PRO) }
+                    .padding(top = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
