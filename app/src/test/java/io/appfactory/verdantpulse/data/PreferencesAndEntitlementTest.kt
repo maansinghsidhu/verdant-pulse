@@ -1,6 +1,8 @@
 package io.appfactory.verdantpulse.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.appfactory.verdantpulse.data.prefs.LightUnit
+import io.appfactory.verdantpulse.data.prefs.ThemeMode
 import io.appfactory.verdantpulse.data.prefs.UserPreferencesRepository
 import io.appfactory.verdantpulse.domain.model.Season
 import io.appfactory.verdantpulse.platform.AppTier
@@ -88,5 +90,36 @@ class PreferencesAndEntitlementTest {
         assertTrue(updated.southernHemisphere)
         assertEquals(Season.WINTER, updated.seasonOverride)
         assertEquals(1.25f, updated.luxCalibrationFactor, 0.001f)
+    }
+
+    @Test
+    fun userPreferencesRepository_persistsThemeLightUnitHapticsAndCloudSyncTimestamp() = runTest {
+        val scope = TestScope(UnconfinedTestDispatcher() + Job())
+        val dataStore =
+            PreferenceDataStoreFactory.create(scope = scope) {
+                File(tempDir, "user_prefs_ui.preferences_pb")
+            }
+
+        val prefsRepo = UserPreferencesRepository(dataStore)
+        val defaults = prefsRepo.preferences.first()
+        assertEquals(ThemeMode.SYSTEM, defaults.themeMode)
+        assertEquals(LightUnit.FOOT_CANDLES, defaults.preferredLightUnit)
+        assertTrue(defaults.hapticsEnabled)
+        assertEquals(null, defaults.lastCloudSyncEpochMillis)
+
+        val syncTimestamp = 1_750_000_123_000L
+        prefsRepo.setThemeMode(ThemeMode.DARK)
+        prefsRepo.setPreferredLightUnit(LightUnit.LUX)
+        prefsRepo.setHapticsEnabled(false)
+        prefsRepo.setLastCloudSyncEpochMillis(syncTimestamp)
+
+        val updated = prefsRepo.preferences.first()
+        assertEquals(ThemeMode.DARK, updated.themeMode)
+        assertEquals(LightUnit.LUX, updated.preferredLightUnit)
+        assertFalse(updated.hapticsEnabled)
+        assertEquals(syncTimestamp, updated.lastCloudSyncEpochMillis)
+
+        prefsRepo.setLastCloudSyncEpochMillis(null)
+        assertEquals(null, prefsRepo.preferences.first().lastCloudSyncEpochMillis)
     }
 }

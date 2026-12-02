@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.appfactory.verdantpulse.domain.model.Season
@@ -15,27 +16,46 @@ import kotlinx.coroutines.flow.map
 
 private val Context.userPreferencesDataStore by preferencesDataStore(name = "verdant_user_prefs")
 
+enum class ThemeMode(val label: String) {
+    SYSTEM("System"),
+    LIGHT("Light"),
+    DARK("Dark"),
+}
+
+enum class LightUnit(val label: String, val shortLabel: String) {
+    FOOT_CANDLES("Foot-Candles (fc)", "fc"),
+    LUX("Lux (lx)", "lx"),
+}
+
 data class UserPreferences(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColorEnabled: Boolean = false,
     val southernHemisphere: Boolean = false,
     val seasonOverride: Season? = null,
     val luxCalibrationFactor: Float = 1.0f,
+    val preferredLightUnit: LightUnit = LightUnit.FOOT_CANDLES,
+    val hapticsEnabled: Boolean = true,
     val starterSeeded: Boolean = false,
     val speciesCatalogVersion: Int = 0,
     val lastSelectedRoomId: String? = null,
+    val lastCloudSyncEpochMillis: Long? = null,
 )
 
 class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
     constructor(context: Context) : this(context.applicationContext.userPreferencesDataStore)
 
     private object Keys {
+        val themeMode = stringPreferencesKey("theme_mode")
         val dynamicColor = booleanPreferencesKey("dynamic_color_enabled")
         val southernHemisphere = booleanPreferencesKey("southern_hemisphere")
         val seasonOverride = stringPreferencesKey("season_override")
         val luxCalibration = floatPreferencesKey("lux_calibration_factor")
+        val preferredLightUnit = stringPreferencesKey("preferred_light_unit")
+        val hapticsEnabled = booleanPreferencesKey("haptics_enabled")
         val starterSeeded = booleanPreferencesKey("starter_seeded")
         val speciesVersion = intPreferencesKey("species_catalog_version")
         val lastRoomId = stringPreferencesKey("last_selected_room_id")
+        val lastCloudSyncMs = longPreferencesKey("last_cloud_sync_ms")
     }
 
     val preferences: Flow<UserPreferences> =
@@ -43,16 +63,30 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             val overrideName = prefs[Keys.seasonOverride]
             val parsedSeason =
                 overrideName?.let { raw -> runCatching { Season.valueOf(raw) }.getOrNull() }
+            val parsedTheme =
+                prefs[Keys.themeMode]?.let { raw -> runCatching { ThemeMode.valueOf(raw) }.getOrNull() }
+                    ?: ThemeMode.SYSTEM
+            val parsedUnit =
+                prefs[Keys.preferredLightUnit]?.let { raw -> runCatching { LightUnit.valueOf(raw) }.getOrNull() }
+                    ?: LightUnit.FOOT_CANDLES
             UserPreferences(
+                themeMode = parsedTheme,
                 dynamicColorEnabled = prefs[Keys.dynamicColor] ?: false,
                 southernHemisphere = prefs[Keys.southernHemisphere] ?: false,
                 seasonOverride = parsedSeason,
                 luxCalibrationFactor = (prefs[Keys.luxCalibration] ?: 1.0f).coerceIn(0.5f, 2.0f),
+                preferredLightUnit = parsedUnit,
+                hapticsEnabled = prefs[Keys.hapticsEnabled] ?: true,
                 starterSeeded = prefs[Keys.starterSeeded] ?: false,
                 speciesCatalogVersion = prefs[Keys.speciesVersion] ?: 0,
                 lastSelectedRoomId = prefs[Keys.lastRoomId],
+                lastCloudSyncEpochMillis = prefs[Keys.lastCloudSyncMs],
             )
         }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[Keys.themeMode] = mode.name }
+    }
 
     suspend fun setDynamicColorEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.dynamicColor] = enabled }
@@ -76,6 +110,14 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.luxCalibration] = factor.coerceIn(0.5f, 2.0f) }
     }
 
+    suspend fun setPreferredLightUnit(unit: LightUnit) {
+        dataStore.edit { it[Keys.preferredLightUnit] = unit.name }
+    }
+
+    suspend fun setHapticsEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.hapticsEnabled] = enabled }
+    }
+
     suspend fun markStarterSeeded(seeded: Boolean = true) {
         dataStore.edit { it[Keys.starterSeeded] = seeded }
     }
@@ -90,6 +132,16 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
                 prefs.remove(Keys.lastRoomId)
             } else {
                 prefs[Keys.lastRoomId] = roomId
+            }
+        }
+    }
+
+    suspend fun setLastCloudSyncEpochMillis(epochMillis: Long?) {
+        dataStore.edit { prefs ->
+            if (epochMillis == null) {
+                prefs.remove(Keys.lastCloudSyncMs)
+            } else {
+                prefs[Keys.lastCloudSyncMs] = epochMillis
             }
         }
     }

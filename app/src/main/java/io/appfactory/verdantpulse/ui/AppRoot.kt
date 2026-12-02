@@ -1,6 +1,13 @@
 package io.appfactory.verdantpulse.ui
 
+import android.graphics.Color
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -9,9 +16,12 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -19,9 +29,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -29,10 +41,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.appfactory.verdantpulse.AppContainer
 import io.appfactory.verdantpulse.VerdantPulseApplication
+import io.appfactory.verdantpulse.data.prefs.ThemeMode
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
 import io.appfactory.verdantpulse.ui.screens.care.CareQueueScreen
 import io.appfactory.verdantpulse.ui.screens.lux.LuxMeterScreen
+import io.appfactory.verdantpulse.ui.screens.settings.AuthScreen
 import io.appfactory.verdantpulse.ui.screens.settings.SettingsScreen
+import io.appfactory.verdantpulse.ui.screens.settings.SubscriptionScreen
 import io.appfactory.verdantpulse.ui.screens.species.SpeciesLibraryScreen
 import io.appfactory.verdantpulse.ui.screens.studio.ProStudioScreen
 import io.appfactory.verdantpulse.ui.theme.VerdantPulseTheme
@@ -66,30 +81,75 @@ fun AppRoot(
     val startDestination =
         VerdantTab.entries.firstOrNull { it.route == initialTabRoute }?.route ?: VerdantTab.CARE.route
     val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val currentRoute = backStack?.destination?.route ?: startDestination
+    val showBottomBar = currentRoute !in setOf(VerdantRoutes.AUTH, VerdantRoutes.SUBSCRIPTION)
 
-    VerdantPulseTheme(dynamicColor = settingsState.preferences.dynamicColorEnabled) {
+    val systemDark = isSystemInDarkTheme()
+    val darkTheme =
+        when (settingsState.preferences.themeMode) {
+            ThemeMode.SYSTEM -> systemDark
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+        }
+    SyncEdgeToEdgeBars(darkTheme = darkTheme)
+
+    VerdantPulseTheme(
+        darkTheme = darkTheme,
+        dynamicColor = settingsState.preferences.dynamicColorEnabled,
+    ) {
         Scaffold(
             modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
             containerColor = MaterialTheme.colorScheme.background,
-            bottomBar = { VerdantBottomBar(navController = navController, fallbackRoute = startDestination) },
+            bottomBar = {
+                if (showBottomBar) {
+                    VerdantBottomBar(navController = navController, currentRoute = currentRoute)
+                }
+            },
         ) { innerPadding ->
             VerdantNavHost(
                 navController = navController,
                 startDestination = startDestination,
+                requestedTabRoute = initialTabRoute,
                 conservatoryVm = conservatoryVm,
                 luxVm = luxVm,
                 studioVm = studioVm,
                 settingsVm = settingsVm,
-                modifier = Modifier.padding(innerPadding),
+                modifier =
+                if (showBottomBar) {
+                    Modifier.padding(innerPadding).consumeWindowInsets(innerPadding).imePadding()
+                } else {
+                    Modifier
+                },
             )
         }
     }
 }
 
 @Composable
-private fun VerdantBottomBar(navController: NavHostController, fallbackRoute: String) {
-    val backStack by navController.currentBackStackEntryAsState()
-    val currentRoute = backStack?.destination?.route ?: fallbackRoute
+private fun SyncEdgeToEdgeBars(darkTheme: Boolean) {
+    val activity = LocalContext.current as? ComponentActivity
+    DisposableEffect(activity, darkTheme) {
+        activity?.enableEdgeToEdge(
+            statusBarStyle =
+            if (darkTheme) {
+                SystemBarStyle.dark(Color.TRANSPARENT)
+            } else {
+                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            },
+            navigationBarStyle =
+            if (darkTheme) {
+                SystemBarStyle.dark(Color.TRANSPARENT)
+            } else {
+                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            },
+        )
+        onDispose {}
+    }
+}
+
+@Composable
+private fun VerdantBottomBar(navController: NavHostController, currentRoute: String) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         VerdantTab.entries.forEach { tab ->
             NavigationBarItem(
@@ -104,7 +164,7 @@ private fun VerdantBottomBar(navController: NavHostController, fallbackRoute: St
                     }
                 },
                 icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label) },
+                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag(tab.tag),
             )
         }
@@ -115,6 +175,7 @@ private fun VerdantBottomBar(navController: NavHostController, fallbackRoute: St
 private fun VerdantNavHost(
     navController: NavHostController,
     startDestination: String,
+    requestedTabRoute: String,
     conservatoryVm: ConservatoryViewModel,
     luxVm: LuxMeterViewModel,
     studioVm: ProStudioViewModel,
@@ -122,74 +183,183 @@ private fun VerdantNavHost(
     modifier: Modifier = Modifier,
 ) {
     val conservatoryState by conservatoryVm.uiState.collectAsStateWithLifecycle()
-    val luxState by luxVm.uiState.collectAsStateWithLifecycle()
-    val studioState by studioVm.uiState.collectAsStateWithLifecycle()
-    val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
-    var pendingSpeciesForAdd by remember { mutableStateOf<PlantSpecies?>(null) }
+    var pendingSpeciesId by rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingSpeciesForAdd =
+        remember(pendingSpeciesId, conservatoryState.allSpecies) {
+            pendingSpeciesId?.let { id -> conservatoryState.allSpecies.firstOrNull { it.id == id } }
+        }
+
+    LaunchedEffect(requestedTabRoute) {
+        val target = VerdantTab.entries.firstOrNull { it.route == requestedTabRoute }?.route
+        if (target != null && navController.currentDestination?.route != target) {
+            navController.navigate(target) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
 
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier,
     ) {
-        composable(VerdantTab.CARE.route) {
-            CareQueueScreen(
-                uiState = conservatoryState,
-                preselectedSpecies = pendingSpeciesForAdd,
-                onClearPreselectedSpecies = { pendingSpeciesForAdd = null },
-                onWaterPlant = conservatoryVm::markWatered,
-                onMistPlant = conservatoryVm::markMisted,
-                onSnoozePlant = { id, name -> conservatoryVm.snoozePlant(id, name, days = 2) },
-                onAddPlant = conservatoryVm::addPlant,
-                onDeletePlant = conservatoryVm::deletePlant,
-                onRestoreStarter = conservatoryVm::restoreStarterSample,
-            )
-        }
-        composable(VerdantTab.LUX.route) {
-            LuxMeterScreen(
-                uiState = luxState,
-                onSimulateLux = luxVm::setSimulatedLux,
-                onCalibrationChange = luxVm::setCalibrationFactor,
-                onSaveToRoom = luxVm::saveReadingToRoom,
-            )
-        }
-        composable(VerdantTab.SPECIES.route) {
-            SpeciesLibraryScreen(
-                allSpecies = conservatoryState.allSpecies,
-                onAddFromSpecies = { species ->
-                    pendingSpeciesForAdd = species
-                    navController.navigate(VerdantTab.CARE.route) { launchSingleTop = true }
-                },
-            )
-        }
-        composable(VerdantTab.STUDIO.route) {
-            ProStudioScreen(
-                uiState = studioState,
-                onUnlockProPreview = studioVm::unlockProPreview,
-                onCreatePropagation = studioVm::createPropagation,
-                onAddMilestone = studioVm::addMilestone,
-                onMarkFertilized = studioVm::markFertilized,
-                onMarkRepotted = studioVm::markRepotted,
-                onRelocatePlant = studioVm::relocatePlantToRoom,
-                onUpsertRoom = studioVm::upsertRoom,
-                onUpdateDraft = studioVm::updateCareSheetDraft,
-                onExportPdf = { studioVm.exportCareSheet(asPdf = true) },
-                onExportPng = { studioVm.exportCareSheet(asPdf = false) },
-            )
-        }
-        composable(VerdantTab.SETTINGS.route) {
-            SettingsScreen(
-                uiState = settingsState,
-                onToggleProPreview = settingsVm::setProPreviewEnabled,
-                onToggleDynamicColor = settingsVm::setDynamicColor,
-                onToggleSouthernHemisphere = settingsVm::setSouthernHemisphere,
-                onSelectSeasonOverride = settingsVm::setSeasonOverride,
-                onExportJson = settingsVm::exportBackupJson,
-                onRestoreJson = settingsVm::restoreBackupJson,
-                onRestoreStarter = conservatoryVm::restoreStarterSample,
-                onSignIn = settingsVm::signIn,
-                onSignOut = settingsVm::signOut,
-            )
-        }
+        addCoreTabRoutes(
+            navController = navController,
+            deps =
+            CoreTabDeps(
+                conservatoryVm = conservatoryVm,
+                luxVm = luxVm,
+                studioVm = studioVm,
+                getPendingSpecies = { pendingSpeciesForAdd },
+                onSelectPendingSpecies = { pendingSpeciesId = it },
+            ),
+        )
+        addSettingsAndAccountRoutes(
+            navController = navController,
+            settingsVm = settingsVm,
+            onRestoreStarter = conservatoryVm::restoreStarterSample,
+        )
     }
+}
+
+private data class CoreTabDeps(
+    val conservatoryVm: ConservatoryViewModel,
+    val luxVm: LuxMeterViewModel,
+    val studioVm: ProStudioViewModel,
+    val getPendingSpecies: () -> PlantSpecies?,
+    val onSelectPendingSpecies: (String?) -> Unit,
+)
+
+private fun NavGraphBuilder.addCoreTabRoutes(navController: NavHostController, deps: CoreTabDeps) {
+    composable(VerdantTab.CARE.route) {
+        val conservatoryState by deps.conservatoryVm.uiState.collectAsStateWithLifecycle()
+        CareQueueScreen(
+            uiState = conservatoryState,
+            preselectedSpecies = deps.getPendingSpecies(),
+            onClearPreselectedSpecies = { deps.onSelectPendingSpecies(null) },
+            onWaterPlant = deps.conservatoryVm::markWatered,
+            onMistPlant = deps.conservatoryVm::markMisted,
+            onSnoozePlant = { id, name -> deps.conservatoryVm.snoozePlant(id, name, days = 2) },
+            onAddPlant = deps.conservatoryVm::addPlant,
+            onDeletePlant = deps.conservatoryVm::deletePlant,
+            onRestoreStarter = deps.conservatoryVm::restoreStarterSample,
+        )
+    }
+    composable(VerdantTab.LUX.route) {
+        val luxState by deps.luxVm.uiState.collectAsStateWithLifecycle()
+        LuxMeterScreen(
+            uiState = luxState,
+            onSimulateLux = deps.luxVm::setSimulatedLux,
+            onCalibrationChange = deps.luxVm::setCalibrationFactor,
+            onSaveToRoom = deps.luxVm::saveReadingToRoom,
+        )
+    }
+    composable(VerdantTab.SPECIES.route) {
+        val conservatoryState by deps.conservatoryVm.uiState.collectAsStateWithLifecycle()
+        SpeciesLibraryScreen(
+            allSpecies = conservatoryState.allSpecies,
+            onAddFromSpecies = { species ->
+                deps.onSelectPendingSpecies(species.id)
+                navController.navigate(VerdantTab.CARE.route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            },
+        )
+    }
+    composable(VerdantTab.STUDIO.route) {
+        val studioState by deps.studioVm.uiState.collectAsStateWithLifecycle()
+        ProStudioScreen(
+            uiState = studioState,
+            onViewPlans = { navController.navigate(VerdantRoutes.SUBSCRIPTION) },
+            onCreatePropagation = deps.studioVm::createPropagation,
+            onAddMilestone = deps.studioVm::addMilestone,
+            onMarkFertilized = deps.studioVm::markFertilized,
+            onMarkRepotted = deps.studioVm::markRepotted,
+            onRelocatePlant = deps.studioVm::relocatePlantToRoom,
+            onUpsertRoom = deps.studioVm::upsertRoom,
+            onUpdateDraft = deps.studioVm::updateCareSheetDraft,
+            onExportPdf = { deps.studioVm.exportCareSheet(asPdf = true) },
+            onExportPng = { deps.studioVm.exportCareSheet(asPdf = false) },
+        )
+    }
+}
+
+private fun NavGraphBuilder.addSettingsAndAccountRoutes(
+    navController: NavHostController,
+    settingsVm: SettingsViewModel,
+    onRestoreStarter: () -> Unit,
+) {
+    composable(VerdantTab.SETTINGS.route) {
+        val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
+        SettingsRouteScreen(
+            uiState = settingsState,
+            navController = navController,
+            settingsVm = settingsVm,
+            onRestoreStarter = onRestoreStarter,
+        )
+    }
+    composable(VerdantRoutes.AUTH) {
+        val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
+        AuthScreen(
+            uiState = settingsState,
+            onContinueWithGoogle = { activity ->
+                settingsVm.signIn(activity) { navController.popBackStack() }
+            },
+            onSignInWithEmail = { email, pass ->
+                settingsVm.signInWithEmail(email, pass) { navController.popBackStack() }
+            },
+            onCreateAccountWithEmail = { name, email, pass ->
+                settingsVm.createAccountWithEmail(name, email, pass) { navController.popBackStack() }
+            },
+            onSendPasswordReset = settingsVm::sendPasswordReset,
+            onDismissMessages = settingsVm::clearAuthMessages,
+            onContinueOffline = { navController.popBackStack() },
+        )
+    }
+    composable(VerdantRoutes.SUBSCRIPTION) {
+        val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
+        SubscriptionScreen(
+            uiState = settingsState,
+            onBack = { navController.popBackStack() },
+            onUpgradeSelected = { settingsVm.setProPreviewEnabled(true) },
+            onRestorePurchases = settingsVm::restorePurchases,
+            onShowMessage = settingsVm::showStatus,
+        )
+    }
+}
+
+@Composable
+private fun SettingsRouteScreen(
+    uiState: io.appfactory.verdantpulse.ui.viewmodel.SettingsUiState,
+    navController: NavHostController,
+    settingsVm: SettingsViewModel,
+    onRestoreStarter: () -> Unit,
+) {
+    SettingsScreen(
+        uiState = uiState,
+        onOpenAuth = { navController.navigate(VerdantRoutes.AUTH) },
+        onOpenSubscription = { navController.navigate(VerdantRoutes.SUBSCRIPTION) },
+        onSyncNow = settingsVm::syncNow,
+        onSignOut = settingsVm::signOut,
+        onRequestDeleteAccount = settingsVm::requestDeleteAccount,
+        onReauthGoogleAndDelete = settingsVm::reauthenticateGoogleAndDelete,
+        onReauthPasswordAndDelete = settingsVm::reauthenticatePasswordAndDelete,
+        onDismissReauthForDelete = settingsVm::dismissReauthForDelete,
+        onToggleProPreview = settingsVm::setProPreviewEnabled,
+        onSelectThemeMode = settingsVm::setThemeMode,
+        onToggleDynamicColor = settingsVm::setDynamicColor,
+        onSelectLightUnit = settingsVm::setPreferredLightUnit,
+        onToggleHaptics = settingsVm::setHapticsEnabled,
+        onToggleSouthernHemisphere = settingsVm::setSouthernHemisphere,
+        onSelectSeasonOverride = settingsVm::setSeasonOverride,
+        onExportJson = settingsVm::exportBackupJson,
+        onRestoreJson = settingsVm::restoreBackupJson,
+        onRestoreStarter = onRestoreStarter,
+        onClearExportCache = settingsVm::clearExportCache,
+        onShowStatus = settingsVm::showStatus,
+    )
 }

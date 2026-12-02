@@ -148,13 +148,13 @@ private fun WidgetPlantItemRow(row: WidgetPlantRow) {
             style =
             TextStyle(
                 color = GlanceTheme.colors.onPrimary,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             ),
             modifier =
             GlanceModifier
                 .background(GlanceTheme.colors.primary)
-                .padding(horizontal = 10.dp, vertical = 5.dp)
+                .padding(horizontal = 14.dp, vertical = 12.dp)
                 .clickable(
                     actionRunCallback<MarkPlantWateredAction>(
                         actionParametersOf(PlantIdParamKey to row.id),

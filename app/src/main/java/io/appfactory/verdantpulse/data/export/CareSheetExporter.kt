@@ -73,6 +73,17 @@ class CareSheetExporter(private val context: Context) {
         }
     }
 
+    suspend fun clearExportCache(): Int = withContext(Dispatchers.IO) {
+        val files = exportDir.listFiles().orEmpty()
+        var removed = 0
+        files.forEach { file ->
+            if (file.isFile && file.delete()) {
+                removed++
+            }
+        }
+        removed
+    }
+
     private fun drawCareSheetCanvas(canvas: Canvas, sheet: PlantSitterCareSheet, width: Float, height: Float) {
         val scale = width / PDF_WIDTH.toFloat()
         canvas.drawColor(Color.parseColor("#F7F3EB"))

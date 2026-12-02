@@ -35,8 +35,9 @@ VerdantPulse builds two strictly isolated Android product flavors from one codeb
 |---|---|---|
 | Core features & offline DB | 100% offline | 100% offline |
 | Ads / Analytics / Trackers | **None** | **None** |
-| `INTERNET` permission | **Not requested** | Not required for core app |
-| Google Play Services / Firebase | **Zero dependencies** | Isolated under `src/play/` (optional sign-in preview) |
+| `INTERNET` permission | **Not requested** | Optional (cloud backup & plan sync) |
+| Google Play Services / Firebase | **Zero dependencies** | Isolated under `src/play/` (Tenant `verdant-pulse-18sp9` + Named Firestore `verdant-pulse`) |
+| Account & Backup | Local JSON export/restore only | Optional Google Sign-In / Email + Cloud Sync + Account Deletion |
 | Reproducible signing metadata | `dependenciesInfo` disabled | Standard Play AAB/APK |
 
 ---

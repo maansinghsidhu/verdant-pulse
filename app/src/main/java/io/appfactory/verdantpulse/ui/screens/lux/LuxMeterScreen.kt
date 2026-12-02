@@ -93,6 +93,7 @@ private fun LuxDialSummaryCard(uiState: LuxMeterUiState) {
             lux = uiState.lux,
             zone = uiState.zone,
             isSimulated = uiState.isSimulated,
+            preferredUnit = uiState.preferredLightUnit,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -154,31 +155,31 @@ private fun LuxControlCard(
             FilterChip(
                 selected = !uiState.isSimulated,
                 onClick = { onSimulateLux(null) },
-                label = { Text("Live") },
+                label = { Text("Live", maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_live"),
             )
             FilterChip(
-                selected = false,
+                selected = uiState.isSimulated && uiState.simulatedPresetLux == 480f,
                 onClick = { onSimulateLux(480f) },
-                label = { Text("Low (45 fc)") },
+                label = { Text("Low (45 fc)", maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_low"),
             )
             FilterChip(
-                selected = false,
+                selected = uiState.isSimulated && uiState.simulatedPresetLux == 1_950f,
                 onClick = { onSimulateLux(1_950f) },
-                label = { Text("Medium (180 fc)") },
+                label = { Text("Medium (180 fc)", maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_medium"),
             )
             FilterChip(
-                selected = false,
+                selected = uiState.isSimulated && uiState.simulatedPresetLux == 4_520f,
                 onClick = { onSimulateLux(4_520f) },
-                label = { Text("Bright (420 fc)") },
+                label = { Text("Bright (420 fc)", maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_bright"),
             )
             FilterChip(
-                selected = false,
+                selected = uiState.isSimulated && uiState.simulatedPresetLux == 11_840f,
                 onClick = { onSimulateLux(11_840f) },
-                label = { Text("Direct (1100 fc)") },
+                label = { Text("Direct (1100 fc)", maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_direct"),
             )
         }

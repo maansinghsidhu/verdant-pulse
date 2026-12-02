@@ -14,16 +14,30 @@ import io.appfactory.verdantpulse.data.sensor.AndroidLuxSensorSource
 import io.appfactory.verdantpulse.domain.engine.LuxSensorSource
 import io.appfactory.verdantpulse.platform.AccountAuthFactory
 import io.appfactory.verdantpulse.platform.AccountAuthRepository
+import io.appfactory.verdantpulse.platform.CloudSyncFactory
+import io.appfactory.verdantpulse.platform.CloudSyncRepository
 import io.appfactory.verdantpulse.platform.EntitlementRepository
 import io.appfactory.verdantpulse.platform.LocalPreviewEntitlementRepository
 
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    userPreferencesRepositoryOverride: UserPreferencesRepository? = null,
+    entitlementRepositoryOverride: EntitlementRepository? = null,
+    accountAuthRepositoryOverride: AccountAuthRepository? = null,
+    cloudSyncRepositoryOverride: CloudSyncRepository? = null,
+) {
     private val appContext = context.applicationContext
 
     val database: VerdantPulseDatabase by lazy { VerdantPulseDatabase.getInstance(appContext) }
-    val userPreferencesRepository: UserPreferencesRepository by lazy { UserPreferencesRepository(appContext) }
-    val entitlementRepository: EntitlementRepository by lazy { LocalPreviewEntitlementRepository(appContext) }
-    val accountAuthRepository: AccountAuthRepository by lazy { AccountAuthFactory.create(appContext) }
+    val userPreferencesRepository: UserPreferencesRepository by lazy {
+        userPreferencesRepositoryOverride ?: UserPreferencesRepository(appContext)
+    }
+    val entitlementRepository: EntitlementRepository by lazy {
+        entitlementRepositoryOverride ?: LocalPreviewEntitlementRepository(appContext)
+    }
+    val accountAuthRepository: AccountAuthRepository by lazy {
+        accountAuthRepositoryOverride ?: AccountAuthFactory.create(appContext)
+    }
     val luxSensorSource: LuxSensorSource by lazy { AndroidLuxSensorSource(appContext) }
 
     val speciesRepository: SpeciesRepository by lazy {
@@ -64,6 +78,14 @@ class AppContainer(context: Context) {
     val backupRepository: BackupRepository by lazy {
         BackupRepository(
             database = database,
+            preferencesRepository = userPreferencesRepository,
+        )
+    }
+
+    val cloudSyncRepository: CloudSyncRepository by lazy {
+        cloudSyncRepositoryOverride ?: CloudSyncFactory.create(
+            context = appContext,
+            backupRepository = backupRepository,
             preferencesRepository = userPreferencesRepository,
         )
     }

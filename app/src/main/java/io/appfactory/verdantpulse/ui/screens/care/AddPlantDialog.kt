@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -20,13 +21,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.data.repository.AddPlantRequest
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
@@ -56,16 +60,34 @@ fun AddPlantDialog(
     onDismiss: () -> Unit,
     onSave: (AddPlantRequest) -> Unit,
 ) {
-    var selectedSpecies by remember(initialSpecies) { mutableStateOf(initialSpecies) }
-    var nickname by remember(initialSpecies) { mutableStateOf(initialSpecies?.commonName.orEmpty()) }
-    var selectedRoom by remember(rooms) { mutableStateOf(rooms.firstOrNull() ?: defaultRoom()) }
-    var potMaterial by remember { mutableStateOf(PotMaterial.TERRACOTTA) }
-    var potSize by remember { mutableStateOf(PotSize.MEDIUM) }
-    var substrate by remember(initialSpecies) {
-        mutableStateOf(initialSpecies?.recommendedSubstrate ?: SubstrateType.ALL_PURPOSE_PEAT)
+    var selectedSpeciesId by rememberSaveable(initialSpecies?.id) { mutableStateOf(initialSpecies?.id) }
+    var nickname by rememberSaveable(initialSpecies?.id) { mutableStateOf(initialSpecies?.commonName.orEmpty()) }
+    var selectedRoomId by rememberSaveable(rooms) { mutableStateOf(rooms.firstOrNull()?.id) }
+    var potMaterialName by rememberSaveable { mutableStateOf(PotMaterial.TERRACOTTA.name) }
+    var potSizeName by rememberSaveable { mutableStateOf(PotSize.MEDIUM.name) }
+    var substrateName by rememberSaveable(initialSpecies?.id) {
+        mutableStateOf((initialSpecies?.recommendedSubstrate ?: SubstrateType.ALL_PURPOSE_PEAT).name)
     }
-    var baseDays by remember(initialSpecies) { mutableIntStateOf(initialSpecies?.baseWateringDays ?: 8) }
-    var mistingEnabled by remember(initialSpecies) { mutableStateOf(initialSpecies?.mistingBeneficial ?: false) }
+    var baseDays by rememberSaveable(initialSpecies?.id) {
+        mutableIntStateOf(initialSpecies?.baseWateringDays ?: 8)
+    }
+    var mistingEnabled by rememberSaveable(initialSpecies?.id) {
+        mutableStateOf(initialSpecies?.mistingBeneficial ?: false)
+    }
+
+    val selectedSpecies =
+        remember(selectedSpeciesId, speciesCatalog, initialSpecies) {
+            selectedSpeciesId?.let { id ->
+                speciesCatalog.firstOrNull { it.id == id } ?: initialSpecies?.takeIf { it.id == id }
+            }
+        }
+    val selectedRoom =
+        remember(selectedRoomId, rooms) {
+            rooms.firstOrNull { it.id == selectedRoomId } ?: rooms.firstOrNull() ?: defaultRoom()
+        }
+    val potMaterial = runCatching { PotMaterial.valueOf(potMaterialName) }.getOrDefault(PotMaterial.TERRACOTTA)
+    val potSize = runCatching { PotSize.valueOf(potSizeName) }.getOrDefault(PotSize.MEDIUM)
+    val substrate = runCatching { SubstrateType.valueOf(substrateName) }.getOrDefault(SubstrateType.ALL_PURPOSE_PEAT)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -78,19 +100,19 @@ fun AddPlantDialog(
                 speciesCatalog = speciesCatalog,
                 selectedSpecies = selectedSpecies,
                 onSelectSpecies = { sp ->
-                    selectedSpecies = sp
+                    selectedSpeciesId = sp.id
                     if (nickname.isBlank()) nickname = sp.commonName
                     baseDays = sp.baseWateringDays
-                    substrate = sp.recommendedSubstrate
+                    substrateName = sp.recommendedSubstrate.name
                     mistingEnabled = sp.mistingBeneficial
                 },
                 rooms = rooms,
                 selectedRoom = selectedRoom,
-                onSelectRoom = { selectedRoom = it },
+                onSelectRoom = { selectedRoomId = it.id },
                 potMaterial = potMaterial,
-                onSelectPotMaterial = { potMaterial = it },
+                onSelectPotMaterial = { potMaterialName = it.name },
                 potSize = potSize,
-                onSelectPotSize = { potSize = it },
+                onSelectPotSize = { potSizeName = it.name },
                 baseDays = baseDays,
                 onBaseDaysChange = { baseDays = it.coerceIn(2, 45) },
                 mistingEnabled = mistingEnabled,
@@ -98,28 +120,53 @@ fun AddPlantDialog(
             )
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    onSave(
-                        AddPlantRequest(
-                            nickname = nickname.ifBlank { selectedSpecies?.commonName ?: "My Houseplant" },
-                            species = selectedSpecies,
-                            room = selectedRoom,
-                            potMaterial = potMaterial,
-                            potSize = potSize,
-                            substrate = substrate,
-                            baseWateringDays = baseDays,
-                            mistingEnabled = mistingEnabled,
-                        ),
-                    )
-                },
-                modifier = Modifier.testTag("btn_save_plant"),
-            ) {
-                Text("Save Plant")
-            }
+            AddPlantConfirmButton(
+                nickname = nickname,
+                selectedSpecies = selectedSpecies,
+                selectedRoom = selectedRoom,
+                potMaterial = potMaterial,
+                potSize = potSize,
+                substrate = substrate,
+                baseDays = baseDays,
+                mistingEnabled = mistingEnabled,
+                onSave = onSave,
+            )
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+@Composable
+private fun AddPlantConfirmButton(
+    nickname: String,
+    selectedSpecies: PlantSpecies?,
+    selectedRoom: RoomMicroclimate,
+    potMaterial: PotMaterial,
+    potSize: PotSize,
+    substrate: SubstrateType,
+    baseDays: Int,
+    mistingEnabled: Boolean,
+    onSave: (AddPlantRequest) -> Unit,
+) {
+    Button(
+        onClick = {
+            onSave(
+                AddPlantRequest(
+                    nickname = nickname.ifBlank { selectedSpecies?.commonName ?: "My Houseplant" },
+                    species = selectedSpecies,
+                    room = selectedRoom,
+                    potMaterial = potMaterial,
+                    potSize = potSize,
+                    substrate = substrate,
+                    baseWateringDays = baseDays,
+                    mistingEnabled = mistingEnabled,
+                ),
+            )
+        },
+        modifier = Modifier.testTag("btn_save_plant"),
+    ) {
+        Text("Save Plant")
+    }
 }
 
 @Composable
@@ -141,6 +188,18 @@ private fun AddPlantFormBody(
     mistingEnabled: Boolean,
     onMistingChange: (Boolean) -> Unit,
 ) {
+    var speciesQuery by rememberSaveable { mutableStateOf("") }
+    val filteredSpecies =
+        remember(speciesCatalog, speciesQuery) {
+            val q = speciesQuery.trim().lowercase()
+            if (q.isEmpty()) {
+                speciesCatalog.take(12)
+            } else {
+                speciesCatalog.filter {
+                    it.commonName.lowercase().contains(q) || it.botanicalName.lowercase().contains(q)
+                }.take(20)
+            }
+        }
     Column(
         modifier = Modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -156,7 +215,17 @@ private fun AddPlantFormBody(
                 .fillMaxWidth()
                 .testTag("input_plant_nickname"),
         )
-        QuickSpeciesPickerRow(speciesCatalog.take(8), selectedSpecies, onSelectSpecies)
+        if (speciesCatalog.isNotEmpty()) {
+            OutlinedTextField(
+                value = speciesQuery,
+                onValueChange = { speciesQuery = it },
+                label = { Text("Filter species presets") },
+                placeholder = { Text("Search 207+ species...") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        QuickSpeciesPickerRow(filteredSpecies, selectedSpecies, onSelectSpecies)
         RoomSelectorRow(rooms, selectedRoom, onSelectRoom)
         PotMaterialSelectorRow(potMaterial, onSelectPotMaterial)
         PotSizeSelectorRow(potSize, onSelectPotSize)
@@ -166,7 +235,11 @@ private fun AddPlantFormBody(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Misting reminders", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = "Misting reminders",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
             Switch(checked = mistingEnabled, onCheckedChange = onMistingChange)
         }
     }
@@ -265,11 +338,27 @@ private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Base watering interval", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = "Base watering interval",
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+        )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { onChange(baseDays - 1) }) { Text("−") }
+            TextButton(
+                onClick = { onChange(baseDays - 1) },
+                modifier = Modifier.semantics { contentDescription = "Decrease watering interval" },
+            ) {
+                Text("−")
+            }
             Text("${baseDays}d", style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = { onChange(baseDays + 1) }) { Text("+") }
+            TextButton(
+                onClick = { onChange(baseDays + 1) },
+                modifier = Modifier.semantics { contentDescription = "Increase watering interval" },
+            ) {
+                Text("+")
+            }
         }
     }
 }

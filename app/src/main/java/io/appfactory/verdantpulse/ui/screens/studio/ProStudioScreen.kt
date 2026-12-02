@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.data.repository.AddMilestoneRequest
 import io.appfactory.verdantpulse.data.repository.CreatePropagationRequest
@@ -48,7 +49,7 @@ private enum class StudioSection(val label: String, val tag: String) {
 @Composable
 fun ProStudioScreen(
     uiState: ProStudioUiState,
-    onUnlockProPreview: () -> Unit,
+    onViewPlans: () -> Unit,
     onCreatePropagation: (CreatePropagationRequest) -> Unit,
     onAddMilestone: (AddMilestoneRequest) -> Unit,
     onMarkFertilized: (String, String) -> Unit,
@@ -73,7 +74,7 @@ fun ProStudioScreen(
 
         if (uiState.tier == AppTier.FREE) {
             item(key = "locked_gate") {
-                ProPreviewUnlockCard(onUnlockProPreview = onUnlockProPreview)
+                ProUpgradeGateCard(onViewPlans = onViewPlans)
             }
         } else {
             item(key = "section_tabs") {
@@ -85,7 +86,7 @@ fun ProStudioScreen(
                         FilterChip(
                             selected = activeSection == section,
                             onClick = { activeSection = section },
-                            label = { Text(section.label) },
+                            label = { Text(section.label, maxLines = 1) },
                             modifier = Modifier.testTag(section.tag),
                         )
                     }
@@ -119,7 +120,13 @@ private fun ProStudioHeader(tier: AppTier, feedbackMessage: String?) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Botanical Studio", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                text = "Botanical Studio",
+                style = MaterialTheme.typography.headlineMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
             Surface(
                 color =
                 if (tier == AppTier.PRO) {
@@ -130,8 +137,9 @@ private fun ProStudioHeader(tier: AppTier, feedbackMessage: String?) {
                 shape = MaterialTheme.shapes.small,
             ) {
                 Text(
-                    text = if (tier == AppTier.PRO) "PRO ACTIVE" else "PRO PREVIEW",
+                    text = if (tier == AppTier.PRO) "PRO ACTIVE" else "PRO",
                     style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
                     modifier =
                     Modifier
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -198,7 +206,7 @@ private fun ProStudioActiveSection(
             CareSheetStudioPanel(
                 draft = uiState.careSheetDraft,
                 preview = uiState.careSheetPreview,
-                lastArtifactSummary = uiState.lastArtifact?.summary,
+                lastArtifact = uiState.lastArtifact,
                 onUpdateDraft = onUpdateDraft,
                 onExportPdf = onExportPdf,
                 onExportPng = onExportPng,
@@ -207,14 +215,16 @@ private fun ProStudioActiveSection(
 }
 
 @Composable
-private fun ProPreviewUnlockCard(onUnlockProPreview: () -> Unit) {
+private fun ProUpgradeGateCard(onViewPlans: () -> Unit) {
     HerbariumCard(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
             Text("VerdantPulse Pro Conservatory", style = MaterialTheme.typography.titleLarge)
         }
         Text(
-            text = "Zero subscriptions, zero cloud lock-in. Test every Pro studio tool offline right now:",
+            text =
+            "Level up your indoor greenhouse with propagation labs, NPK schedules, " +
+                "microclimate diagnostics, and printable sitter sheets:",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -229,15 +239,15 @@ private fun ProPreviewUnlockCard(onUnlockProPreview: () -> Unit) {
             }
         }
         Button(
-            onClick = onUnlockProPreview,
+            onClick = onViewPlans,
             modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(top = 6.dp)
                 .testTag("btn_unlock_pro_preview"),
         ) {
-            Icon(Icons.Outlined.LockOpen, contentDescription = null)
-            Text("Enable Pro Preview (Local)", modifier = Modifier.padding(start = 8.dp))
+            Icon(Icons.Outlined.WorkspacePremium, contentDescription = null)
+            Text("Explore Pro Plans", modifier = Modifier.padding(start = 8.dp), maxLines = 1)
         }
     }
 }

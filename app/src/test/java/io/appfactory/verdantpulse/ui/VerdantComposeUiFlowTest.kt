@@ -1,18 +1,28 @@
 package io.appfactory.verdantpulse.ui
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import io.appfactory.verdantpulse.domain.model.LightZone
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
 import io.appfactory.verdantpulse.domain.model.SubstrateType
+import io.appfactory.verdantpulse.platform.AccountState
 import io.appfactory.verdantpulse.platform.AppTier
+import io.appfactory.verdantpulse.platform.AuthProviderKind
+import io.appfactory.verdantpulse.platform.DistributionInfo
 import io.appfactory.verdantpulse.ui.screens.care.CareQueueScreen
+import io.appfactory.verdantpulse.ui.screens.settings.AuthScreen
 import io.appfactory.verdantpulse.ui.screens.settings.SettingsScreen
+import io.appfactory.verdantpulse.ui.screens.settings.SubscriptionScreen
 import io.appfactory.verdantpulse.ui.screens.species.SpeciesLibraryScreen
 import io.appfactory.verdantpulse.ui.screens.studio.ProStudioScreen
 import io.appfactory.verdantpulse.ui.theme.VerdantPulseTheme
@@ -53,60 +63,7 @@ class VerdantComposeUiFlowTest {
 
     @Test
     fun speciesLibraryScreen_filtersBySearchAndPetSafeChip() {
-        val sample =
-            listOf(
-                PlantSpecies(
-                    id = "calathea-orbifolia",
-                    commonName = "Orbifolia Prayer Plant",
-                    botanicalName = "Goeppertia orbifolia",
-                    family = "Marantaceae",
-                    idealLightZone = LightZone.BRIGHT_INDIRECT,
-                    acceptedLightZones = listOf(LightZone.MEDIUM, LightZone.BRIGHT_INDIRECT),
-                    minFootCandles = 100,
-                    idealFootCandles = 280,
-                    maxFootCandles = 560,
-                    baseWateringDays = 6,
-                    soilDrynessRule = "Top 1 inch moist",
-                    idealHumidityMin = 60,
-                    idealHumidityMax = 80,
-                    mistingBeneficial = true,
-                    petSafe = true,
-                    toxicityNote = "Non-toxic",
-                    dormancySensitive = true,
-                    recommendedSubstrate = SubstrateType.MOISTURE_RETENTIVE,
-                    fertilizerCycleDaysActive = 28,
-                    npkRatioHint = "3-1-2",
-                    repotCycleMonths = 16,
-                    difficulty = "Moderate",
-                    careNotes = "Use filtered water.",
-                ),
-                PlantSpecies(
-                    id = "monstera-deliciosa",
-                    commonName = "Swiss Cheese Plant",
-                    botanicalName = "Monstera deliciosa",
-                    family = "Araceae",
-                    idealLightZone = LightZone.BRIGHT_INDIRECT,
-                    acceptedLightZones = listOf(LightZone.MEDIUM, LightZone.BRIGHT_INDIRECT),
-                    minFootCandles = 120,
-                    idealFootCandles = 420,
-                    maxFootCandles = 780,
-                    baseWateringDays = 8,
-                    soilDrynessRule = "Top 2 inches dry",
-                    idealHumidityMin = 50,
-                    idealHumidityMax = 75,
-                    mistingBeneficial = true,
-                    petSafe = false,
-                    toxicityNote = "Toxic",
-                    dormancySensitive = true,
-                    recommendedSubstrate = SubstrateType.CHUNKY_AROID,
-                    fertilizerCycleDaysActive = 28,
-                    npkRatioHint = "3-1-2",
-                    repotCycleMonths = 18,
-                    difficulty = "Easy",
-                    careNotes = "Bright filtered light.",
-                ),
-            )
-
+        val sample = sampleSpeciesList()
         composeRule.setContent {
             VerdantPulseTheme {
                 SpeciesLibraryScreen(allSpecies = sample, onAddFromSpecies = {})
@@ -121,36 +78,108 @@ class VerdantComposeUiFlowTest {
     }
 
     @Test
-    fun settingsAndProStudio_reflectFreeAndProPreviewStates() {
+    fun settingsScreen_expandsDeveloperPreviewAndTogglesProPreview() {
         var toggledPro = false
         composeRule.setContent {
             VerdantPulseTheme {
                 SettingsScreen(
                     uiState = SettingsUiState(tier = AppTier.FREE),
+                    onOpenAuth = {},
+                    onOpenSubscription = {},
+                    onSyncNow = {},
+                    onSignOut = {},
+                    onRequestDeleteAccount = {},
+                    onReauthGoogleAndDelete = {},
+                    onReauthPasswordAndDelete = {},
+                    onDismissReauthForDelete = {},
                     onToggleProPreview = { toggledPro = it },
+                    onSelectThemeMode = {},
                     onToggleDynamicColor = {},
+                    onSelectLightUnit = {},
+                    onToggleHaptics = {},
                     onToggleSouthernHemisphere = {},
                     onSelectSeasonOverride = {},
                     onExportJson = {},
                     onRestoreJson = {},
                     onRestoreStarter = {},
-                    onSignIn = {},
-                    onSignOut = {},
+                    onClearExportCache = {},
+                    onShowStatus = {},
                 )
             }
         }
-        composeRule.onNodeWithTag("switch_pro_preview").performClick()
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(6)
+        composeRule.onNodeWithTag("section_developer_preview").performScrollTo().performClick()
+        composeRule.onNodeWithTag("switch_pro_preview").performScrollTo().performClick()
         assertTrue(toggledPro)
     }
 
     @Test
+    fun settingsScreen_signedInShowsLogoutAndTwoStepDeleteDialogs() {
+        var signedOut = false
+        var deleteRequested = false
+        val signedInState =
+            SettingsUiState(
+                supportsCloudAccounts = true,
+                accountState =
+                AccountState.SignedIn(
+                    uid = "uid-clara",
+                    displayName = "Clara Botanist",
+                    email = "clara@verdant.org",
+                    provider = "Google",
+                    providerKind = AuthProviderKind.GOOGLE,
+                ),
+            )
+        composeRule.setContent {
+            VerdantPulseTheme {
+                SettingsScreen(
+                    uiState = signedInState,
+                    onOpenAuth = {},
+                    onOpenSubscription = {},
+                    onSyncNow = {},
+                    onSignOut = { signedOut = true },
+                    onRequestDeleteAccount = { deleteRequested = true },
+                    onReauthGoogleAndDelete = {},
+                    onReauthPasswordAndDelete = {},
+                    onDismissReauthForDelete = {},
+                    onToggleProPreview = {},
+                    onSelectThemeMode = {},
+                    onToggleDynamicColor = {},
+                    onSelectLightUnit = {},
+                    onToggleHaptics = {},
+                    onToggleSouthernHemisphere = {},
+                    onSelectSeasonOverride = {},
+                    onExportJson = {},
+                    onRestoreJson = {},
+                    onRestoreStarter = {},
+                    onClearExportCache = {},
+                    onShowStatus = {},
+                )
+            }
+        }
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(1)
+        composeRule.onNodeWithTag("btn_logout").performScrollTo().performClick()
+        composeRule.onNodeWithText("Log Out of Cloud Sync?").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_confirm_logout").performClick()
+        assertTrue(signedOut)
+
+        composeRule.onNodeWithTag("btn_delete_account").performScrollTo().performClick()
+        composeRule.onNodeWithText("Delete Cloud Account?").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_delete_account_step1").performClick()
+        composeRule.onNodeWithText("Final Confirmation").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_delete_account_confirm").performClick()
+        assertTrue(deleteRequested)
+    }
+
+    @Test
     fun proStudioScreen_showsUnlockGateWhenFree() {
-        var unlocked = false
+        var viewedPlans = false
         composeRule.setContent {
             VerdantPulseTheme {
                 ProStudioScreen(
                     uiState = ProStudioUiState(tier = AppTier.FREE),
-                    onUnlockProPreview = { unlocked = true },
+                    onViewPlans = { viewedPlans = true },
                     onCreatePropagation = {},
                     onAddMilestone = {},
                     onMarkFertilized = { _, _ -> },
@@ -164,6 +193,129 @@ class VerdantComposeUiFlowTest {
             }
         }
         composeRule.onNodeWithTag("btn_unlock_pro_preview").performScrollTo().performClick()
-        assertTrue(unlocked)
+        assertTrue(viewedPlans)
     }
+
+    @Test
+    fun authScreen_rendersGoogleEmailTogglePasswordVisibilityAndContinueOffline() {
+        var continuedOffline = false
+        composeRule.setContent {
+            VerdantPulseTheme {
+                AuthScreen(
+                    uiState = SettingsUiState(supportsCloudAccounts = true),
+                    onContinueWithGoogle = {},
+                    onSignInWithEmail = { _, _ -> },
+                    onCreateAccountWithEmail = { _, _, _ -> },
+                    onSendPasswordReset = {},
+                    onDismissMessages = {},
+                    onContinueOffline = { continuedOffline = true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("btn_google_signin").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("chip_auth_signin").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("chip_auth_signup").performScrollTo().performClick()
+        composeRule.onNodeWithTag("input_auth_name").performScrollTo().assertIsDisplayed()
+
+        composeRule.onNodeWithTag("chip_auth_signin").performScrollTo().performClick()
+        composeRule.onNodeWithTag("input_auth_name").assertDoesNotExist()
+        composeRule.onNodeWithTag("btn_forgot_password").performScrollTo().assertIsDisplayed()
+
+        composeRule.onNodeWithTag("input_auth_password").performScrollTo().performTextInput("fern123")
+        composeRule.onNodeWithContentDescription("Show password").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Hide password").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("btn_auth_continue_offline").performScrollTo().performClick()
+        assertTrue(continuedOffline)
+    }
+
+    @Test
+    fun subscriptionScreen_rendersComparisonSelectablePlansAndHidesInternalFlags() {
+        var restored = false
+        composeRule.setContent {
+            VerdantPulseTheme {
+                SubscriptionScreen(
+                    uiState = SettingsUiState(tier = AppTier.FREE, isBillingLive = false),
+                    onBack = {},
+                    onUpgradeSelected = {},
+                    onRestorePurchases = { restored = true },
+                    onShowMessage = {},
+                )
+            }
+        }
+
+        composeRule.onAllNodesWithText("BILLING_ENABLED", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("LOCAL_PREVIEW_UNLOCK", substring = true).assertCountEquals(0)
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(2)
+        composeRule.onNodeWithText("Free vs Pro Conservatory").assertIsDisplayed()
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(3)
+        composeRule.onNodeWithTag("plan_card_monthly").performScrollTo().performClick()
+        composeRule.onNodeWithTag("plan_card_yearly").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("plan_card_lifetime").performScrollTo().performClick()
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(4)
+        if (!DistributionInfo.IS_FOSS) {
+            composeRule.onNodeWithText("Preview Lifetime Plan ($39.99 once)").assertIsDisplayed()
+            composeRule.onNodeWithTag("btn_restore_purchases").performScrollTo().performClick()
+            assertTrue(restored)
+        } else {
+            composeRule.onNodeWithTag("btn_restore_purchases").assertDoesNotExist()
+        }
+    }
+
+    private fun sampleSpeciesList(): List<PlantSpecies> = listOf(
+        PlantSpecies(
+            id = "calathea-orbifolia",
+            commonName = "Orbifolia Prayer Plant",
+            botanicalName = "Goeppertia orbifolia",
+            family = "Marantaceae",
+            idealLightZone = LightZone.BRIGHT_INDIRECT,
+            acceptedLightZones = listOf(LightZone.MEDIUM, LightZone.BRIGHT_INDIRECT),
+            minFootCandles = 100,
+            idealFootCandles = 280,
+            maxFootCandles = 560,
+            baseWateringDays = 6,
+            soilDrynessRule = "Top 1 inch moist",
+            idealHumidityMin = 60,
+            idealHumidityMax = 80,
+            mistingBeneficial = true,
+            petSafe = true,
+            toxicityNote = "Non-toxic",
+            dormancySensitive = true,
+            recommendedSubstrate = SubstrateType.MOISTURE_RETENTIVE,
+            fertilizerCycleDaysActive = 28,
+            npkRatioHint = "3-1-2",
+            repotCycleMonths = 16,
+            difficulty = "Moderate",
+            careNotes = "Use filtered water.",
+        ),
+        PlantSpecies(
+            id = "monstera-deliciosa",
+            commonName = "Swiss Cheese Plant",
+            botanicalName = "Monstera deliciosa",
+            family = "Araceae",
+            idealLightZone = LightZone.BRIGHT_INDIRECT,
+            acceptedLightZones = listOf(LightZone.MEDIUM, LightZone.BRIGHT_INDIRECT),
+            minFootCandles = 120,
+            idealFootCandles = 420,
+            maxFootCandles = 780,
+            baseWateringDays = 8,
+            soilDrynessRule = "Top 2 inches dry",
+            idealHumidityMin = 50,
+            idealHumidityMax = 75,
+            mistingBeneficial = true,
+            petSafe = false,
+            toxicityNote = "Toxic",
+            dormancySensitive = true,
+            recommendedSubstrate = SubstrateType.CHUNKY_AROID,
+            fertilizerCycleDaysActive = 28,
+            npkRatioHint = "3-1-2",
+            repotCycleMonths = 18,
+            difficulty = "Easy",
+            careNotes = "Bright filtered light.",
+        ),
+    )
 }

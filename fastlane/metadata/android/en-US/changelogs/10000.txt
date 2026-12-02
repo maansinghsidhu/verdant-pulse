@@ -3,5 +3,5 @@ VerdantPulse 1.0.0:
 • Live Lux & Foot-Candle light meter with plant zone classifier
 • 207+ offline houseplant care cards with pet-safety filters
 • Glance Widget, Quick Settings Tile & App Shortcuts
-• Pro Studio: Propagation comparator, NPK dormancy planner, Microclimate Matrix & PDF/PNG Plant-Sitter Care Sheets
-• Offline JSON backup & restore
+• Pro Conservatory: Propagation comparator, NPK dormancy planner, Microclimate Matrix & PDF/PNG Plant-Sitter Care Sheets
+• Optional Play cloud sync, account deletion & JSON backup

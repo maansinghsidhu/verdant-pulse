@@ -13,12 +13,20 @@ appId: io.appfactory.verdantpulse
 - tapOn:
     id: "nav_settings"
 - extendedWaitUntil:
-    visible: "Free <-> Pro Preview"
+    visible: "Settings & Herbarium"
     timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "section_developer_preview"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "section_developer_preview"
+- scroll
 - tapOn:
     id: "switch_pro_preview"
 - extendedWaitUntil:
-    visible: "Active tier: PRO.*"
+    visible: "Previewing Pro Conservatory"
     timeout: 10000
 - takeScreenshot: "07-settings-pro-preview"
 - tapOn:

@@ -1,22 +1,22 @@
-VerdantPulse is an offline plant watering tracker with no ads, no mandatory account, and no recurring subscription wall — a calm, botanical Planta alternative free and offline for Android.
+VerdantPulse is an offline-first houseplant care companion and ambient lux light meter with zero ads and zero mandatory sign-up — a calm, botanical Planta alternative built for indoor plant growers.
 
-Built like a sunlit herbarium notebook, VerdantPulse pairs a real-time ambient plant light meter (Lux & Foot-Candles) with a seasonal evapotranspiration watering calculator and 207+ offline houseplant care cards.
+Designed like a sunlit herbarium notebook, VerdantPulse pairs a real-time ambient plant light meter (Lux & Foot-Candles) with a seasonal evapotranspiration watering calculator and 207+ offline houseplant care cards.
 
 FREE FOREVER — 100% OFFLINE, ZERO ADS
-• Unlimited Houseplant Inventory: Track custom pot material (terracotta, glazed ceramic, plastic, self-watering), pot size, substrate mix, room tags, and soil-dryness rules.
-• Seasonal Evapotranspiration Calculator: Automatically adjusts watering cadence by season (Spring/Summer/Autumn/Winter + Southern Hemisphere), pot porosity, soil drainage, and room microclimate.
-• Live Plant Light Meter (Lux & FC): Uses your device's ambient light sensor (TYPE_LIGHT) to measure foot-candles and classify Low, Medium, Bright Indirect, and Direct Sun zones — with instant suitability checks for your plants and zero camera uploads.
-• 207+ Bundled Offline Species Cards: Instant search and filters for Pet-Safe plants, light zones, watering cadence, humidity ranges, and toxicity alerts.
+• Unlimited Houseplant Inventory: Track pot material (terracotta, glazed ceramic, plastic, self-watering), pot size, substrate mix, room tags, and soil-dryness rules.
+• Seasonal Evapotranspiration Calculator: Dynamically adjusts watering cadence by season (Spring/Summer/Autumn/Winter + Southern Hemisphere), pot porosity, soil drainage, and room microclimate.
+• Live Ambient Plant Light Meter (Lux & FC): Uses your device's ambient light sensor (TYPE_LIGHT) to measure foot-candles or lux and classify Low, Medium, Bright Indirect, and Direct Sun zones — with instant plant-suitability checks and zero camera uploads.
+• 207+ Bundled Offline Species Cards: Instant search and filters for Pet-Safe plants, light zones, watering cadence, humidity ranges, and ASPCA toxicity alerts.
 • Today's Care Queue + Native Android Superpowers: One-tap Water & Snooze (+2d), Jetpack Glance Home Screen Widget with 1-tap Mark Watered, Quick Settings Tile ('Quick Lux Meter'), and App Shortcuts ('Measure Light', 'Log Watering').
-• Full Data Ownership: One-tap offline JSON backup and restore with zero cloud lock-in.
+• Full Data Ownership: One-tap offline JSON backup, restore, and share with zero cloud lock-in.
 
-PRO CONSERVATORY STUDIO (LOCAL PREVIEW BUILT-IN)
+PRO CONSERVATORY STUDIO
 • Propagation & Growth Studio: Log cutting milestones in water, sphagnum, perlite, or LECA with rooting velocity (mm/day) and a side-by-side growth comparison slider.
 • Smart NPK Fertilizer & Repotting Planner: Seasonal dilution schedules with automatic winter dormancy auto-pause and root-bound repotting alerts.
-• Multi-Room Microclimate Matrix: Link measured room lux and humidity readings to automatically flag misplaced plants and suggest better rooms.
-• Plant-Sitter PDF & PNG Care Sheet Generator: Create printable room-by-room watering guides and botanical care cards with pet-toxicity flags for travel.
+• Multi-Room Microclimate Matrix: Link measured room lux and humidity readings to automatically flag misplaced plants and relocate them in one tap.
+• Plant-Sitter PDF & PNG Care Sheet Generator: Create and share printable room-by-room watering guides and botanical care cards with pet-toxicity flags.
 
-PRIVACY & OPEN SOURCE GUARANTEE
+PRIVACY & OPTIONAL CLOUD BACKUP
 • Zero ads, zero analytics, zero trackers.
-• Zero INTERNET permission required in the FOSS build.
-• 100% local Room & DataStore storage — your gardening journal stays on your device.
+• FOSS edition: Zero INTERNET permission; 100% local Room & DataStore storage.
+• Google Play edition: Optional Google Sign-In or Email cloud backup with full account deletion anytime in Settings.

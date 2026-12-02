@@ -2,9 +2,12 @@ package io.appfactory.verdantpulse.ui.screens.care
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,7 +20,9 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Snooze
 import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,14 +33,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.data.repository.AddPlantRequest
 import io.appfactory.verdantpulse.data.repository.PlantWithCadence
@@ -58,11 +65,20 @@ fun CareQueueScreen(
     onRestoreStarter: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showAddDialog by remember(preselectedSpecies) { mutableStateOf(preselectedSpecies != null) }
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingDeleteName by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(preselectedSpecies) {
+        if (preselectedSpecies != null) {
+            showAddDialog = true
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDialog = true },
@@ -75,16 +91,11 @@ fun CareQueueScreen(
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 92.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "header") {
-                CareHeaderSection(uiState = uiState)
-            }
+            item(key = "header") { CareHeaderSection(uiState = uiState) }
 
             if (uiState.careQueue.isEmpty() && !uiState.isLoading) {
                 item(key = "empty") {
@@ -97,30 +108,70 @@ fun CareQueueScreen(
                 items(items = uiState.careQueue, key = { it.plant.id }) { item ->
                     PlantCareCard(
                         item = item,
+                        hapticsEnabled = uiState.preferences.hapticsEnabled,
                         onWater = { onWaterPlant(item.plant.id, item.plant.nickname) },
                         onMist = { onMistPlant(item.plant.id, item.plant.nickname) },
                         onSnooze = { onSnoozePlant(item.plant.id, item.plant.nickname) },
-                        onDelete = { onDeletePlant(item.plant.id, item.plant.nickname) },
+                        onDelete = {
+                            pendingDeleteId = item.plant.id
+                            pendingDeleteName = item.plant.nickname
+                        },
                     )
                 }
             }
         }
     }
 
+    CareQueueDialogs(
+        showAddDialog = showAddDialog,
+        pendingDeleteId = pendingDeleteId,
+        pendingDeleteName = pendingDeleteName,
+        uiState = uiState,
+        preselectedSpecies = preselectedSpecies,
+        onDismissAdd = {
+            showAddDialog = false
+            onClearPreselectedSpecies()
+        },
+        onSaveAdd = { request ->
+            onAddPlant(request)
+            showAddDialog = false
+            onClearPreselectedSpecies()
+        },
+        onDismissDelete = { pendingDeleteId = null },
+        onConfirmDelete = { id, name ->
+            onDeletePlant(id, name)
+            pendingDeleteId = null
+        },
+    )
+}
+
+@Composable
+private fun CareQueueDialogs(
+    showAddDialog: Boolean,
+    pendingDeleteId: String?,
+    pendingDeleteName: String,
+    uiState: ConservatoryUiState,
+    preselectedSpecies: PlantSpecies?,
+    onDismissAdd: () -> Unit,
+    onSaveAdd: (AddPlantRequest) -> Unit,
+    onDismissDelete: () -> Unit,
+    onConfirmDelete: (String, String) -> Unit,
+) {
     if (showAddDialog) {
         AddPlantDialog(
             rooms = uiState.rooms,
             speciesCatalog = uiState.allSpecies,
             initialSpecies = preselectedSpecies,
-            onDismiss = {
-                showAddDialog = false
-                onClearPreselectedSpecies()
-            },
-            onSave = { request ->
-                onAddPlant(request)
-                showAddDialog = false
-                onClearPreselectedSpecies()
-            },
+            onDismiss = onDismissAdd,
+            onSave = onSaveAdd,
+        )
+    }
+
+    pendingDeleteId?.let { id ->
+        DeletePlantConfirmDialog(
+            plantName = pendingDeleteName,
+            onDismiss = onDismissDelete,
+            onConfirm = { onConfirmDelete(id, pendingDeleteName) },
         )
     }
 }
@@ -133,16 +184,20 @@ private fun CareHeaderSection(uiState: ConservatoryUiState) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
                     text = "VerdantPulse",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "Today's Care Queue · ${uiState.activeSeason.label} Cadence",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Surface(
@@ -153,6 +208,7 @@ private fun CareHeaderSection(uiState: ConservatoryUiState) {
                     text = "${uiState.dueCount} due",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
                     modifier =
                     Modifier
                         .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -178,9 +234,11 @@ private fun CareHeaderSection(uiState: ConservatoryUiState) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlantCareCard(
     item: PlantWithCadence,
+    hapticsEnabled: Boolean,
     onWater: () -> Unit,
     onMist: () -> Unit,
     onSnooze: () -> Unit,
@@ -195,17 +253,21 @@ private fun PlantCareCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
                     text = plant.nickname,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "${plant.botanicalName} · ${plant.roomName}",
                     style = MaterialTheme.typography.bodySmall,
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             UrgencyPill(urgency = cadence.urgency, daysUntilDue = cadence.daysUntilDue)
@@ -226,46 +288,78 @@ private fun PlantCareCard(
             color = MaterialTheme.colorScheme.primary,
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        PlantCareActionsRow(
+            plantId = plant.id,
+            plantNickname = plant.nickname,
+            mistingEnabled = plant.mistingEnabled,
+            mistingDueToday = cadence.mistingDueToday,
+            hapticsEnabled = hapticsEnabled,
+            onWater = onWater,
+            onSnooze = onSnooze,
+            onMist = onMist,
+            onDelete = onDelete,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlantCareActionsRow(
+    plantId: String,
+    plantNickname: String,
+    mistingEnabled: Boolean,
+    mistingDueToday: Boolean,
+    hapticsEnabled: Boolean,
+    onWater: () -> Unit,
+    onSnooze: () -> Unit,
+    onMist: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                WaterRippleButton(
-                    label = "Water",
-                    onClick = onWater,
-                    modifier = Modifier.testTag("btn_water_${plant.id}"),
-                )
-                OutlinedButton(
-                    onClick = onSnooze,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                    modifier = Modifier.testTag("btn_snooze_${plant.id}"),
+            WaterRippleButton(
+                label = "Water",
+                onClick = onWater,
+                hapticsEnabled = hapticsEnabled,
+                modifier = Modifier.testTag("btn_water_$plantId"),
+            )
+            OutlinedButton(
+                onClick = onSnooze,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.testTag("btn_snooze_$plantId"),
+            ) {
+                Icon(Icons.Outlined.Snooze, contentDescription = null)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("+2d", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+            if (mistingEnabled) {
+                TextButton(
+                    onClick = onMist,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
-                    Icon(Icons.Outlined.Snooze, contentDescription = null)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("+2d", style = MaterialTheme.typography.labelMedium)
-                }
-                if (plant.mistingEnabled) {
-                    TextButton(
-                        onClick = onMist,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    ) {
-                        Text(if (cadence.mistingDueToday) "Mist Now" else "Mist")
-                    }
+                    Text(if (mistingDueToday) "Mist Now" else "Mist", maxLines = 1)
                 }
             }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Outlined.DeleteOutline,
-                    contentDescription = "Remove ${plant.nickname}",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        }
+        IconButton(onClick = onDelete) {
+            Icon(
+                imageVector = Icons.Outlined.DeleteOutline,
+                contentDescription = "Remove $plantNickname",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EmptyConservatoryCard(onAddClick: () -> Unit, onRestoreClick: () -> Unit) {
     HerbariumCard {
@@ -284,13 +378,45 @@ private fun EmptyConservatoryCard(onAddClick: () -> Unit, onRestoreClick: () -> 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(4.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Button(onClick = onAddClick) {
-                Text("Add First Plant")
+                Text("Add First Plant", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(onClick = onRestoreClick) {
-                Text("Restore Sample")
+                Text("Restore Sample", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
+}
+
+@Composable
+private fun DeletePlantConfirmDialog(plantName: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Remove $plantName?", style = MaterialTheme.typography.headlineSmall) },
+        text = {
+            Text(
+                text = "This removes $plantName from your conservatory and care schedule.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+            ) {
+                Text("Remove")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
 }

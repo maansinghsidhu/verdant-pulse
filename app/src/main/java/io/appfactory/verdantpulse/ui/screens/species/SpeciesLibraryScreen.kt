@@ -18,17 +18,20 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.domain.model.LightZone
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
@@ -40,9 +43,10 @@ fun SpeciesLibraryScreen(
     onAddFromSpecies: (PlantSpecies) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var query by remember { mutableStateOf("") }
-    var petSafeOnly by remember { mutableStateOf(false) }
-    var selectedZone by remember { mutableStateOf<LightZone?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var petSafeOnly by rememberSaveable { mutableStateOf(false) }
+    var selectedZoneName by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedZone = selectedZoneName?.let { name -> runCatching { LightZone.valueOf(name) }.getOrNull() }
 
     val filtered =
         remember(allSpecies, query, petSafeOnly, selectedZone) {
@@ -68,51 +72,98 @@ fun SpeciesLibraryScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "Herbarium Library",
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Text(
-                    text = "${filtered.size} of ${allSpecies.size} offline houseplant care cards",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("species_count_label"),
-                )
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text("Search Monstera, Calathea, Hoya...") },
-                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                    singleLine = true,
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .testTag("input_species_search"),
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilterChip(
-                        selected = petSafeOnly,
-                        onClick = { petSafeOnly = !petSafeOnly },
-                        label = { Text("Pet-Safe") },
-                        modifier = Modifier.testTag("chip_pet_safe"),
-                    )
-                    LightZone.entries.forEach { zone ->
-                        FilterChip(
-                            selected = selectedZone == zone,
-                            onClick = { selectedZone = if (selectedZone == zone) null else zone },
-                            label = { Text(zone.label) },
-                        )
-                    }
-                }
-            }
+            SpeciesFilterHeader(
+                filteredCount = filtered.size,
+                totalCount = allSpecies.size,
+                query = query,
+                onQueryChange = { query = it },
+                petSafeOnly = petSafeOnly,
+                onTogglePetSafe = { petSafeOnly = !petSafeOnly },
+                selectedZone = selectedZone,
+                onSelectZone = { zone ->
+                    selectedZoneName = if (selectedZone == zone) null else zone.name
+                },
+            )
         }
 
-        items(items = filtered, key = { it.id }) { species ->
-            SpeciesCard(species = species, onAdd = { onAddFromSpecies(species) })
+        if (filtered.isEmpty()) {
+            item(key = "empty_species") {
+                SpeciesEmptyFilterCard(
+                    totalCount = allSpecies.size,
+                    onClear = {
+                        query = ""
+                        petSafeOnly = false
+                        selectedZoneName = null
+                    },
+                )
+            }
+        } else {
+            items(items = filtered, key = { it.id }) { species ->
+                SpeciesCard(species = species, onAdd = { onAddFromSpecies(species) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpeciesFilterHeader(
+    filteredCount: Int,
+    totalCount: Int,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    petSafeOnly: Boolean,
+    onTogglePetSafe: () -> Unit,
+    selectedZone: LightZone?,
+    onSelectZone: (LightZone) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = "Herbarium Library", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            text = "$filteredCount of $totalCount offline houseplant care cards",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("species_count_label"),
+        )
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            placeholder = { Text("Search Monstera, Calathea, Hoya...") },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("input_species_search"),
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = petSafeOnly,
+                onClick = onTogglePetSafe,
+                label = { Text("Pet-Safe") },
+                modifier = Modifier.testTag("chip_pet_safe"),
+            )
+            LightZone.entries.forEach { zone ->
+                FilterChip(
+                    selected = selectedZone == zone,
+                    onClick = { onSelectZone(zone) },
+                    label = { Text(zone.label, maxLines = 1) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpeciesEmptyFilterCard(totalCount: Int, onClear: () -> Unit) {
+    HerbariumCard {
+        Text("No matching species cards", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Try clearing your search or light-zone filter to browse all $totalCount cards.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedButton(onClick = onClear) {
+            Text("Clear Filters")
         }
     }
 }
@@ -125,13 +176,20 @@ private fun SpeciesCard(species: PlantSpecies, onAdd: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(species.commonName, style = MaterialTheme.typography.titleLarge)
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    text = species.commonName,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     text = "${species.botanicalName} · ${species.family}",
                     style = MaterialTheme.typography.bodySmall,
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             FilledTonalButton(
