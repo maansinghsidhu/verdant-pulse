@@ -283,9 +283,7 @@ class PlatformAccountAuthRepository(
         _accountState.value = AccountState.SignedOut
     }
 
-    override suspend fun deleteAccount(
-        beforeAuthDelete: suspend (uid: String) -> Result<Unit>,
-    ): DeleteAccountResult {
+    override suspend fun deleteAccount(beforeAuthDelete: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
         if (!PlayFirebaseEnv.isFirebaseReady(appContext)) {
             return deletePreviewAccount(beforeAuthDelete)
         }

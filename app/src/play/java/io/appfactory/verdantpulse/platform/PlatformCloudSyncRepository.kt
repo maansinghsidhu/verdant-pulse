@@ -173,9 +173,7 @@ class PlatformCloudSyncRepository(
             }
         }
 
-    private suspend fun deleteCollectionDocs(
-        collection: com.google.firebase.firestore.CollectionReference,
-    ) {
+    private suspend fun deleteCollectionDocs(collection: com.google.firebase.firestore.CollectionReference) {
         val snapshot = collection.get().await()
         snapshot.documents.forEach { doc -> doc.reference.delete().await() }
     }

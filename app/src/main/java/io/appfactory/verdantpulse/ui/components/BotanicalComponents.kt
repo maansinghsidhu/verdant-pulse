@@ -155,12 +155,7 @@ fun HerbariumConservatoryCrest(modifier: Modifier = Modifier) {
     }
 }
 
-private fun DrawScope.drawCrestFoliage(
-    cx: Float,
-    soilY: Float,
-    leafPrimary: Color,
-    leafHighlight: Color,
-) {
+private fun DrawScope.drawCrestFoliage(cx: Float, soilY: Float, leafPrimary: Color, leafHighlight: Color) {
     // Center tall stem & crown leaf
     drawLine(
         color = leafPrimary,
@@ -384,12 +379,7 @@ fun PropagationComparisonPlate(
     }
 }
 
-private fun DrawScope.drawBotanicalCutting(
-    rootLengthMm: Int,
-    leafCount: Int,
-    stemColor: Color,
-    rootColor: Color,
-) {
+private fun DrawScope.drawBotanicalCutting(rootLengthMm: Int, leafCount: Int, stemColor: Color, rootColor: Color) {
     val cx = size.width / 2f
     val waterLineY = size.height * 0.46f
     drawLine(

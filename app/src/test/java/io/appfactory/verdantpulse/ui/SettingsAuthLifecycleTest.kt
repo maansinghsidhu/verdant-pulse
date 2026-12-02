@@ -216,9 +216,7 @@ class SettingsAuthLifecycleTest {
     }
 }
 
-private class FakeAccountAuthRepository(
-    private val eventLog: MutableList<String>,
-) : AccountAuthRepository {
+private class FakeAccountAuthRepository(private val eventLog: MutableList<String>) : AccountAuthRepository {
     private val _accountState = MutableStateFlow<AccountState>(AccountState.SignedOut)
     override val accountState: StateFlow<AccountState> = _accountState.asStateFlow()
     override val isFirebaseConfigured: Boolean = true
@@ -299,9 +297,7 @@ private class FakeAccountAuthRepository(
         _accountState.value = AccountState.SignedOut
     }
 
-    override suspend fun deleteAccount(
-        beforeAuthDelete: suspend (uid: String) -> Result<Unit>,
-    ): DeleteAccountResult {
+    override suspend fun deleteAccount(beforeAuthDelete: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
         val current = _accountState.value as? AccountState.SignedIn
         return when {
             current == null -> DeleteAccountResult.Failure("No signed-in account found.")
@@ -325,9 +321,7 @@ private class FakeAccountAuthRepository(
     }
 }
 
-private class FakeCloudSyncRepository(
-    private val eventLog: MutableList<String>,
-) : CloudSyncRepository {
+private class FakeCloudSyncRepository(private val eventLog: MutableList<String>) : CloudSyncRepository {
     private val _syncState = MutableStateFlow(CloudSyncState())
     override val syncState: StateFlow<CloudSyncState> = _syncState.asStateFlow()
     override val isCloudSyncSupported: Boolean = true

@@ -393,11 +393,7 @@ private fun EmptyConservatoryCard(onAddClick: () -> Unit, onRestoreClick: () -> 
 }
 
 @Composable
-private fun DeletePlantConfirmDialog(
-    plantName: String,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
+private fun DeletePlantConfirmDialog(plantName: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Remove $plantName?", style = MaterialTheme.typography.headlineSmall) },

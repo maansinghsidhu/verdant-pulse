@@ -200,11 +200,7 @@ private fun AuthHeroCard(supportsCloud: Boolean) {
 }
 
 @Composable
-private fun AuthFeedbackBanners(
-    errorMessage: String?,
-    resetMessage: String?,
-    onDismiss: () -> Unit,
-) {
+private fun AuthFeedbackBanners(errorMessage: String?, resetMessage: String?, onDismiss: () -> Unit) {
     errorMessage?.let { err ->
         Surface(
             color = MaterialTheme.colorScheme.errorContainer,
@@ -419,11 +415,7 @@ private fun AuthEmailField(email: String, onEmailChange: (String) -> Unit, email
 }
 
 @Composable
-private fun AuthPasswordField(
-    password: String,
-    onPasswordChange: (String) -> Unit,
-    passwordTooShort: Boolean,
-) {
+private fun AuthPasswordField(password: String, onPasswordChange: (String) -> Unit, passwordTooShort: Boolean) {
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(
         value = password,
@@ -467,11 +459,7 @@ private fun FossOfflinePrivacyCard(onReturn: () -> Unit) {
 }
 
 @Composable
-private fun ForgotPasswordDialog(
-    initialEmail: String,
-    onDismiss: () -> Unit,
-    onSendReset: (String) -> Unit,
-) {
+private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, onSendReset: (String) -> Unit) {
     var resetEmail by rememberSaveable(initialEmail) { mutableStateOf(initialEmail) }
     val valid = AUTH_EMAIL_REGEX.matches(resetEmail.trim())
 

@@ -263,12 +263,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun createAccountWithEmail(
-        displayName: String,
-        email: String,
-        password: String,
-        onSuccess: (() -> Unit)? = null,
-    ) {
+    fun createAccountWithEmail(displayName: String, email: String, password: String, onSuccess: (() -> Unit)? = null) {
         viewModelScope.launch {
             meta.value = meta.value.copy(authBusy = true, authError = null, resetMessage = null)
             container.accountAuthRepository

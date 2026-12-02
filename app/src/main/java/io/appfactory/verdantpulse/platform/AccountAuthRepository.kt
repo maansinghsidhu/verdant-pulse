@@ -26,11 +26,8 @@ sealed interface AccountState {
 sealed interface DeleteAccountResult {
     data object Success : DeleteAccountResult
 
-    data class RequiresRecentLogin(
-        val providerKind: AuthProviderKind,
-        val email: String,
-        val message: String,
-    ) : DeleteAccountResult
+    data class RequiresRecentLogin(val providerKind: AuthProviderKind, val email: String, val message: String) :
+        DeleteAccountResult
 
     data class Failure(val message: String) : DeleteAccountResult
 }
@@ -63,7 +60,5 @@ interface AccountAuthRepository {
 
     suspend fun signOut()
 
-    suspend fun deleteAccount(
-        beforeAuthDelete: suspend (uid: String) -> Result<Unit>,
-    ): DeleteAccountResult
+    suspend fun deleteAccount(beforeAuthDelete: suspend (uid: String) -> Result<Unit>): DeleteAccountResult
 }

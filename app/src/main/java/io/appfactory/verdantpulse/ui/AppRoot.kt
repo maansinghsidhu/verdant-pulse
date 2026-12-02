@@ -234,10 +234,7 @@ private data class CoreTabDeps(
     val onSelectPendingSpecies: (String?) -> Unit,
 )
 
-private fun NavGraphBuilder.addCoreTabRoutes(
-    navController: NavHostController,
-    deps: CoreTabDeps,
-) {
+private fun NavGraphBuilder.addCoreTabRoutes(navController: NavHostController, deps: CoreTabDeps) {
     composable(VerdantTab.CARE.route) {
         val conservatoryState by deps.conservatoryVm.uiState.collectAsStateWithLifecycle()
         CareQueueScreen(

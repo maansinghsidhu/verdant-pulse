@@ -49,9 +49,7 @@ class PlatformAccountAuthRepository : AccountAuthRepository {
         _accountState.value = AccountState.SignedOut
     }
 
-    override suspend fun deleteAccount(
-        beforeAuthDelete: suspend (uid: String) -> Result<Unit>,
-    ): DeleteAccountResult {
+    override suspend fun deleteAccount(beforeAuthDelete: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
         _accountState.value = AccountState.SignedOut
         return DeleteAccountResult.Success
     }
