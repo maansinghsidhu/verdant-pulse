@@ -34,7 +34,7 @@ appId: io.appfactory.verdantpulse
 - takeScreenshot: "10-subscription-plans"
 - tapOn: "Back"
 - extendedWaitUntil:
-    visible: "Settings & Herbarium"
+    visible: "Plan & Membership"
     timeout: 10000
 - scrollUntilVisible:
     element:
@@ -50,5 +50,5 @@ appId: io.appfactory.verdantpulse
 - takeScreenshot: "11-privacy-policy-dialog"
 - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "Settings & Herbarium"
+    visible: "Data & Privacy"
     timeout: 10000

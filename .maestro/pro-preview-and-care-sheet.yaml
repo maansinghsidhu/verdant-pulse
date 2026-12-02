@@ -29,13 +29,8 @@ appId: io.appfactory.verdantpulse
     timeout: 10000
 - tapOn:
     id: "switch_pro_preview"
-- scrollUntilVisible:
-    element:
-      text: "Active plan: Pro Conservatory"
-    direction: UP
-    timeout: 10000
 - extendedWaitUntil:
-    visible: "Active plan: Pro Conservatory"
+    visible: "Previewing Pro Conservatory"
     timeout: 10000
 - takeScreenshot: "07-settings-pro-preview"
 - tapOn:
