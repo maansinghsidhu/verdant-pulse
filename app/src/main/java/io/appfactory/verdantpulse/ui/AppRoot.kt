@@ -183,7 +183,6 @@ private fun VerdantNavHost(
     modifier: Modifier = Modifier,
 ) {
     val conservatoryState by conservatoryVm.uiState.collectAsStateWithLifecycle()
-    val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
     var pendingSpeciesId by rememberSaveable { mutableStateOf<String?>(null) }
     val pendingSpeciesForAdd =
         remember(pendingSpeciesId, conservatoryState.allSpecies) {
@@ -213,13 +212,12 @@ private fun VerdantNavHost(
                 conservatoryVm = conservatoryVm,
                 luxVm = luxVm,
                 studioVm = studioVm,
-                pendingSpeciesForAdd = pendingSpeciesForAdd,
+                getPendingSpecies = { pendingSpeciesForAdd },
                 onSelectPendingSpecies = { pendingSpeciesId = it },
             ),
         )
         addSettingsAndAccountRoutes(
             navController = navController,
-            settingsState = settingsState,
             settingsVm = settingsVm,
             onRestoreStarter = conservatoryVm::restoreStarterSample,
         )
@@ -230,7 +228,7 @@ private data class CoreTabDeps(
     val conservatoryVm: ConservatoryViewModel,
     val luxVm: LuxMeterViewModel,
     val studioVm: ProStudioViewModel,
-    val pendingSpeciesForAdd: PlantSpecies?,
+    val getPendingSpecies: () -> PlantSpecies?,
     val onSelectPendingSpecies: (String?) -> Unit,
 )
 
@@ -239,7 +237,7 @@ private fun NavGraphBuilder.addCoreTabRoutes(navController: NavHostController, d
         val conservatoryState by deps.conservatoryVm.uiState.collectAsStateWithLifecycle()
         CareQueueScreen(
             uiState = conservatoryState,
-            preselectedSpecies = deps.pendingSpeciesForAdd,
+            preselectedSpecies = deps.getPendingSpecies(),
             onClearPreselectedSpecies = { deps.onSelectPendingSpecies(null) },
             onWaterPlant = deps.conservatoryVm::markWatered,
             onMistPlant = deps.conservatoryVm::markMisted,
@@ -292,11 +290,11 @@ private fun NavGraphBuilder.addCoreTabRoutes(navController: NavHostController, d
 
 private fun NavGraphBuilder.addSettingsAndAccountRoutes(
     navController: NavHostController,
-    settingsState: io.appfactory.verdantpulse.ui.viewmodel.SettingsUiState,
     settingsVm: SettingsViewModel,
     onRestoreStarter: () -> Unit,
 ) {
     composable(VerdantTab.SETTINGS.route) {
+        val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
         SettingsRouteScreen(
             uiState = settingsState,
             navController = navController,
@@ -305,6 +303,7 @@ private fun NavGraphBuilder.addSettingsAndAccountRoutes(
         )
     }
     composable(VerdantRoutes.AUTH) {
+        val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
         AuthScreen(
             uiState = settingsState,
             onContinueWithGoogle = { activity ->
@@ -322,6 +321,7 @@ private fun NavGraphBuilder.addSettingsAndAccountRoutes(
         )
     }
     composable(VerdantRoutes.SUBSCRIPTION) {
+        val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
         SubscriptionScreen(
             uiState = settingsState,
             onBack = { navController.popBackStack() },
