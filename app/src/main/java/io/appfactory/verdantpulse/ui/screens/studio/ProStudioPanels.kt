@@ -1,11 +1,22 @@
 package io.appfactory.verdantpulse.ui.screens.studio
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -16,11 +27,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.data.export.ExportedArtifact
 import io.appfactory.verdantpulse.data.repository.AddMilestoneRequest
 import io.appfactory.verdantpulse.data.repository.CreatePropagationRequest
 import io.appfactory.verdantpulse.data.repository.PropagationWithProgress
@@ -33,6 +48,7 @@ import io.appfactory.verdantpulse.domain.model.PropagationStage
 import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
 import io.appfactory.verdantpulse.domain.model.Season
 import io.appfactory.verdantpulse.domain.model.WindowDirection
+import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.components.PropagationComparisonPlate
 import io.appfactory.verdantpulse.ui.components.UrgencyPill
@@ -56,8 +72,8 @@ fun PropagationStudioPanel(
 
 @Composable
 private fun NewCuttingFormCard(onCreateProject: (CreatePropagationRequest) -> Unit) {
-    var newTitle by remember { mutableStateOf("") }
-    var newSpecies by remember { mutableStateOf("") }
+    var newTitle by rememberSaveable { mutableStateOf("") }
+    var newSpecies by rememberSaveable { mutableStateOf("") }
     HerbariumCard {
         Text("Start New Cutting", style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(
@@ -160,6 +176,7 @@ private fun nextPropagationStage(current: PropagationStage): PropagationStage {
     return entries[nextIdx]
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NpkAndRepotPanel(
     season: Season,
@@ -181,6 +198,16 @@ fun NpkAndRepotPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (items.isEmpty()) {
+            HerbariumCard {
+                Text("No plants in conservatory yet", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Add a houseplant on the Care tab to generate NPK feeding and repotting schedules.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         items.forEach { item ->
             HerbariumCard {
                 Row(
@@ -188,7 +215,13 @@ fun NpkAndRepotPanel(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(item.plant.nickname, style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        text = item.plant.nickname,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    )
                     UrgencyPill(
                         urgency = item.fertilizerPlan.urgency,
                         daysUntilDue = item.fertilizerPlan.daysUntilDue ?: 0L,
@@ -208,15 +241,18 @@ fun NpkAndRepotPanel(
                     text = "Repot (${item.repotPlan.status.label}): ${item.repotPlan.substrateAdvice}",
                     style = MaterialTheme.typography.bodySmall,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     Button(
                         onClick = { onMarkFertilized(item.plant.id, item.plant.nickname) },
                         enabled = !item.fertilizerPlan.isPausedForDormancy,
                     ) {
-                        Text("Mark Fed")
+                        Text("Mark Fed", maxLines = 1)
                     }
                     OutlinedButton(onClick = { onMarkRepotted(item.plant.id, item.plant.nickname) }) {
-                        Text("Mark Repotted")
+                        Text("Mark Repotted", maxLines = 1)
                     }
                 }
             }
@@ -248,6 +284,16 @@ fun MicroclimateMatrixPanel(
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
+        if (summary.plantMatches.isEmpty()) {
+            HerbariumCard {
+                Text("No plants to evaluate yet", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Add plants and save room lux measurements to spot light & humidity mismatches.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         summary.plantMatches.forEach { match ->
             MicroclimateMatchCard(
                 match = match,
@@ -271,7 +317,13 @@ private fun MicroclimateMatchCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(match.plantName, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = match.plantName,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = MaterialTheme.shapes.small,
@@ -279,6 +331,8 @@ private fun MicroclimateMatchCard(
                 Text(
                     text = match.status.label,
                     style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
@@ -301,7 +355,8 @@ private fun MicroclimateMatchCard(
 
 @Composable
 private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (UpsertRoomRequest) -> Unit) {
-    var newRoomName by remember { mutableStateOf("") }
+    var newRoomName by rememberSaveable { mutableStateOf("") }
+    var selectedDirection by rememberSaveable { mutableStateOf(WindowDirection.EAST) }
     HerbariumCard {
         Text("Rooms (${rooms.size})", style = MaterialTheme.typography.titleMedium)
         rooms.forEach { room ->
@@ -320,13 +375,25 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            WindowDirection.entries.forEach { dir ->
+                FilterChip(
+                    selected = selectedDirection == dir,
+                    onClick = { selectedDirection = dir },
+                    label = { Text(dir.label, maxLines = 1) },
+                )
+            }
+        }
         OutlinedButton(
             onClick = {
                 if (newRoomName.isNotBlank()) {
                     onUpsertRoom(
                         UpsertRoomRequest(
                             name = newRoomName,
-                            windowDirection = WindowDirection.EAST,
+                            windowDirection = selectedDirection,
                             measuredLux = 3_200f,
                             humidityPercent = 52,
                         ),
@@ -340,15 +407,17 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CareSheetStudioPanel(
     draft: CareSheetDraft,
     preview: PlantSitterCareSheet?,
-    lastArtifactSummary: String?,
+    lastArtifact: ExportedArtifact?,
     onUpdateDraft: (CareSheetDraft) -> Unit,
     onExportPdf: () -> Unit,
     onExportPng: () -> Unit,
 ) {
+    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HerbariumCard {
             Text("Plant-Sitter Care Sheet Studio", style = MaterialTheme.typography.titleLarge)
@@ -375,15 +444,29 @@ fun CareSheetStudioPanel(
                 label = { Text("Sitter Instructions") },
                 modifier = Modifier.fillMaxWidth(),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Button(onClick = onExportPdf, modifier = Modifier.testTag("btn_export_pdf")) {
-                    Text("Generate PDF")
+                    Text("Generate PDF", maxLines = 1)
                 }
                 OutlinedButton(onClick = onExportPng, modifier = Modifier.testTag("btn_export_png")) {
-                    Text("Generate PNG Card")
+                    Text("Generate PNG Card", maxLines = 1)
+                }
+                if (lastArtifact != null) {
+                    OutlinedButton(
+                        onClick = {
+                            ExternalIntentHelper.shareArtifact(context, lastArtifact, draft.title)
+                        },
+                    ) {
+                        Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Share", maxLines = 1)
+                    }
                 }
             }
-            lastArtifactSummary?.let { summary ->
+            lastArtifact?.summary?.let { summary ->
                 Text(
                     text = summary,
                     style = MaterialTheme.typography.labelLarge,

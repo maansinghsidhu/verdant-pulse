@@ -24,13 +24,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.data.prefs.LightUnit
 import io.appfactory.verdantpulse.domain.model.LightZone
 import io.appfactory.verdantpulse.ui.theme.ZoneBrightColor
+import io.appfactory.verdantpulse.ui.theme.ZoneBrightDarkText
+import io.appfactory.verdantpulse.ui.theme.ZoneBrightLightText
 import io.appfactory.verdantpulse.ui.theme.ZoneDirectColor
+import io.appfactory.verdantpulse.ui.theme.ZoneDirectDarkText
+import io.appfactory.verdantpulse.ui.theme.ZoneDirectLightText
 import io.appfactory.verdantpulse.ui.theme.ZoneLowColor
+import io.appfactory.verdantpulse.ui.theme.ZoneLowDarkText
+import io.appfactory.verdantpulse.ui.theme.ZoneLowLightText
 import io.appfactory.verdantpulse.ui.theme.ZoneMediumColor
+import io.appfactory.verdantpulse.ui.theme.ZoneMediumDarkText
+import io.appfactory.verdantpulse.ui.theme.ZoneMediumLightText
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.ln
@@ -44,6 +55,7 @@ fun LuxMeterDial(
     zone: LightZone,
     isSimulated: Boolean,
     modifier: Modifier = Modifier,
+    preferredUnit: LightUnit = LightUnit.FOOT_CANDLES,
 ) {
     val normalized =
         if (footCandles <= 0f) {
@@ -61,7 +73,8 @@ fun LuxMeterDial(
     val trackBg = MaterialTheme.colorScheme.surfaceContainerHigh
     val needleColor = MaterialTheme.colorScheme.secondary
     val hubColor = MaterialTheme.colorScheme.onSurface
-    val zoneColor = zoneAccentColor(zone)
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val zoneColor = zoneAccentColor(zone, isDark = isDark)
 
     Box(
         modifier = modifier.fillMaxWidth(),
@@ -83,6 +96,7 @@ fun LuxMeterDial(
             zone = zone,
             zoneColor = zoneColor,
             isSimulated = isSimulated,
+            preferredUnit = preferredUnit,
         )
     }
 }
@@ -159,31 +173,43 @@ private fun LuxDialCenterReadout(
     zone: LightZone,
     zoneColor: Color,
     isSimulated: Boolean,
+    preferredUnit: LightUnit,
 ) {
+    val primaryText =
+        if (preferredUnit == LightUnit.LUX) "${lux.roundToInt()} lx" else "${footCandles.roundToInt()} fc"
+    val secondaryText =
+        if (preferredUnit == LightUnit.LUX) "${footCandles.roundToInt()} fc" else "${lux.roundToInt()} lux"
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.padding(top = 84.dp),
     ) {
         Text(
-            text = "${footCandles.roundToInt()} fc",
+            text = primaryText,
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.testTag("lux_fc_readout"),
         )
         Text(
-            text = "${lux.roundToInt()} lux",
+            text = secondaryText,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(modifier = Modifier.height(8.dp))
         Surface(
-            color = zoneColor.copy(alpha = 0.16f),
+            color = zoneColor.copy(alpha = 0.18f),
             shape = MaterialTheme.shapes.small,
         ) {
             Text(
                 text = if (isSimulated) "${zone.label} · Sim" else zone.label,
                 style = MaterialTheme.typography.labelLarge,
                 color = zoneColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier =
                 Modifier
                     .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -193,9 +219,9 @@ private fun LuxDialCenterReadout(
     }
 }
 
-fun zoneAccentColor(zone: LightZone): Color = when (zone) {
-    LightZone.LOW -> ZoneLowColor
-    LightZone.MEDIUM -> ZoneMediumColor
-    LightZone.BRIGHT_INDIRECT -> ZoneBrightColor
-    LightZone.DIRECT -> ZoneDirectColor
+fun zoneAccentColor(zone: LightZone, isDark: Boolean = false): Color = when (zone) {
+    LightZone.LOW -> if (isDark) ZoneLowDarkText else ZoneLowLightText
+    LightZone.MEDIUM -> if (isDark) ZoneMediumDarkText else ZoneMediumLightText
+    LightZone.BRIGHT_INDIRECT -> if (isDark) ZoneBrightDarkText else ZoneBrightLightText
+    LightZone.DIRECT -> if (isDark) ZoneDirectDarkText else ZoneDirectLightText
 }

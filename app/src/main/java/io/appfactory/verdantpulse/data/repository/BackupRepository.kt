@@ -22,18 +22,21 @@ class BackupRepository(
             encodeDefaults = true
         }
 
-    suspend fun exportBackupJson(): String = withContext(Dispatchers.IO) {
+    suspend fun exportBackupJson(): String = exportBackupWithCount().first
+
+    suspend fun exportBackupWithCount(): Pair<String, Int> = withContext(Dispatchers.IO) {
+        val plants = database.ownedPlantDao().getAllSnapshot().map { it.toDomain() }
         val payload =
             VerdantPulseBackup(
                 schemaVersion = 1,
                 exportedAtEpochMillis = clockMillis(),
-                plants = database.ownedPlantDao().getAllSnapshot().map { it.toDomain() },
+                plants = plants,
                 rooms = database.roomMicroclimateDao().getAllSnapshot().map { it.toDomain() },
                 careLogs = database.careLogDao().getAllSnapshot().map { it.toDomain() },
                 propagations = database.propagationProjectDao().getAllSnapshot().map { it.toDomain() },
                 milestones = database.growthMilestoneDao().getAllSnapshot().map { it.toDomain() },
             )
-        json.encodeToString(payload)
+        json.encodeToString(payload) to plants.size
     }
 
     suspend fun restoreBackupJson(rawJson: String, replaceExisting: Boolean = true): Result<VerdantPulseBackup> =

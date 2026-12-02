@@ -195,8 +195,8 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
                 .onSuccess { artifact ->
                     lastArtifact.value = artifact
                     feedback.value = artifact.summary
-                }.onFailure { err ->
-                    feedback.value = "Export failed: ${err.message}"
+                }.onFailure {
+                    feedback.value = "Export failed: unable to save care sheet file."
                 }
         }
     }

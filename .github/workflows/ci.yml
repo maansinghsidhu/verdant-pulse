@@ -33,7 +33,15 @@ jobs:
         run: chmod +x gradlew
 
       - name: Fast-fail static analysis, compile & unit tests
-        run: ./gradlew spotlessCheck detekt compileFossDebugKotlin testFossDebugUnitTest --no-daemon
+        run: ./gradlew spotlessCheck detekt compileFossDebugKotlin testFossDebugUnitTest compilePlayDebugKotlin testPlayDebugUnitTest --no-daemon
+
+      - name: Verify FOSS dependency purity (zero Firebase/GMS/Billing)
+        run: |
+          if ./gradlew :app:dependencies --configuration fossReleaseRuntimeClasspath --no-daemon | grep -iE "com\.google\.firebase|com\.google\.android\.gms|androidx\.credentials|googleid|com\.android\.billingclient"; then
+            echo "ERROR: Forbidden proprietary dependency leaked into fossReleaseRuntimeClasspath!"
+            exit 1
+          fi
+          echo "FOSS binary purity verified."
 
   release-and-maestro:
     name: Stage 2 - Dual-Flavor R8 Release & KVM Maestro E2E

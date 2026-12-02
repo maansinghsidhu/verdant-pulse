@@ -3,6 +3,7 @@ package io.appfactory.verdantpulse.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.verdantpulse.AppContainer
+import io.appfactory.verdantpulse.data.prefs.LightUnit
 import io.appfactory.verdantpulse.domain.engine.LuxMeterEngine
 import io.appfactory.verdantpulse.domain.engine.LuxMeterSampleAccumulator
 import io.appfactory.verdantpulse.domain.model.LightZone
@@ -26,6 +27,8 @@ data class LuxMeterUiState(
     val minLux: Float = 2_850f,
     val maxLux: Float = 2_850f,
     val isSimulated: Boolean = true,
+    val simulatedPresetLux: Float? = null,
+    val preferredLightUnit: LightUnit = LightUnit.FOOT_CANDLES,
     val hasHardwareSensor: Boolean = false,
     val calibrationFactor: Float = 1.0f,
     val ownedMatches: List<OwnedPlantLightMatch> = emptyList(),
@@ -37,6 +40,7 @@ data class LuxMeterUiState(
 class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
     private val accumulator = LuxMeterSampleAccumulator(windowSize = 5)
     private val feedback = MutableStateFlow<String?>(null)
+    private val simulatedPreset = MutableStateFlow<Float?>(null)
 
     private val contextDataFlow =
         combine(
@@ -52,8 +56,8 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
             container.luxSensorSource.readings,
             container.userPreferencesRepository.preferences,
             contextDataFlow,
-            feedback,
-        ) { reading, prefs, (plants, species, rooms), message ->
+            combine(feedback, simulatedPreset) { msg, preset -> msg to preset },
+        ) { reading, prefs, (plants, species, rooms), (message, preset) ->
             val snapshot = accumulator.record(reading.rawLux, prefs.luxCalibrationFactor)
             val ownedMatches =
                 plants.map { plant ->
@@ -74,6 +78,8 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
                 minLux = snapshot.minRawLux,
                 maxLux = snapshot.maxRawLux,
                 isSimulated = reading.isSimulated,
+                simulatedPresetLux = if (reading.isSimulated) preset else null,
+                preferredLightUnit = prefs.preferredLightUnit,
                 hasHardwareSensor = reading.hasHardwareSensor,
                 calibrationFactor = prefs.luxCalibrationFactor,
                 ownedMatches = ownedMatches,
@@ -89,6 +95,7 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setSimulatedLux(lux: Float?) {
         accumulator.reset()
+        simulatedPreset.value = lux
         container.luxSensorSource.setSimulatedLux(lux)
         feedback.value = if (lux == null) "Live sensor mode active" else "Simulated ${lux.toInt()} lux"
     }
