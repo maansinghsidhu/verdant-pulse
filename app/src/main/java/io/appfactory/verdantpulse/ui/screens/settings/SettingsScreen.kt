@@ -938,6 +938,7 @@ private fun AboutAndGrowthCard(
 
 @Composable
 private fun CollapsibleDeveloperSection(tier: AppTier, onToggleProPreview: (Boolean) -> Unit) {
+    if (!BuildConfig.DEBUG && BuildConfig.FLAVOR != "foss") return
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     HerbariumCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
