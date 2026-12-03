@@ -40,8 +40,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.engine.ProFeature
 import io.appfactory.verdantpulse.platform.AppTier
 import io.appfactory.verdantpulse.platform.DistributionInfo
@@ -67,10 +69,15 @@ fun SubscriptionScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("VerdantPulse Plans", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = {
+                    Text(stringResource(R.string.sub_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -139,16 +146,13 @@ private fun SubscriptionContentList(
                     if (uiState.isBillingLive) {
                         onUpgradeSelected(selectedPlan)
                     } else {
-                        onShowMessage(
-                            "Google Play Billing opens at store launch. Free tier stays unlimited forever, " +
-                                "or explore Pro under Settings -> Developer & Preview.",
-                        )
+                        onShowMessage(context.getString(R.string.sub_billing_preview_msg))
                     }
                 },
                 onRestorePurchases = onRestorePurchases,
                 onManageSubscriptions = {
                     if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.PLAY_SUBSCRIPTIONS_URL)) {
-                        onShowMessage("Open Google Play Store -> Subscriptions to manage your plan.")
+                        onShowMessage(context.getString(R.string.sub_manage_store_msg))
                     }
                 },
                 onOpenTerms = { onOpenLegal(LegalDialogKind.TERMS_OF_SERVICE) },
@@ -168,9 +172,9 @@ private fun CurrentPlanHeroCard(tier: AppTier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Current Plan", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.sub_current_plan), style = MaterialTheme.typography.labelLarge)
                 Text(
-                    text = if (isPro) "Pro Conservatory" else "Free Forever",
+                    text = stringResource(if (isPro) R.string.sub_plan_pro else R.string.sub_plan_free),
                     style = MaterialTheme.typography.headlineSmall,
                 )
             }
@@ -184,7 +188,10 @@ private fun CurrentPlanHeroCard(tier: AppTier) {
                 shape = MaterialTheme.shapes.small,
             ) {
                 Text(
-                    text = if (isPro) "PRO ACTIVE" else "FREE",
+                    text =
+                    stringResource(
+                        if (isPro) R.string.studio_badge_pro_active else R.string.settings_badge_free,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color =
                     if (isPro) {
@@ -201,10 +208,7 @@ private fun CurrentPlanHeroCard(tier: AppTier) {
             }
         }
         Text(
-            text =
-            "Core plant tracking, live lux light metering, 207+ species cards, and JSON backups are " +
-                "free with zero ads. Pro adds propagation labs, NPK planning, microclimate mapping, and " +
-                "printable plant-sitter guides.",
+            text = stringResource(R.string.sub_hero_summary),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -214,31 +218,35 @@ private fun CurrentPlanHeroCard(tier: AppTier) {
 @Composable
 private fun FeatureComparisonCard() {
     HerbariumCard {
-        Text("Free vs Pro Conservatory", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.sub_comparison_title), style = MaterialTheme.typography.titleLarge)
         Text(
-            text = "Included Free Forever",
+            text = stringResource(R.string.sub_included_free),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
         val freeFeatures =
             listOf(
-                "Unlimited houseplants, rooms & care reminders",
-                "Live Ambient Lux & Foot-Candle light meter",
-                "207+ offline species care & pet-safety cards",
-                "Glance Home Widget, Quick Lux Tile & JSON backup",
+                stringResource(R.string.sub_free_item_1),
+                stringResource(R.string.sub_free_item_2),
+                stringResource(R.string.sub_free_item_3),
+                stringResource(R.string.sub_free_item_4),
             )
         freeFeatures.forEach { line ->
             FeatureCheckRow(title = line, subtitle = null, isPro = false)
         }
 
         Text(
-            text = "Pro Conservatory Studio",
+            text = stringResource(R.string.sub_pro_section),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.padding(top = 6.dp),
         )
         ProFeature.entries.forEach { feature ->
-            FeatureCheckRow(title = feature.title, subtitle = feature.summary, isPro = true)
+            FeatureCheckRow(
+                title = stringResource(feature.titleRes),
+                subtitle = stringResource(feature.summaryRes),
+                isPro = true,
+            )
         }
     }
 }
@@ -272,7 +280,7 @@ private fun FeatureCheckRow(title: String, subtitle: String?, isPro: Boolean) {
 @Composable
 private fun PricingOptionsSection(selectedPlan: PlanOption, onSelect: (PlanOption) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Choose a Plan", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.sub_choose_plan), style = MaterialTheme.typography.titleLarge)
         PlanOption.entries.forEach { plan ->
             val selected = plan == selectedPlan
             Surface(
@@ -305,16 +313,19 @@ private fun PricingOptionsSection(selectedPlan: PlanOption, onSelect: (PlanOptio
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        PlanTitleAndBadgeRow(title = plan.title, badge = plan.badge)
+                        PlanTitleAndBadgeRow(
+                            title = stringResource(plan.titleRes),
+                            badge = plan.badgeRes?.let { stringResource(it) },
+                        )
                         Text(
-                            text = plan.subtitle,
+                            text = stringResource(plan.subtitleRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = plan.price,
+                        text = stringResource(plan.priceRes),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -367,6 +378,8 @@ private fun SubscriptionActionsCard(
     onOpenTerms: () -> Unit,
     onOpenPrivacy: () -> Unit,
 ) {
+    val selectedTitle = stringResource(selectedPlan.titleRes)
+    val selectedPrice = stringResource(selectedPlan.priceRes)
     HerbariumCard {
         if (!DistributionInfo.IS_FOSS) {
             Button(
@@ -380,9 +393,11 @@ private fun SubscriptionActionsCard(
                 Text(
                     text =
                     when {
-                        tier == AppTier.PRO -> "Pro Conservatory Active"
-                        isBillingLive -> "Continue with ${selectedPlan.title} (${selectedPlan.price})"
-                        else -> "Preview ${selectedPlan.title} Plan (${selectedPlan.price})"
+                        tier == AppTier.PRO -> stringResource(R.string.sub_cta_pro_active)
+                        isBillingLive ->
+                            stringResource(R.string.sub_cta_continue_format, selectedTitle, selectedPrice)
+                        else ->
+                            stringResource(R.string.sub_cta_preview_format, selectedTitle, selectedPrice)
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -395,7 +410,7 @@ private fun SubscriptionActionsCard(
                     .fillMaxWidth()
                     .testTag("btn_restore_purchases"),
             ) {
-                Text("Restore Purchases")
+                Text(stringResource(R.string.sub_restore_purchases))
             }
         }
         FlowRow(
@@ -404,14 +419,14 @@ private fun SubscriptionActionsCard(
         ) {
             if (!DistributionInfo.IS_FOSS) {
                 TextButton(onClick = onManageSubscriptions) {
-                    Text("Manage Subscription")
+                    Text(stringResource(R.string.sub_manage_subscription))
                 }
             }
             TextButton(onClick = onOpenTerms) {
-                Text("Terms")
+                Text(stringResource(R.string.sub_terms))
             }
             TextButton(onClick = onOpenPrivacy) {
-                Text("Privacy")
+                Text(stringResource(R.string.sub_privacy))
             }
         }
     }

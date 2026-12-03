@@ -30,9 +30,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.model.LightZone
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
@@ -117,9 +119,9 @@ private fun SpeciesFilterHeader(
     onSelectZone: (LightZone) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text = "Herbarium Library", style = MaterialTheme.typography.headlineMedium)
+        Text(text = stringResource(R.string.species_title), style = MaterialTheme.typography.headlineMedium)
         Text(
-            text = "$filteredCount of $totalCount offline houseplant care cards",
+            text = stringResource(R.string.species_count_format, filteredCount, totalCount),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("species_count_label"),
@@ -127,7 +129,7 @@ private fun SpeciesFilterHeader(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = { Text("Search Monstera, Calathea, Hoya...") },
+            placeholder = { Text(stringResource(R.string.species_search_placeholder)) },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("input_species_search"),
@@ -139,14 +141,14 @@ private fun SpeciesFilterHeader(
             FilterChip(
                 selected = petSafeOnly,
                 onClick = onTogglePetSafe,
-                label = { Text("Pet-Safe") },
+                label = { Text(stringResource(R.string.species_filter_pet_safe)) },
                 modifier = Modifier.testTag("chip_pet_safe"),
             )
             LightZone.entries.forEach { zone ->
                 FilterChip(
                     selected = selectedZone == zone,
                     onClick = { onSelectZone(zone) },
-                    label = { Text(zone.label, maxLines = 1) },
+                    label = { Text(stringResource(zone.labelRes), maxLines = 1) },
                 )
             }
         }
@@ -156,14 +158,14 @@ private fun SpeciesFilterHeader(
 @Composable
 private fun SpeciesEmptyFilterCard(totalCount: Int, onClear: () -> Unit) {
     HerbariumCard {
-        Text("No matching species cards", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.species_empty_title), style = MaterialTheme.typography.titleMedium)
         Text(
-            text = "Try clearing your search or light-zone filter to browse all $totalCount cards.",
+            text = stringResource(R.string.species_empty_body, totalCount),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedButton(onClick = onClear) {
-            Text("Clear Filters")
+            Text(stringResource(R.string.species_clear_filters))
         }
     }
 }
@@ -198,18 +200,30 @@ private fun SpeciesCard(species: PlantSpecies, onAdd: () -> Unit) {
                 modifier = Modifier.testTag("btn_add_species_${species.id}"),
             ) {
                 Icon(Icons.Outlined.Add, contentDescription = null)
-                Text("Add", modifier = Modifier.padding(start = 4.dp))
+                Text(stringResource(R.string.action_add), modifier = Modifier.padding(start = 4.dp))
             }
         }
         Text(
             text =
-            "${species.idealLightZone.label} (${species.minFootCandles}–${species.maxFootCandles} fc) · " +
-                "Water ~${species.baseWateringDays}d · ${species.idealHumidityMin}–${species.idealHumidityMax}% RH",
+            stringResource(
+                R.string.species_meta_format,
+                stringResource(species.idealLightZone.labelRes),
+                species.minFootCandles,
+                species.maxFootCandles,
+                species.baseWateringDays,
+                species.idealHumidityMin,
+                species.idealHumidityMax,
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = "Soil: ${species.soilDrynessRule} · ${species.toxicityNote}",
+            text =
+            stringResource(
+                R.string.species_soil_toxicity_format,
+                species.soilDrynessRule,
+                species.toxicityNote,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

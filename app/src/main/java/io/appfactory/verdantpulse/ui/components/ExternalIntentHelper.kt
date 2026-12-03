@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.export.ExportedArtifact
 
 object ExternalIntentHelper {
@@ -33,7 +34,7 @@ object ExternalIntentHelper {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, shareText)
             }
-        return launchChooser(context, intent, "Share VerdantPulse")
+        return launchChooser(context, intent, context.getString(R.string.external_share_app_chooser))
     }
 
     fun openUrl(context: Context, url: String): Boolean {

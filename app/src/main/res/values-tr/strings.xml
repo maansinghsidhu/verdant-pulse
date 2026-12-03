@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App, Widget, Tile & Shortcuts -->
+    <string name="app_name">YeşilNabız</string>
+    <string name="widget_watering_description">Tek dokunuşla tamamlanan bugünkü ev bitkisi sulama sırası.</string>
+    <string name="widget_header">YeşilNabız · Sulama Sırası</string>
+    <string name="widget_empty">Tüm bitkiler sulandı. Serayı açmak için dokunun.</string>
+    <string name="widget_action_water">Sula</string>
+    <string name="widget_status_overdue">%1$dg gecikti</string>
+    <string name="widget_status_due_today">Bugün</string>
+    <string name="widget_status_upcoming">%1$dg içinde</string>
+    <string name="tile_quick_lux_label">Hızlı Lüks Ölçer</string>
+    <string name="shortcut_measure_light_short">Işık Ölç</string>
+    <string name="shortcut_measure_light_long">Ortam Bitki Işığını Ölç (Lux &amp; FC)</string>
+    <string name="shortcut_log_watering_short">Sulama Kaydet</string>
+    <string name="shortcut_log_watering_long">Bugünkü Sulama Sırasını Aç</string>
+    <string name="channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="channel_play">Google Play</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_care">Bakım</string>
+    <string name="nav_lux">Işık</string>
+    <string name="nav_species">Türler</string>
+    <string name="nav_studio">Stüdyo</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_back">Geri</string>
+    <string name="action_remove">Kaldır</string>
+    <string name="action_dismiss">Kapat</string>
+    <string name="action_continue">Devam</string>
+    <string name="action_share">Paylaş</string>
+    <string name="action_add">Ekle</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">Dil</string>
+    <string name="settings_language_dialog_title">Uygulama Dilini Seç</string>
+    <string name="language_system_default">Sistem Varsayılanı</string>
+
+    <!-- Enums -->
+    <string name="light_zone_low">Düşük Işık</string>
+    <string name="light_zone_medium">Orta Dolaylı</string>
+    <string name="light_zone_bright_indirect">Parlak Dolaylı</string>
+    <string name="light_zone_direct">Doğrudan Güneş</string>
+
+    <string name="pot_material_terracotta">Terrakota Kil</string>
+    <string name="pot_material_ceramic_glazed">Sırlı Seramik</string>
+    <string name="pot_material_plastic">Geri Dönüşümlü Plastik</string>
+    <string name="pot_material_nursery_pot">Fide Saksısı</string>
+    <string name="pot_material_self_watering">Kendi Kendini Sulayan</string>
+    <string name="pot_material_glass_vessel">Cam / Yarı Hidroponik</string>
+
+    <string name="pot_size_tiny">Çok Küçük</string>
+    <string name="pot_size_small">Küçük</string>
+    <string name="pot_size_medium">Orta</string>
+    <string name="pot_size_large">Büyük</string>
+    <string name="pot_size_xl">XL</string>
+
+    <string name="substrate_chunky_aroid">İri Aroid Kabuk Karışımı</string>
+    <string name="substrate_cactus_gritty">Kaktüs ve Ponza Karışımı</string>
+    <string name="substrate_all_purpose_peat">Genel Amaçlı Saksı Toprağı</string>
+    <string name="substrate_moisture_retentive">Nem Tutan Torf &amp; Hindistan Cevizi</string>
+    <string name="substrate_sphagnum_moss">Uzun Lifli Sphagnum Yosunu</string>
+    <string name="substrate_semi_hydro_leca">LECA Yarı Hidroponik</string>
+
+    <string name="season_spring">İlkbahar</string>
+    <string name="season_summer">Yaz</string>
+    <string name="season_autumn">Sonbahar</string>
+    <string name="season_winter">Kış</string>
+
+    <string name="window_north">Kuzey Pencere</string>
+    <string name="window_east">Doğu Pencere</string>
+    <string name="window_south">Güney Pencere</string>
+    <string name="window_west">Batı Pencere</string>
+    <string name="window_interior">İç Mekan / Raf</string>
+    <string name="window_grow_light">Tam Spektrum Bitki Lambası</string>
+
+    <string name="care_action_watered">Sulandı</string>
+    <string name="care_action_misted">Sprey Sıkıldı</string>
+    <string name="care_action_fertilized">Gübrelendi</string>
+    <string name="care_action_repotted">Saksı Değişti</string>
+    <string name="care_action_pruned">Budandı</string>
+    <string name="care_action_snoozed">Ertelendi</string>
+    <string name="care_action_rotated">Çevrildi</string>
+
+    <string name="light_fit_ideal">İdeal Uyum</string>
+    <string name="light_fit_acceptable">Kabul Edilebilir</string>
+    <string name="light_fit_too_dark">Çok Karanlık</string>
+    <string name="light_fit_too_bright">Çok Parlak</string>
+
+    <string name="prop_medium_water">Filtrelenmiş Su</string>
+    <string name="prop_medium_sphagnum">Nemli Sphagnum Yosunu</string>
+    <string name="prop_medium_perlite">İri Perlit</string>
+    <string name="prop_medium_leca">LECA Kil Bilyeleri</string>
+    <string name="prop_medium_aroid_soil">Havalı Aroid Karışımı</string>
+
+    <string name="prop_stage_cutting_taken">Çelik Alındı</string>
+    <string name="prop_stage_callusing">Kallus Oluşumu</string>
+    <string name="prop_stage_root_nubs">Kök Uçları</string>
+    <string name="prop_stage_secondary_roots">Yan Kökler</string>
+    <string name="prop_stage_ready_to_pot">Saksıya Hazır</string>
+    <string name="prop_stage_potted_up">Saksıya Dikildi</string>
+
+    <string name="repot_status_healthy">Kökler Dengeli</string>
+    <string name="repot_status_check_roots">Kökleri Yakında Kontrol Et</string>
+    <string name="repot_status_due">Saksı Değişimi Gerekli</string>
+
+    <string name="microclimate_optimal">Optimum Uyum</string>
+    <string name="microclimate_borderline">Sınırda</string>
+    <string name="microclimate_too_dark">Çok Karanlık</string>
+    <string name="microclimate_too_bright">Çok Parlak</string>
+    <string name="microclimate_low_humidity">Düşük Nem</string>
+
+    <!-- Preferences & Account Enums -->
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+
+    <string name="light_unit_fc">Foot-Candle (fc)</string>
+    <string name="light_unit_lux">Lüks (lx)</string>
+
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">E-posta &amp; Şifre</string>
+    <string name="auth_provider_local_preview">Önizleme Oturumu</string>
+    <string name="auth_provider_foss_local">Çevrimdışı Cihaz</string>
+
+    <!-- Pro Features & Plans -->
+    <string name="pro_feature_prop_title">Çoğaltma &amp; Büyüme Stüdyosu</string>
+    <string name="pro_feature_prop_summary">Tarihli çelik aşamaları, köklenme hızı ve yan yana karşılaştırma kaydırıcısı.</string>
+    <string name="pro_feature_npk_title">NPK &amp; Saksı Değişim Planlayıcı</string>
+    <string name="pro_feature_npk_summary">Otomatik kış uykusu duraklatmalı mevsimsel NPK gübreleme takvimi.</string>
+    <string name="pro_feature_matrix_title">Çok Odalı Mikroklima Matrisi</string>
+    <string name="pro_feature_matrix_summary">Yanlış yerleştirilmiş bitkileri bulmak için oda ışığı ve nemini karşılaştırır.</string>
+    <string name="pro_feature_caresheet_title">Bakıcı PDF &amp; Kart Stüdyosu</string>
+    <string name="pro_feature_caresheet_summary">Evcil hayvan toksisite uyarılı yazdırılabilir PDF/PNG bakım rehberleri oluşturun.</string>
+
+    <string name="plan_monthly_title">Aylık</string>
+    <string name="plan_monthly_price">$2.99 / ay</string>
+    <string name="plan_monthly_subtitle">Esnek aylık erişim</string>
+    <string name="plan_yearly_title">Yıllık</string>
+    <string name="plan_yearly_price">$19.99 / yıl</string>
+    <string name="plan_yearly_subtitle">Yıl boyu yetiştiriciler için en iyi değer</string>
+    <string name="plan_yearly_badge" formatted="false">%44 Tasarruf</string>
+    <string name="plan_lifetime_title">Ömür Boyu</string>
+    <string name="plan_lifetime_price">$39.99 tek sefer</string>
+    <string name="plan_lifetime_subtitle">Bir kez öde, Pro araçları sonsuza dek koru</string>
+    <string name="plan_lifetime_badge">Tek seferlik</string>
+
+    <!-- Legal Dialog Titles & Bodies -->
+    <string name="legal_privacy_title">Gizlilik Politikası</string>
+    <string name="legal_terms_title">Hizmet Şartları</string>
+    <string name="legal_licenses_title">Açık Kaynak Lisansları</string>
+    <string name="legal_privacy_h1" formatted="false">%100 Çevrimdışı Öncelikli Bitki Bakımı</string>
+    <string name="legal_privacy_b1">YeşilNabız bitki envanterinizi, odalarınızı, sulama günlüklerinizi ve çoğaltma kayıtlarınızı Android Room ve DataStore kullanarak yerel olarak saklar. Işık ölçümleri cihazınızın TYPE_LIGHT sensörünü yerel olarak kullanır ve asla gönderilmez.</string>
+    <string name="legal_privacy_h2_foss">FOSS Sıfır Ağ Garantisi</string>
+    <string name="legal_privacy_h2_play">İsteğe Bağlı Bulut Senkronizasyonu</string>
+    <string name="legal_privacy_b2_foss">Bu FOSS sürümü sıfır analiz, sıfır reklam SDK\'sı içerir ve INTERNET izni istemez. Yedekler yalnızca sizin kontrolünüzdeki yerel JSON dosyaları olarak dışa aktarılır.</string>
+    <string name="legal_privacy_b2_play">Oturum açma ve Bulut Senkronizasyonu isteğe bağlıdır. Google veya E-posta ile giriş yaparsanız şifreli oturumunuz ve yedeğiniz izole YeşilNabız veritabanında tutulur ve Ayarlar -&gt; Hesabı Sil üzerinden her zaman kalıcı olarak silinebilir.</string>
+    <string name="legal_terms_h1">Kişisel Sera Kullanımı</string>
+    <string name="legal_terms_b1">YeşilNabız kişisel botanik bakım takibi ve ışık tahmini içindir. Sulama aralıkları ve toksisite notları bilgilendirme amaçlıdır — evcil hayvanlar yaprak yutarsa mutlaka veterinere danışın.</string>
+    <string name="legal_terms_h2">Abonelikler &amp; Yerel Sahiplik</string>
+    <string name="legal_terms_b2">Temel sulama takibi, lüks ölçüm, 207+ tür kartı ve JSON dışa aktarma sonsuza dek ücretsizdir. İsteğe bağlı Pro araçlar Google Play Abonelikleri üzerinden yönetilebilir veya iptal edilebilir.</string>
+    <string name="legal_licenses_body">YeşilNabız, Apache License 2.0 altında lisanslanan açık kaynaklı bir yazılımdır.\n\nKullanılan teknolojiler:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• Jetpack Compose, Material 3, Room, DataStore &amp; Glance (Apache 2.0)\n• AndroidX Lifecycle &amp; Navigation (Apache 2.0)</string>
+
+    <!-- Care Queue Screen & Add Plant Dialog -->
+    <string name="care_cd_add_plant">Bitki Ekle</string>
+    <string name="care_subtitle_season_cadence">Bugünkü Sıra · %1$s Ritmi</string>
+    <string name="care_due_count_format">%1$d bekliyor</string>
+    <string name="care_schedule_line_format">Her %1$dg · %2$s %3$s · %4$s</string>
+    <string name="care_pet_safe">Evcil hayvan dostu</string>
+    <string name="care_toxic_to_pets">Evcil hayvanlara zehirli</string>
+    <string name="care_light_humidity_pet_format">%1$s · %%%2$d+ Nem · %3$s</string>
+    <string name="care_action_water">Sula</string>
+    <string name="care_action_snooze_2d">+2g</string>
+    <string name="care_action_mist_now">Şimdi Püskürt</string>
+    <string name="care_action_mist">Püskürt</string>
+    <string name="care_cd_remove_plant">%1$s bitkisini kaldır</string>
+    <string name="care_empty_title">Seranız sakin</string>
+    <string name="care_empty_body">207 çevrimdışı tür kartından ilk ev bitkinizi ekleyin veya örnek üçlüyü geri yükleyin.</string>
+    <string name="care_empty_add_first">İlk Bitkiyi Ekle</string>
+    <string name="care_empty_restore_sample">Örneği Geri Yükle</string>
+    <string name="care_delete_dialog_title">%1$s kaldırılsın mı?</string>
+    <string name="care_delete_dialog_body">Bu işlem %1$s bitkisini seranızdan ve bakım takviminizden kaldırır.</string>
+
+    <string name="add_plant_title">Ev Bitkisi Ekle</string>
+    <string name="add_plant_save">Bitkiyi Kaydet</string>
+    <string name="add_plant_default_nickname">Ev Bitkim</string>
+    <string name="add_plant_nickname_label">Bitki takma adı</string>
+    <string name="add_plant_nickname_placeholder">örn. Salon Ficus\'um</string>
+    <string name="add_plant_species_filter_label">Tür ön ayarlarını filtrele</string>
+    <string name="add_plant_species_filter_placeholder">207+ türde ara...</string>
+    <string name="add_plant_misting_reminders">Sprey nemlendirme hatırlatıcıları</string>
+    <string name="add_plant_species_preset_label">Tür ön ayarı (isteğe bağlı)</string>
+    <string name="add_plant_room_label">Oda</string>
+    <string name="add_plant_pot_material_label">Saksı malzemesi</string>
+    <string name="add_plant_pot_size_label">Saksı boyutu</string>
+    <string name="add_plant_pot_size_option_format">%1$s (%2$s)</string>
+    <string name="add_plant_base_watering_interval">Temel sulama aralığı</string>
+    <string name="add_plant_cd_decrease_interval">Sulama aralığını azalt</string>
+    <string name="add_plant_cd_increase_interval">Sulama aralığını artır</string>
+    <string name="add_plant_days_short_format">%1$dg</string>
+
+    <!-- Botanical Components -->
+    <string name="urgency_overdue_format">Gecikti %1$dg</string>
+    <string name="urgency_due_today">Bugün</string>
+    <string name="urgency_upcoming_format">%1$dg kaldı</string>
+    <string name="urgency_dormancy">Dinlenme</string>
+    <string name="prop_compare_start_format">Başlangıç: %1$d mm · %2$s</string>
+    <string name="prop_compare_latest_format">Son: %1$d mm · %2$s</string>
+
+    <!-- Species Library Screen -->
+    <string name="species_title">Herbaryum Kütüphanesi</string>
+    <string name="species_count_format">%2$d çevrimdışı karttan %1$d tanesi</string>
+    <string name="species_search_placeholder">Monstera, Calathea, Hoya ara...</string>
+    <string name="species_filter_pet_safe">Hayvan Dostu</string>
+    <string name="species_empty_title">Eşleşen tür kartı yok</string>
+    <string name="species_empty_body">Tüm %1$d kartı görmek için aramayı veya ışık bölgesi filtresini temizleyin.</string>
+    <string name="species_clear_filters">Filtreleri Temizle</string>
+    <string name="species_meta_format">%1$s (%2$d–%3$d fc) · Sulama ~%4$dg · %%%5$d–%6$d Nem</string>
+    <string name="species_soil_toxicity_format">Toprak: %1$s · %2$s</string>
+
+    <!-- Lux Meter Screen & Dial -->
+    <string name="lux_title">Ortam Işık Ölçer</string>
+    <string name="lux_subtitle">Çevrimdışı TYPE_LIGHT sensörü · Botanik ışık bölgesi sınıflandırıcı</string>
+    <string name="lux_owned_spots_header">Bu Noktadaki Bitkileriniz</string>
+    <string name="lux_thrives_here_format">Burada Gelişir (%1$s)</string>
+    <string name="lux_species_ideal_fc_format">• %1$s (%2$d fc ideal)</string>
+    <string name="lux_min_format">Min %1$d lx</string>
+    <string name="lux_range_format">Aralık %1$s</string>
+    <string name="lux_peak_format">Tepe %1$d lx</string>
+    <string name="lux_prefers_format">Tercihi: %1$s</string>
+    <string name="lux_controls_title">Sensör Modu &amp; Test Ön Ayarları</string>
+    <string name="lux_preset_live">Canlı</string>
+    <string name="lux_preset_low">Düşük (45 fc)</string>
+    <string name="lux_preset_medium">Orta (180 fc)</string>
+    <string name="lux_preset_bright">Parlak (420 fc)</string>
+    <string name="lux_preset_direct">Doğrudan (1100 fc)</string>
+    <string name="lux_calibration_format">Sensör Kalibrasyonu: %1$sx</string>
+    <string name="lux_save_to_room_label">Ölçümü Oda Mikroklimasına Kaydet</string>
+    <string name="lux_dial_lx_format">%1$d lx</string>
+    <string name="lux_dial_fc_format">%1$d fc</string>
+    <string name="lux_dial_lux_format">%1$d lux</string>
+    <string name="lux_dial_zone_sim_format">%1$s · Sim</string>
+
+    <!-- Pro Studio Screen & Panels -->
+    <string name="studio_tab_propagation">Çoğaltma</string>
+    <string name="studio_tab_npk">NPK &amp; Saksı</string>
+    <string name="studio_tab_matrix">Mikroklima</string>
+    <string name="studio_tab_caresheet">Bakım Kartı</string>
+    <string name="studio_title">Botanik Stüdyo</string>
+    <string name="studio_badge_pro_active">PRO AKTİF</string>
+    <string name="studio_badge_pro">PRO</string>
+    <string name="studio_gate_title">YeşilNabız Pro Sera</string>
+    <string name="studio_gate_body">Çoğaltma laboratuvarı, NPK takvimleri, mikroklima tanısı ve yazdırılabilir bakıcı sayfalarıyla seranızı geliştirin:</string>
+    <string name="studio_gate_bullet_format">• %1$s</string>
+    <string name="studio_gate_cta">Pro Planları İncele</string>
+
+    <string name="studio_prop_start_title">Yeni Çelik Başlat</string>
+    <string name="studio_prop_label_hint">Çelik etiketi</string>
+    <string name="studio_prop_label_placeholder">örn. Pothos Boğumu #3</string>
+    <string name="studio_prop_species_hint">Tür</string>
+    <string name="studio_prop_species_placeholder">örn. Epipremnum aureum</string>
+    <string name="studio_prop_default_title">Sera Çeliği</string>
+    <string name="studio_prop_default_species">Bitki Boğumu</string>
+    <string name="studio_prop_log_new_btn">Yeni Çelik Kaydet</string>
+    <string name="studio_prop_meta_format">%1$s · %2$s</string>
+    <string name="studio_prop_root_mm_format">%1$d mm</string>
+    <string name="studio_prop_progress_format">Gün %1$d · %2$s · %3$s mm/gün</string>
+    <string name="studio_prop_milestone_caption">%1$s aşamasına geçti</string>
+    <string name="studio_prop_advance_btn_format">+ %1$s Kaydet (+12 mm)</string>
+
+    <string name="studio_npk_title_format">NPK &amp; Saksı Değişim Planlayıcı · %1$s</string>
+    <string name="studio_npk_dormancy_active">Hassas türler için kış uykusu otomatik duraklatması aktif.</string>
+    <string name="studio_npk_growing_active">Aktif büyüme mevsimi: dengeli besleme ve bahar kök kontrolü.</string>
+    <string name="studio_npk_empty_title">Henüz serada bitki yok</string>
+    <string name="studio_npk_empty_body">NPK besleme ve saksı değişim takvimi oluşturmak için Bakım sekmesinden bitki ekleyin.</string>
+    <string name="studio_npk_ratio_format">NPK: %1$s</string>
+    <string name="studio_repot_advice_format">Saksı (%1$s): %2$s</string>
+    <string name="studio_mark_fed">Beslendi İşaretle</string>
+    <string name="studio_mark_repotted">Saksı Değişti</string>
+
+    <string name="studio_matrix_harmony_format">Sera Uyumu: %%%1$d</string>
+    <string name="studio_matrix_counts_format">%1$d optimum · %2$d sınırda · %3$d uyumsuz</string>
+    <string name="studio_matrix_empty_title">Değerlendirilecek bitki yok</string>
+    <string name="studio_matrix_empty_body">Işık ve nem uyumsuzluklarını tespit etmek için bitki ekleyin ve oda lüks ölçümlerini kaydedin.</string>
+    <string name="studio_matrix_move_to_format">%1$s odasına taşı</string>
+    <string name="studio_rooms_count_format">Odalar (%1$d)</string>
+    <string name="studio_room_line_format">• %1$s: %2$d fc · %%%3$d Nem (%4$s)</string>
+    <string name="studio_room_add_label">Oda adı ekle</string>
+    <string name="studio_room_add_placeholder">örn. Güneşli Mutfak Camı</string>
+    <string name="studio_room_add_btn">Ölçülen Oda Ekle</string>
+
+    <string name="studio_caresheet_title">Bitki Bakıcısı Kartı Stüdyosu</string>
+    <string name="studio_caresheet_guide_title_label">Rehber Başlığı</string>
+    <string name="studio_caresheet_travel_dates_label">Seyahat Tarihleri</string>
+    <string name="studio_caresheet_instructions_label">Bakıcı Talimatları</string>
+    <string name="studio_caresheet_export_pdf">PDF Oluştur</string>
+    <string name="studio_caresheet_export_png">PNG Kart Oluştur</string>
+    <string name="studio_caresheet_preview_title">Canlı Yazdırılabilir Önizleme</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Ayarlar &amp; Herbaryum</string>
+    <string name="settings_backup_share_title">YeşilNabız Yedeği</string>
+    <string name="settings_error_no_share_app">Bu cihazda paylaşım uygulaması yok.</string>
+    <string name="settings_error_no_store_page">Mağaza sayfası bu cihazda kullanılamıyor.</string>
+    <string name="settings_error_no_browser">Bu cihazda tarayıcı kullanılamıyor.</string>
+    <string name="settings_share_app_text">YeşilNabız ile sulama ritmini takip et ve bitki ışığını çevrimdışı ölç!</string>
+    <string name="settings_clear_cache_title">Dışa Aktarma Önbelleği Temizlensin mi?</string>
+    <string name="settings_clear_cache_body">Uygulama önbelleğindeki geçici PDF, PNG ve JSON dosyalarını siler.</string>
+    <string name="settings_clear_cache_confirm">Önbelleği Temizle</string>
+    <string name="settings_account_title">Hesap &amp; Bulut Senkronizasyonu</string>
+    <string name="settings_offline_privacy_title">Çevrimdışı Öncelikli Gizlilik</string>
+    <string name="settings_foss_privacy_body" formatted="false">FOSS sürümü izleyici veya ağ erişimi olmadan %100 çevrimdışı çalışır. Verilerinizi taşımak için aşağıdaki Yerel JSON Dışa Aktarma\'yı kullanın.</string>
+    <string name="settings_export_local_backup">Yerel Yedeği Dışa Aktar</string>
+    <string name="settings_cloud_signed_out_body" formatted="false">Bitkilerinizi, odalarınızı ve çoğaltma aşamalarınızı cihazlar arasında yedekleyin. %100 isteğe bağlıdır — seranız her zaman çevrimdışı çalışır.</string>
+    <string name="settings_sign_in_create_account">Giriş Yap / Hesap Oluştur</string>
+    <string name="settings_sync_syncing">Sera senkronize ediliyor...</string>
+    <string name="settings_sync_needs_attention">Senkronizasyon dikkat gerektiriyor</string>
+    <string name="settings_sync_last_synced_format">Son senkronizasyon %1$s</string>
+    <string name="settings_sync_ready">Senkronizasyona hazır</string>
+    <string name="settings_sync_provider_format">%1$s · %2$s</string>
+    <string name="settings_sync_now">Şimdi Senkronize Et</string>
+    <string name="settings_log_out">Çıkış Yap</string>
+    <string name="settings_delete_account">Hesabı Sil</string>
+    <string name="settings_membership_title">Plan &amp; Üyelik</string>
+    <string name="settings_membership_pro">Aktif plan: Pro Sera</string>
+    <string name="settings_membership_free">Aktif plan: Sonsuza Dek Ücretsiz</string>
+    <string name="settings_badge_pro">PRO</string>
+    <string name="settings_badge_free">ÜCRETSİZ</string>
+    <string name="settings_membership_summary">Ücretsiz sürüm sınırsız bitki, Lux/FC ölçer, 207+ tür kartı ve JSON yedeği içerir. Pro; Çoğaltma, NPK, Mikroklima ve Bakım Kartlarını açar.</string>
+    <string name="settings_manage_plan_btn">Planı Yönet &amp; Özellikleri Karşılaştır</string>
+    <string name="settings_prefs_title">Uygulama Tercihleri</string>
+    <string name="settings_theme_label">Tema</string>
+    <string name="settings_dynamic_color">Material You dinamik renk</string>
+    <string name="settings_light_unit_label">Işık Ölçer Birincil Birimi</string>
+    <string name="settings_haptics_label">Sulama dokunsal geri bildirimi</string>
+    <string name="settings_southern_hemisphere">Güney Yarımküre mevsimleri</string>
+    <string name="settings_season_override_label">Mevsimsel Evapotranspirasyon Geçersiz Kılma</string>
+    <string name="settings_season_auto">Oto</string>
+    <string name="settings_data_privacy_title">Veri &amp; Gizlilik</string>
+    <string name="settings_export_json">JSON Dışa Aktar</string>
+    <string name="settings_share_file">Dosya Paylaş</string>
+    <string name="settings_restore_sample">Örneği Geri Yükle</string>
+    <string name="settings_latest_backup_format">Son yedek (%1$d karakter) yerel olarak kaydedildi</string>
+    <string name="settings_paste_json_label">Geri yüklemek için yedek JSON yapıştırın</string>
+    <string name="settings_restore_pasted_json">Yapıştırılan JSON\'u Geri Yükle</string>
+    <string name="settings_clear_export_cache">Dışa Aktarma Önbelleğini Temizle</string>
+    <string name="settings_privacy_policy">Gizlilik Politikası</string>
+    <string name="settings_terms_of_service">Hizmet Şartları</string>
+    <string name="settings_about_title">Hakkında &amp; Büyüme</string>
+    <string name="settings_version_channel_format">YeşilNabız v%1$s · %2$s</string>
+    <string name="settings_about_tagline">Sıfır reklam, sıfır izleme. Sakin ev bitkisi bakımı için tasarlandı.</string>
+    <string name="settings_rate_app">Uygulamayı Puanla</string>
+    <string name="settings_share_app">Uygulamayı Paylaş</string>
+    <string name="settings_send_feedback">Geri Bildirim Gönder</string>
+    <string name="settings_open_source_licenses">Açık Kaynak Lisansları</string>
+    <string name="settings_dev_title">Geliştirici &amp; Önizleme</string>
+    <string name="settings_dev_subtitle">Ücretsiz ve Pro modlarını yerel olarak test edin</string>
+    <string name="settings_dev_cd_collapse">Geliştirici seçeneklerini daralt</string>
+    <string name="settings_dev_cd_expand">Geliştirici seçeneklerini genişlet</string>
+    <string name="settings_dev_preview_title">Pro Özellik Önizlemesi</string>
+    <string name="settings_dev_preview_pro">Pro Sera Önizleniyor</string>
+    <string name="settings_dev_preview_free">Standart Ücretsiz mod</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">YeşilNabız Planları</string>
+    <string name="sub_billing_preview_msg">Google Play Faturalandırma mağaza lansmanında açılır. Ücretsiz katman sonsuza dek sınırsız kalır veya Ayarlar -&gt; Geliştirici &amp; Önizleme altında Pro\'yu deneyebilirsiniz.</string>
+    <string name="sub_manage_store_msg">Planınızı yönetmek için Google Play Store -&gt; Abonelikler bölümünü açın.</string>
+    <string name="sub_current_plan">Mevcut Plan</string>
+    <string name="sub_plan_pro">Pro Sera</string>
+    <string name="sub_plan_free">Sonsuza Dek Ücretsiz</string>
+    <string name="sub_hero_summary">Temel bitki takibi, canlı lüks ölçüm, 207+ tür kartı ve JSON yedekleri reklamsız ve ücretsizdir. Pro; çoğaltma laboratuvarı, NPK planlama, mikroklima haritası ve yazdırılabilir rehberler ekler.</string>
+    <string name="sub_comparison_title">Ücretsiz vs Pro Sera</string>
+    <string name="sub_included_free">Sonsuza Dek Ücretsiz Dahil</string>
+    <string name="sub_free_item_1">Sınırsız ev bitkisi, oda ve bakım hatırlatıcısı</string>
+    <string name="sub_free_item_2">Canlı Ortam Lux &amp; Foot-Candle ışık ölçer</string>
+    <string name="sub_free_item_3">207+ çevrimdışı tür &amp; evcil hayvan güvenliği kartı</string>
+    <string name="sub_free_item_4">Glance Ana Ekran Widget\'ı, Hızlı Kare &amp; JSON yedeği</string>
+    <string name="sub_pro_section">Pro Sera Stüdyosu</string>
+    <string name="sub_choose_plan">Bir Plan Seçin</string>
+    <string name="sub_cta_pro_active">Pro Sera Aktif</string>
+    <string name="sub_cta_continue_format">%1$s ile Devam Et (%2$s)</string>
+    <string name="sub_cta_preview_format">%1$s Planını Önizle (%2$s)</string>
+    <string name="sub_restore_purchases">Satın Alımları Geri Yükle</string>
+    <string name="sub_manage_subscription">Aboneliği Yönet</string>
+    <string name="sub_terms">Şartlar</string>
+    <string name="sub_privacy">Gizlilik</string>
+
+    <!-- Auth Screen & Account Dialogs -->
+    <string name="auth_title_cloud">Bulut Serası</string>
+    <string name="auth_title_offline">Çevrimdışı Gizlilik</string>
+    <string name="auth_continue_offline">Çevrimdışı Devam Et (Şimdi Değil)</string>
+    <string name="auth_hero_cloud_title">Yaşayan Günlüğünü Yedekle</string>
+    <string name="auth_hero_offline_title" formatted="false">%100 Cihaz İçi Sera</string>
+    <string name="auth_hero_cloud_body">Bitkilerinizi, odalarınızı ve bakım ritimlerinizi cihazlar arasında eşitlemek için isteğe bağlı olarak giriş yapın. Hesap olmadan da her şey çevrimdışı çalışır.</string>
+    <string name="auth_hero_offline_body">YeşilNabız FOSS tüm bitkileri, ışık ölçümlerini ve bakım günlüklerini ağ izni olmadan yalnızca cihazınızda tutar.</string>
+    <string name="auth_continue_google">Google ile Devam Et</string>
+    <string name="auth_or_with_email">veya e-posta ile</string>
+    <string name="auth_sign_in">Giriş Yap</string>
+    <string name="auth_create_account">Hesap Oluştur</string>
+    <string name="auth_display_name_label">Görünen ad (isteğe bağlı)</string>
+    <string name="auth_forgot_password">Şifrenizi mi unuttunuz?</string>
+    <string name="auth_sign_in_with_email">E-posta ile Giriş Yap</string>
+    <string name="auth_email_label">E-posta adresi</string>
+    <string name="auth_email_error">Geçerli bir e-posta adresi girin</string>
+    <string name="auth_password_label">Şifre</string>
+    <string name="auth_password_hide">Şifreyi gizle</string>
+    <string name="auth_password_show">Şifreyi göster</string>
+    <string name="auth_password_error">En az 6 karakter kullanın</string>
+    <string name="auth_foss_no_account">Hesap Gerekmez</string>
+    <string name="auth_foss_export_hint">Ayarlar -&gt; Veri &amp; Gizlilik bölümünden istediğiniz zaman tam JSON anlık görüntüleri dışa aktarın veya geri yükleyin.</string>
+    <string name="auth_foss_return">Seraya Dön</string>
+    <string name="auth_reset_title">Şifreyi Sıfırla</string>
+    <string name="auth_reset_body">Hesap e-postanızı girin, size bir şifre sıfırlama bağlantısı gönderelim.</string>
+    <string name="auth_reset_send">Bağlantı Gönder</string>
+
+    <string name="account_logout_title">Bulut Eşitlemeden Çıkış Yapılsın mı?</string>
+    <string name="account_logout_body">Yerel bitkileriniz, odalarınız ve bakım günlükleriniz bu cihazda güvende kalır. Tekrar giriş yapana kadar bulut eşitlemesi duraklar.</string>
+    <string name="account_keep_signed_in">Oturumu Açık Tut</string>
+    <string name="account_delete_title_step1">Bulut Hesabı Silinsin mi?</string>
+    <string name="account_delete_title_step2">Son Onay</string>
+    <string name="account_delete_body_step1">Bu işlem YeşilNabız bulut hesabınızı (%1$s) ve tüm eşitlenmiş bulut yedeklerini kalıcı olarak siler. Yerel bitkileriniz güvende kalır.</string>
+    <string name="account_delete_body_step2">Silindikten sonra bulut hesabınız ve yedekleriniz kurtarılamaz. Devam etmek için Kalıcı Olarak Sil\'e dokunun.</string>
+    <string name="account_deleting">Siliniyor...</string>
+    <string name="account_permanently_delete">Kalıcı Olarak Sil</string>
+    <string name="account_reauth_title">Oturumunuzu Doğrulayın</string>
+    <string name="account_reauth_current_password">Mevcut şifre</string>
+    <string name="account_reauth_verifying">Doğrulanıyor...</string>
+    <string name="account_reauth_google_delete">Google ile Doğrula &amp; Sil</string>
+    <string name="account_reauth_verify_delete">Doğrula &amp; Sil</string>
+    <string name="external_share_app_chooser">YeşilNabız\'ı Paylaş</string>
+</resources>

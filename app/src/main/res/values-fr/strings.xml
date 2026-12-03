@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App, Widget, Tile & Shortcuts -->
+    <string name="app_name">PoulsVert</string>
+    <string name="widget_watering_description">File d\'arrosage du jour pour plantes d\'intérieur avec validation en 1 touche.</string>
+    <string name="widget_header">PoulsVert · File d\'arrosage</string>
+    <string name="widget_empty">Toutes les plantes sont hydratées. Touchez pour ouvrir.</string>
+    <string name="widget_action_water">Arroser</string>
+    <string name="widget_status_overdue">En retard de %1$dj</string>
+    <string name="widget_status_due_today">Aujourd\'hui</string>
+    <string name="widget_status_upcoming">Dans %1$dj</string>
+    <string name="tile_quick_lux_label">Luxmètre rapide</string>
+    <string name="shortcut_measure_light_short">Mesurer la lumière</string>
+    <string name="shortcut_measure_light_long">Mesurer la lumière ambiante (Lux &amp; FC)</string>
+    <string name="shortcut_log_watering_short">Noter un arrosage</string>
+    <string name="shortcut_log_watering_long">Ouvrir la file d\'arrosage du jour</string>
+    <string name="channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="channel_play">Google Play</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_care">Soins</string>
+    <string name="nav_lux">Lux</string>
+    <string name="nav_species">Espèces</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_settings">Paramètres</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_back">Retour</string>
+    <string name="action_remove">Supprimer</string>
+    <string name="action_dismiss">Ignorer</string>
+    <string name="action_continue">Continuer</string>
+    <string name="action_share">Partager</string>
+    <string name="action_add">Ajouter</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">Langue</string>
+    <string name="settings_language_dialog_title">Choisir la langue de l\'app</string>
+    <string name="language_system_default">Langue du système</string>
+
+    <!-- Enums -->
+    <string name="light_zone_low">Faible lumière</string>
+    <string name="light_zone_medium">Indirecte moyenne</string>
+    <string name="light_zone_bright_indirect">Indirecte vive</string>
+    <string name="light_zone_direct">Soleil direct</string>
+
+    <string name="pot_material_terracotta">Terre cuite</string>
+    <string name="pot_material_ceramic_glazed">Céramique émaillée</string>
+    <string name="pot_material_plastic">Plastique recyclé</string>
+    <string name="pot_material_nursery_pot">Pot de pépinière</string>
+    <string name="pot_material_self_watering">À réserve d\'eau</string>
+    <string name="pot_material_glass_vessel">Verre / Semi-hydro</string>
+
+    <string name="pot_size_tiny">Minuscule</string>
+    <string name="pot_size_small">Petit</string>
+    <string name="pot_size_medium">Moyen</string>
+    <string name="pot_size_large">Grand</string>
+    <string name="pot_size_xl">XL</string>
+
+    <string name="substrate_chunky_aroid">Écorces aérées pour aroïdes</string>
+    <string name="substrate_cactus_gritty">Substrat minéral cactus</string>
+    <string name="substrate_all_purpose_peat">Terreau universel</string>
+    <string name="substrate_moisture_retentive">Tourbe et coco rétentifs</string>
+    <string name="substrate_sphagnum_moss">Sphaigne à longues fibres</string>
+    <string name="substrate_semi_hydro_leca">Billes d\'argile LECA</string>
+
+    <string name="season_spring">Printemps</string>
+    <string name="season_summer">Été</string>
+    <string name="season_autumn">Automne</string>
+    <string name="season_winter">Hiver</string>
+
+    <string name="window_north">Fenêtre nord</string>
+    <string name="window_east">Fenêtre est</string>
+    <string name="window_south">Fenêtre sud</string>
+    <string name="window_west">Fenêtre ouest</string>
+    <string name="window_interior">Intérieur / Étagère</string>
+    <string name="window_grow_light">Lampe horticole LED</string>
+
+    <string name="care_action_watered">Arrosée</string>
+    <string name="care_action_misted">Brumisée</string>
+    <string name="care_action_fertilized">Fertilisée</string>
+    <string name="care_action_repotted">Rempotée</string>
+    <string name="care_action_pruned">Taillée</string>
+    <string name="care_action_snoozed">Reportée</string>
+    <string name="care_action_rotated">Tournée</string>
+
+    <string name="light_fit_ideal">Idéal</string>
+    <string name="light_fit_acceptable">Acceptable</string>
+    <string name="light_fit_too_dark">Trop sombre</string>
+    <string name="light_fit_too_bright">Trop lumineux</string>
+
+    <string name="prop_medium_water">Eau filtrée</string>
+    <string name="prop_medium_sphagnum">Sphaigne humide</string>
+    <string name="prop_medium_perlite">Perlite grossière</string>
+    <string name="prop_medium_leca">Billes LECA</string>
+    <string name="prop_medium_aroid_soil">Mélange aéré aroïdes</string>
+
+    <string name="prop_stage_cutting_taken">Bouture prélevée</string>
+    <string name="prop_stage_callusing">Cicatrisation</string>
+    <string name="prop_stage_root_nubs">Début de racines</string>
+    <string name="prop_stage_secondary_roots">Racines secondaires</string>
+    <string name="prop_stage_ready_to_pot">Prête à empoter</string>
+    <string name="prop_stage_potted_up">Empotée</string>
+
+    <string name="repot_status_healthy">Racines équilibrées</string>
+    <string name="repot_status_check_roots">Vérifier bientôt</string>
+    <string name="repot_status_due">Rempotage dû</string>
+
+    <string name="microclimate_optimal">Accord optimal</string>
+    <string name="microclimate_borderline">Limite</string>
+    <string name="microclimate_too_dark">Trop sombre</string>
+    <string name="microclimate_too_bright">Trop lumineux</string>
+    <string name="microclimate_low_humidity">Humidité faible</string>
+
+    <!-- Preferences & Account Enums -->
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+
+    <string name="light_unit_fc">Foot-Candles (fc)</string>
+    <string name="light_unit_lux">Lux (lx)</string>
+
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">E-mail et mot de passe</string>
+    <string name="auth_provider_local_preview">Session d\'aperçu</string>
+    <string name="auth_provider_foss_local">Appareil hors ligne</string>
+
+    <!-- Pro Features & Plans -->
+    <string name="pro_feature_prop_title">Studio de bouturage &amp; croissance</string>
+    <string name="pro_feature_prop_summary">Étapes datées, vitesse d\'enracinement et curseur comparatif.</string>
+    <string name="pro_feature_npk_title">Planificateur NPK &amp; rempotage</string>
+    <string name="pro_feature_npk_summary">Programmes de dilution NPK saisonniers avec pause hivernale automatique.</string>
+    <string name="pro_feature_matrix_title">Matrice de microclimat multi-pièces</string>
+    <string name="pro_feature_matrix_summary">Croisez lux et humidité par pièce pour repérer les plantes mal placées.</string>
+    <string name="pro_feature_caresheet_title">Studio fiches PDF &amp; cartes</string>
+    <string name="pro_feature_caresheet_summary">Générez des guides imprimables PDF/PNG avec alertes de toxicité animale.</string>
+
+    <string name="plan_monthly_title">Mensuel</string>
+    <string name="plan_monthly_price">$2.99 / mois</string>
+    <string name="plan_monthly_subtitle">Accès flexible mois par mois</string>
+    <string name="plan_yearly_title">Annuel</string>
+    <string name="plan_yearly_price">$19.99 / an</string>
+    <string name="plan_yearly_subtitle">Meilleur choix à l\'année</string>
+    <string name="plan_yearly_badge" formatted="false">-44%</string>
+    <string name="plan_lifetime_title">À vie</string>
+    <string name="plan_lifetime_price">$39.99 unique</string>
+    <string name="plan_lifetime_subtitle">Payez une fois, gardez Pro pour toujours</string>
+    <string name="plan_lifetime_badge">Achat unique</string>
+
+    <!-- Legal Dialog Titles & Bodies -->
+    <string name="legal_privacy_title">Politique de confidentialité</string>
+    <string name="legal_terms_title">Conditions d\'utilisation</string>
+    <string name="legal_licenses_title">Licences open source</string>
+    <string name="legal_privacy_h1" formatted="false">Soin des plantes 100% hors ligne</string>
+    <string name="legal_privacy_b1">PoulsVert enregistre vos plantes, pièces, arrosages et boutures localement via Android Room et DataStore. Les mesures lumineuses utilisent le capteur TYPE_LIGHT localement et ne sont jamais transmises.</string>
+    <string name="legal_privacy_h2_foss">Garantie FOSS sans réseau</string>
+    <string name="legal_privacy_h2_play">Synchronisation cloud optionnelle</string>
+    <string name="legal_privacy_b2_foss">Cette version FOSS ne contient aucune analyse ni SDK publicitaire et ne demande aucune permission INTERNET. Vos sauvegardes restent des fichiers JSON locaux.</string>
+    <string name="legal_privacy_b2_play">La connexion et le cloud sont optionnels. Si vous vous connectez avec Google ou e-mail, votre session chiffrée est stockée dans la base isolée PoulsVert et peut être supprimée à tout moment via Paramètres -&gt; Supprimer le compte.</string>
+    <string name="legal_terms_h1">Usage botanique personnel</string>
+    <string name="legal_terms_b1">PoulsVert est un outil d\'aide au suivi des plantes et à l\'estimation de la lumière. Les fréquences d\'arrosage et notes de toxicité sont indicatives — consultez toujours un vétérinaire en cas d\'ingestion.</string>
+    <string name="legal_terms_h2">Abonnements et propriété locale</string>
+    <string name="legal_terms_b2">Le suivi d\'arrosage, le luxmètre, les 207+ fiches espèces et l\'export JSON sont gratuits à vie. Les options Pro se gèrent ou s\'annulent via Google Play Abonnements.</string>
+    <string name="legal_licenses_body">PoulsVert est un logiciel open source sous licence Apache 2.0.\n\nConçu avec :\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• Jetpack Compose, Material 3, Room, DataStore &amp; Glance (Apache 2.0)\n• AndroidX Lifecycle &amp; Navigation (Apache 2.0)</string>
+
+    <!-- Care Queue Screen & Add Plant Dialog -->
+    <string name="care_cd_add_plant">Ajouter une plante</string>
+    <string name="care_subtitle_season_cadence">File du jour · Rythme %1$s</string>
+    <string name="care_due_count_format">%1$d à faire</string>
+    <string name="care_schedule_line_format">Tous les %1$dj · %2$s %3$s · %4$s</string>
+    <string name="care_pet_safe">Sûre pour animaux</string>
+    <string name="care_toxic_to_pets">Toxique pour animaux</string>
+    <string name="care_light_humidity_pet_format">%1$s · %2$d%%+ HR · %3$s</string>
+    <string name="care_action_water">Arroser</string>
+    <string name="care_action_snooze_2d">+2j</string>
+    <string name="care_action_mist_now">Brumiser</string>
+    <string name="care_action_mist">Brume</string>
+    <string name="care_cd_remove_plant">Supprimer %1$s</string>
+    <string name="care_empty_title">Votre serre est calme</string>
+    <string name="care_empty_body">Ajoutez votre première plante parmi 207 fiches hors ligne ou restaurez l\'échantillon.</string>
+    <string name="care_empty_add_first">Ajouter une plante</string>
+    <string name="care_empty_restore_sample">Restaurer l\'exemple</string>
+    <string name="care_delete_dialog_title">Supprimer %1$s ?</string>
+    <string name="care_delete_dialog_body">Cela retire %1$s de votre serre et de votre calendrier de soins.</string>
+
+    <string name="add_plant_title">Ajouter une plante</string>
+    <string name="add_plant_save">Enregistrer</string>
+    <string name="add_plant_default_nickname">Ma plante</string>
+    <string name="add_plant_nickname_label">Surnom de la plante</string>
+    <string name="add_plant_nickname_placeholder">ex. Ficus du salon</string>
+    <string name="add_plant_species_filter_label">Filtrer les espèces</string>
+    <string name="add_plant_species_filter_placeholder">Chercher 207+ espèces...</string>
+    <string name="add_plant_misting_reminders">Rappels de brumisation</string>
+    <string name="add_plant_species_preset_label">Espèce (optionnel)</string>
+    <string name="add_plant_room_label">Pièce</string>
+    <string name="add_plant_pot_material_label">Matériau du pot</string>
+    <string name="add_plant_pot_size_label">Taille du pot</string>
+    <string name="add_plant_pot_size_option_format">%1$s (%2$s)</string>
+    <string name="add_plant_base_watering_interval">Intervalle d\'arrosage de base</string>
+    <string name="add_plant_cd_decrease_interval">Réduire l\'intervalle</string>
+    <string name="add_plant_cd_increase_interval">Augmenter l\'intervalle</string>
+    <string name="add_plant_days_short_format">%1$dj</string>
+
+    <!-- Botanical Components -->
+    <string name="urgency_overdue_format">Retard %1$dj</string>
+    <string name="urgency_due_today">Aujourd\'hui</string>
+    <string name="urgency_upcoming_format">Dans %1$dj</string>
+    <string name="urgency_dormancy">Dormance</string>
+    <string name="prop_compare_start_format">Début : %1$d mm · %2$s</string>
+    <string name="prop_compare_latest_format">Actuel : %1$d mm · %2$s</string>
+
+    <!-- Species Library Screen -->
+    <string name="species_title">Herbier</string>
+    <string name="species_count_format">%1$d sur %2$d fiches hors ligne</string>
+    <string name="species_search_placeholder">Chercher Monstera, Calathea, Hoya...</string>
+    <string name="species_filter_pet_safe">Sans danger animaux</string>
+    <string name="species_empty_title">Aucune espèce trouvée</string>
+    <string name="species_empty_body">Effacez la recherche ou le filtre de lumière pour voir les %1$d fiches.</string>
+    <string name="species_clear_filters">Effacer les filtres</string>
+    <string name="species_meta_format">%1$s (%2$d–%3$d fc) · Arrosage ~%4$dj · %5$d–%6$d%% HR</string>
+    <string name="species_soil_toxicity_format">Sol : %1$s · %2$s</string>
+
+    <!-- Lux Meter Screen & Dial -->
+    <string name="lux_title">Luxmètre ambiant</string>
+    <string name="lux_subtitle">Capteur TYPE_LIGHT hors ligne · Classifieur botanique</string>
+    <string name="lux_owned_spots_header">Vos plantes à cet endroit</string>
+    <string name="lux_thrives_here_format">S\'épanouit ici (%1$s)</string>
+    <string name="lux_species_ideal_fc_format">• %1$s (%2$d fc idéal)</string>
+    <string name="lux_min_format">Min %1$d lx</string>
+    <string name="lux_range_format">Plage %1$s</string>
+    <string name="lux_peak_format">Pic %1$d lx</string>
+    <string name="lux_prefers_format">Préfère %1$s</string>
+    <string name="lux_controls_title">Mode du capteur et préréglages</string>
+    <string name="lux_preset_live">Direct</string>
+    <string name="lux_preset_low">Faible (45 fc)</string>
+    <string name="lux_preset_medium">Moyen (180 fc)</string>
+    <string name="lux_preset_bright">Vif (420 fc)</string>
+    <string name="lux_preset_direct">Direct (1100 fc)</string>
+    <string name="lux_calibration_format">Calibration du capteur : %1$sx</string>
+    <string name="lux_save_to_room_label">Enregistrer dans le microclimat</string>
+    <string name="lux_dial_lx_format">%1$d lx</string>
+    <string name="lux_dial_fc_format">%1$d fc</string>
+    <string name="lux_dial_lux_format">%1$d lux</string>
+    <string name="lux_dial_zone_sim_format">%1$s · Sim</string>
+
+    <!-- Pro Studio Screen & Panels -->
+    <string name="studio_tab_propagation">Bouturage</string>
+    <string name="studio_tab_npk">NPK &amp; Rempotage</string>
+    <string name="studio_tab_matrix">Microclimat</string>
+    <string name="studio_tab_caresheet">Fiche soins</string>
+    <string name="studio_title">Studio Botanique</string>
+    <string name="studio_badge_pro_active">PRO ACTIF</string>
+    <string name="studio_badge_pro">PRO</string>
+    <string name="studio_gate_title">PoulsVert Serre Pro</string>
+    <string name="studio_gate_body">Optimisez votre serre avec le labo de bouturage, les plans NPK, le diagnostic microclimat et les fiches imprimables :</string>
+    <string name="studio_gate_bullet_format">• %1$s</string>
+    <string name="studio_gate_cta">Découvrir les offres Pro</string>
+
+    <string name="studio_prop_start_title">Nouvelle bouture</string>
+    <string name="studio_prop_label_hint">Nom de la bouture</string>
+    <string name="studio_prop_label_placeholder">ex. Nœud de Pothos #3</string>
+    <string name="studio_prop_species_hint">Espèce</string>
+    <string name="studio_prop_species_placeholder">ex. Epipremnum aureum</string>
+    <string name="studio_prop_default_title">Bouture de serre</string>
+    <string name="studio_prop_default_species">Nœud de plante</string>
+    <string name="studio_prop_log_new_btn">Enregistrer bouture</string>
+    <string name="studio_prop_meta_format">%1$s · %2$s</string>
+    <string name="studio_prop_root_mm_format">%1$d mm</string>
+    <string name="studio_prop_progress_format">Jour %1$d · %2$s · %3$s mm/j</string>
+    <string name="studio_prop_milestone_caption">Passé à %1$s</string>
+    <string name="studio_prop_advance_btn_format">+ Noter %1$s (+12 mm)</string>
+
+    <string name="studio_npk_title_format">Plan NPK &amp; rempotage · %1$s</string>
+    <string name="studio_npk_dormancy_active">Pause hivernale automatique active pour les espèces sensibles.</string>
+    <string name="studio_npk_growing_active">Croissance active : engrais équilibré et contrôle racinaire.</string>
+    <string name="studio_npk_empty_title">Aucune plante pour le moment</string>
+    <string name="studio_npk_empty_body">Ajoutez une plante dans l\'onglet Soins pour générer les plans NPK et de rempotage.</string>
+    <string name="studio_npk_ratio_format">NPK : %1$s</string>
+    <string name="studio_repot_advice_format">Rempotage (%1$s) : %2$s</string>
+    <string name="studio_mark_fed">Nourrie</string>
+    <string name="studio_mark_repotted">Rempotée</string>
+
+    <string name="studio_matrix_harmony_format">Harmonie de la serre : %1$d%%</string>
+    <string name="studio_matrix_counts_format">%1$d optimales · %2$d limites · %3$d inadaptées</string>
+    <string name="studio_matrix_empty_title">Aucune plante à évaluer</string>
+    <string name="studio_matrix_empty_body">Ajoutez des plantes et mesurez la lumière des pièces pour détecter les écarts.</string>
+    <string name="studio_matrix_move_to_format">Déplacer vers %1$s</string>
+    <string name="studio_rooms_count_format">Pièces (%1$d)</string>
+    <string name="studio_room_line_format">• %1$s : %2$d fc · %3$d%% HR (%4$s)</string>
+    <string name="studio_room_add_label">Nom de la pièce</string>
+    <string name="studio_room_add_placeholder">ex. Rebord cuisine ensoleillé</string>
+    <string name="studio_room_add_btn">Ajouter une pièce</string>
+
+    <string name="studio_caresheet_title">Studio fiches pour gardien</string>
+    <string name="studio_caresheet_guide_title_label">Titre du guide</string>
+    <string name="studio_caresheet_travel_dates_label">Dates du voyage</string>
+    <string name="studio_caresheet_instructions_label">Instructions</string>
+    <string name="studio_caresheet_export_pdf">Générer PDF</string>
+    <string name="studio_caresheet_export_png">Générer carte PNG</string>
+    <string name="studio_caresheet_preview_title">Aperçu imprimable</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Paramètres &amp; Herbier</string>
+    <string name="settings_backup_share_title">Sauvegarde PoulsVert</string>
+    <string name="settings_error_no_share_app">Aucune application de partage disponible.</string>
+    <string name="settings_error_no_store_page">Page boutique indisponible sur cet appareil.</string>
+    <string name="settings_error_no_browser">Navigateur indisponible sur cet appareil.</string>
+    <string name="settings_share_app_text">Suivez l\'arrosage et mesurez la lumière hors ligne avec PoulsVert !</string>
+    <string name="settings_clear_cache_title">Vider le cache d\'export ?</string>
+    <string name="settings_clear_cache_body">Supprime les fichiers temporaires PDF, PNG et JSON du cache.</string>
+    <string name="settings_clear_cache_confirm">Vider le cache</string>
+    <string name="settings_account_title">Compte &amp; Synchro Cloud</string>
+    <string name="settings_offline_privacy_title">Confidentialité hors ligne</string>
+    <string name="settings_foss_privacy_body" formatted="false">L\'édition FOSS fonctionne 100% hors ligne sans traceurs ni accès réseau. Utilisez l\'export JSON local pour transférer vos données.</string>
+    <string name="settings_export_local_backup">Exporter sauvegarde locale</string>
+    <string name="settings_cloud_signed_out_body" formatted="false">Sauvegardez plantes, pièces et boutures entre appareils. 100% optionnel — tout fonctionne hors ligne.</string>
+    <string name="settings_sign_in_create_account">Connexion / Créer un compte</string>
+    <string name="settings_sync_syncing">Synchronisation...</string>
+    <string name="settings_sync_needs_attention">Synchronisation requise</string>
+    <string name="settings_sync_last_synced_format">Synchronisé %1$s</string>
+    <string name="settings_sync_ready">Prêt à synchroniser</string>
+    <string name="settings_sync_provider_format">%1$s · %2$s</string>
+    <string name="settings_sync_now">Synchroniser</string>
+    <string name="settings_log_out">Déconnexion</string>
+    <string name="settings_delete_account">Supprimer le compte</string>
+    <string name="settings_membership_title">Offre &amp; Abonnement</string>
+    <string name="settings_membership_pro">Offre active : Serre Pro</string>
+    <string name="settings_membership_free">Offre active : Gratuit à vie</string>
+    <string name="settings_badge_pro">PRO</string>
+    <string name="settings_badge_free">GRATUIT</string>
+    <string name="settings_membership_summary">Gratuit inclut plantes illimitées, luxmètre, 207+ espèces et export JSON. Pro débloque Bouturage, NPK, Microclimat et Fiches.</string>
+    <string name="settings_manage_plan_btn">Gérer et comparer les offres</string>
+    <string name="settings_prefs_title">Préférences</string>
+    <string name="settings_theme_label">Thème</string>
+    <string name="settings_dynamic_color">Couleur dynamique Material You</string>
+    <string name="settings_light_unit_label">Unité du luxmètre</string>
+    <string name="settings_haptics_label">Retour haptique à l\'arrosage</string>
+    <string name="settings_southern_hemisphere">Saisons de l\'hémisphère sud</string>
+    <string name="settings_season_override_label">Forcer la saison d\'évapotranspiration</string>
+    <string name="settings_season_auto">Auto</string>
+    <string name="settings_data_privacy_title">Données &amp; Confidentialité</string>
+    <string name="settings_export_json">Exporter JSON</string>
+    <string name="settings_share_file">Partager le fichier</string>
+    <string name="settings_restore_sample">Restaurer l\'exemple</string>
+    <string name="settings_latest_backup_format">Dernière sauvegarde (%1$d car.) enregistrée localement</string>
+    <string name="settings_paste_json_label">Coller le JSON à restaurer</string>
+    <string name="settings_restore_pasted_json">Restaurer le JSON collé</string>
+    <string name="settings_clear_export_cache">Vider le cache d\'export</string>
+    <string name="settings_privacy_policy">Politique de confidentialité</string>
+    <string name="settings_terms_of_service">Conditions d\'utilisation</string>
+    <string name="settings_about_title">À propos</string>
+    <string name="settings_version_channel_format">PoulsVert v%1$s · %2$s</string>
+    <string name="settings_about_tagline">Zéro pub, zéro pistage. Conçu pour prendre soin de vos plantes sereinement.</string>
+    <string name="settings_rate_app">Noter l\'app</string>
+    <string name="settings_share_app">Partager l\'app</string>
+    <string name="settings_send_feedback">Envoyer un avis</string>
+    <string name="settings_open_source_licenses">Licences open source</string>
+    <string name="settings_dev_title">Développeur &amp; Aperçu</string>
+    <string name="settings_dev_subtitle">Tester les modes Gratuit et Pro localement</string>
+    <string name="settings_dev_cd_collapse">Réduire les options développeur</string>
+    <string name="settings_dev_cd_expand">Déplier les options développeur</string>
+    <string name="settings_dev_preview_title">Aperçu des fonctions Pro</string>
+    <string name="settings_dev_preview_pro">Aperçu Serre Pro actif</string>
+    <string name="settings_dev_preview_free">Mode Gratuit standard</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">Offres PoulsVert</string>
+    <string name="sub_billing_preview_msg">La facturation Google Play ouvrira au lancement. L\'offre gratuite reste illimitée, ou testez Pro dans Paramètres -&gt; Développeur &amp; Aperçu.</string>
+    <string name="sub_manage_store_msg">Ouvrez Google Play Store -&gt; Abonnements pour gérer votre offre.</string>
+    <string name="sub_current_plan">Offre actuelle</string>
+    <string name="sub_plan_pro">Serre Pro</string>
+    <string name="sub_plan_free">Gratuit à vie</string>
+    <string name="sub_hero_summary">Le suivi des plantes, le luxmètre, les 207+ fiches et l\'export JSON sont gratuits sans pub. Pro ajoute bouturage, NPK, microclima et guides imprimables.</string>
+    <string name="sub_comparison_title">Gratuit vs Serre Pro</string>
+    <string name="sub_included_free">Inclus gratuitement à vie</string>
+    <string name="sub_free_item_1">Plantes, pièces et rappels illimités</string>
+    <string name="sub_free_item_2">Luxmètre en direct Lux &amp; Foot-Candle</string>
+    <string name="sub_free_item_3">207+ fiches hors ligne et alertes animaux</string>
+    <string name="sub_free_item_4">Widget Glance, tuile rapide et export JSON</string>
+    <string name="sub_pro_section">Studio Serre Pro</string>
+    <string name="sub_choose_plan">Choisir une formule</string>
+    <string name="sub_cta_pro_active">Serre Pro active</string>
+    <string name="sub_cta_continue_format">Continuer avec %1$s (%2$s)</string>
+    <string name="sub_cta_preview_format">Tester l\'offre %1$s (%2$s)</string>
+    <string name="sub_restore_purchases">Restaurer les achats</string>
+    <string name="sub_manage_subscription">Gérer l\'abonnement</string>
+    <string name="sub_terms">Conditions</string>
+    <string name="sub_privacy">Confidentialité</string>
+
+    <!-- Auth Screen & Account Dialogs -->
+    <string name="auth_title_cloud">Serre Cloud</string>
+    <string name="auth_title_offline">Confidentialité hors ligne</string>
+    <string name="auth_continue_offline">Continuer hors ligne (plus tard)</string>
+    <string name="auth_hero_cloud_title">Sauvegardez votre journal</string>
+    <string name="auth_hero_offline_title" formatted="false">Serre 100% locale</string>
+    <string name="auth_hero_cloud_body">Connectez-vous en option pour synchroniser plantes, pièces et rythmes entre appareils. Tout fonctionne hors ligne sans compte.</string>
+    <string name="auth_hero_offline_body">PoulsVert FOSS conserve toutes vos plantes, mesures et journaux localement sans permission réseau.</string>
+    <string name="auth_continue_google">Continuer avec Google</string>
+    <string name="auth_or_with_email">ou par e-mail</string>
+    <string name="auth_sign_in">Connexion</string>
+    <string name="auth_create_account">Créer un compte</string>
+    <string name="auth_display_name_label">Nom affiché (optionnel)</string>
+    <string name="auth_forgot_password">Mot de passe oublié ?</string>
+    <string name="auth_sign_in_with_email">Se connecter par e-mail</string>
+    <string name="auth_email_label">Adresse e-mail</string>
+    <string name="auth_email_error">Entrez une adresse e-mail valide</string>
+    <string name="auth_password_label">Mot de passe</string>
+    <string name="auth_password_hide">Masquer le mot de passe</string>
+    <string name="auth_password_show">Afficher le mot de passe</string>
+    <string name="auth_password_error">Utilisez au moins 6 caractères</string>
+    <string name="auth_foss_no_account">Aucun compte requis</string>
+    <string name="auth_foss_export_hint">Exportez ou restaurez des sauvegardes JSON dans Paramètres -&gt; Données &amp; Confidentialité.</string>
+    <string name="auth_foss_return">Retour à la serre</string>
+    <string name="auth_reset_title">Réinitialiser le mot de passe</string>
+    <string name="auth_reset_body">Entrez votre e-mail pour recevoir un lien de réinitialisation.</string>
+    <string name="auth_reset_send">Envoyer le lien</string>
+
+    <string name="account_logout_title">Se déconnecter du cloud ?</string>
+    <string name="account_logout_body">Vos plantes, pièces et journaux locaux restent en sécurité sur cet appareil. La synchronisation se mettra en pause.</string>
+    <string name="account_keep_signed_in">Rester connecté</string>
+    <string name="account_delete_title_step1">Supprimer le compte cloud ?</string>
+    <string name="account_delete_title_step2">Confirmation finale</string>
+    <string name="account_delete_body_step1">Cela supprime définitivement votre compte PoulsVert (%1$s) et vos sauvegardes cloud. Vos plantes locales restent intactes.</string>
+    <string name="account_delete_body_step2">Votre compte et vos sauvegardes cloud ne pourront plus être récupérés. Touchez Supprimer définitivement.</string>
+    <string name="account_deleting">Suppression...</string>
+    <string name="account_permanently_delete">Supprimer définitivement</string>
+    <string name="account_reauth_title">Vérifiez votre connexion</string>
+    <string name="account_reauth_current_password">Mot de passe actuel</string>
+    <string name="account_reauth_verifying">Vérification...</string>
+    <string name="account_reauth_google_delete">Vérifier avec Google et supprimer</string>
+    <string name="account_reauth_verify_delete">Vérifier et supprimer</string>
+    <string name="external_share_app_chooser">Partager PoulsVert</string>
+</resources>

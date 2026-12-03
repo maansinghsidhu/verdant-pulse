@@ -1,6 +1,7 @@
 package io.appfactory.verdantpulse.data.prefs
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -10,6 +11,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.model.Season
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -20,11 +22,30 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System"),
     LIGHT("Light"),
     DARK("Dark"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                SYSTEM -> R.string.theme_system
+                LIGHT -> R.string.theme_light
+                DARK -> R.string.theme_dark
+            }
 }
 
 enum class LightUnit(val label: String, val shortLabel: String) {
     FOOT_CANDLES("Foot-Candles (fc)", "fc"),
     LUX("Lux (lx)", "lx"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                FOOT_CANDLES -> R.string.light_unit_fc
+                LUX -> R.string.light_unit_lux
+            }
 }
 
 data class UserPreferences(

@@ -1,5 +1,7 @@
 package io.appfactory.verdantpulse.domain.engine
 
+import androidx.annotation.StringRes
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.platform.AppTier
 
 enum class ProFeature(val title: String, val summary: String) {
@@ -19,6 +21,27 @@ enum class ProFeature(val title: String, val summary: String) {
         title = "Plant-Sitter PDF & Card Studio",
         summary = "Generate printable PDF/PNG care sheets & botanical cards with pet-safety flags.",
     ),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (this) {
+                PROPAGATION_STUDIO -> R.string.pro_feature_prop_title
+                FERTILIZER_REPOT_PLANNER -> R.string.pro_feature_npk_title
+                MICROCLIMATE_MATRIX -> R.string.pro_feature_matrix_title
+                PLANT_SITTER_CARE_SHEET -> R.string.pro_feature_caresheet_title
+            }
+
+    @get:StringRes
+    val summaryRes: Int
+        get() =
+            when (this) {
+                PROPAGATION_STUDIO -> R.string.pro_feature_prop_summary
+                FERTILIZER_REPOT_PLANNER -> R.string.pro_feature_npk_summary
+                MICROCLIMATE_MATRIX -> R.string.pro_feature_matrix_summary
+                PLANT_SITTER_CARE_SHEET -> R.string.pro_feature_caresheet_summary
+            }
 }
 
 object EntitlementFeatureGate {

@@ -26,8 +26,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.prefs.LightUnit
 import io.appfactory.verdantpulse.domain.model.LightZone
 import io.appfactory.verdantpulse.ui.theme.ZoneBrightColor
@@ -176,9 +178,17 @@ private fun LuxDialCenterReadout(
     preferredUnit: LightUnit,
 ) {
     val primaryText =
-        if (preferredUnit == LightUnit.LUX) "${lux.roundToInt()} lx" else "${footCandles.roundToInt()} fc"
+        if (preferredUnit == LightUnit.LUX) {
+            stringResource(R.string.lux_dial_lx_format, lux.roundToInt())
+        } else {
+            stringResource(R.string.lux_dial_fc_format, footCandles.roundToInt())
+        }
     val secondaryText =
-        if (preferredUnit == LightUnit.LUX) "${footCandles.roundToInt()} fc" else "${lux.roundToInt()} lux"
+        if (preferredUnit == LightUnit.LUX) {
+            stringResource(R.string.lux_dial_fc_format, footCandles.roundToInt())
+        } else {
+            stringResource(R.string.lux_dial_lux_format, lux.roundToInt())
+        }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -204,8 +214,14 @@ private fun LuxDialCenterReadout(
             color = zoneColor.copy(alpha = 0.18f),
             shape = MaterialTheme.shapes.small,
         ) {
+            val zoneLabel = stringResource(zone.labelRes)
             Text(
-                text = if (isSimulated) "${zone.label} · Sim" else zone.label,
+                text =
+                if (isSimulated) {
+                    stringResource(R.string.lux_dial_zone_sim_format, zoneLabel)
+                } else {
+                    zoneLabel
+                },
                 style = MaterialTheme.typography.labelLarge,
                 color = zoneColor,
                 maxLines = 1,

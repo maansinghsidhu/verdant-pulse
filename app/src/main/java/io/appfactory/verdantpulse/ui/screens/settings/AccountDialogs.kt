@@ -25,11 +25,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.platform.AuthProviderKind
 import io.appfactory.verdantpulse.platform.DeleteAccountResult
 
@@ -37,12 +39,12 @@ import io.appfactory.verdantpulse.platform.DeleteAccountResult
 fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirmLogout: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Log Out of Cloud Sync?", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(stringResource(R.string.account_logout_title), style = MaterialTheme.typography.headlineSmall)
+        },
         text = {
             Text(
-                text =
-                "Your local plants, rooms, and care logs stay safe on this device. " +
-                    "Cloud backup sync will pause until you sign in again.",
+                text = stringResource(R.string.account_logout_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -51,11 +53,11 @@ fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirmLogout: () -> Unit) {
                 onClick = onConfirmLogout,
                 modifier = Modifier.testTag("btn_confirm_logout"),
             ) {
-                Text("Log Out")
+                Text(stringResource(R.string.settings_log_out))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Keep Signed In") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_keep_signed_in)) }
         },
     )
 }
@@ -73,7 +75,10 @@ fun DeleteAccountTwoStepDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
         title = {
             Text(
-                text = if (step == 1) "Delete Cloud Account?" else "Final Confirmation",
+                text =
+                stringResource(
+                    if (step == 1) R.string.account_delete_title_step1 else R.string.account_delete_title_step2,
+                ),
                 style = MaterialTheme.typography.headlineSmall,
             )
         },
@@ -81,16 +86,12 @@ fun DeleteAccountTwoStepDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (step == 1) {
                     Text(
-                        text =
-                        "This permanently deletes your VerdantPulse cloud account ($email) and all synced " +
-                            "cloud backups and preferences. Your local on-device plants remain safe.",
+                        text = stringResource(R.string.account_delete_body_step1, email),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 } else {
                     Text(
-                        text =
-                        "Your cloud account and synced backups cannot be recovered after deletion. " +
-                            "Tap Permanently Delete to continue.",
+                        text = stringResource(R.string.account_delete_body_step2),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -108,7 +109,7 @@ fun DeleteAccountTwoStepDialog(
                     ),
                     modifier = Modifier.testTag("btn_delete_account_step1"),
                 ) {
-                    Text("Continue")
+                    Text(stringResource(R.string.action_continue))
                 }
             } else {
                 Button(
@@ -121,13 +122,17 @@ fun DeleteAccountTwoStepDialog(
                     ),
                     modifier = Modifier.testTag("btn_delete_account_confirm"),
                 ) {
-                    Text(if (isBusy) "Deleting..." else "Permanently Delete")
+                    Text(
+                        stringResource(
+                            if (isBusy) R.string.account_deleting else R.string.account_permanently_delete,
+                        ),
+                    )
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isBusy) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )
@@ -148,7 +153,9 @@ fun ReauthForDeleteDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
-        title = { Text("Verify Your Sign-In", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(stringResource(R.string.account_reauth_title), style = MaterialTheme.typography.headlineSmall)
+        },
         text = {
             ReauthDialogBody(
                 pending = pending,
@@ -169,7 +176,7 @@ fun ReauthForDeleteDialog(
             )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isBusy) { Text("Cancel") }
+            TextButton(onClick = onDismiss, enabled = !isBusy) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -189,7 +196,7 @@ private fun ReauthDialogBody(
             OutlinedTextField(
                 value = password,
                 onValueChange = onPasswordChange,
-                label = { Text("Current password") },
+                label = { Text(stringResource(R.string.account_reauth_current_password)) },
                 visualTransformation =
                 if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
@@ -197,7 +204,10 @@ private fun ReauthDialogBody(
                         Icon(
                             imageVector =
                             if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                            contentDescription =
+                            stringResource(
+                                if (passwordVisible) R.string.auth_password_hide else R.string.auth_password_show,
+                            ),
                         )
                     }
                 },
@@ -227,7 +237,11 @@ private fun ReauthConfirmButton(
         )
     if (pending.providerKind == AuthProviderKind.GOOGLE) {
         Button(onClick = onConfirmGoogle, enabled = !isBusy, colors = colors) {
-            Text(if (isBusy) "Verifying..." else "Verify with Google & Delete")
+            Text(
+                stringResource(
+                    if (isBusy) R.string.account_reauth_verifying else R.string.account_reauth_google_delete,
+                ),
+            )
         }
     } else {
         Button(
@@ -236,7 +250,11 @@ private fun ReauthConfirmButton(
             colors = colors,
             modifier = Modifier.testTag("btn_reauth_password_confirm"),
         ) {
-            Text(if (isBusy) "Verifying..." else "Verify & Delete")
+            Text(
+                stringResource(
+                    if (isBusy) R.string.account_reauth_verifying else R.string.account_reauth_verify_delete,
+                ),
+            )
         }
     }
 }

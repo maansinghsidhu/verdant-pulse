@@ -1,0 +1,7 @@
+PulsoVerde 1.0.0:
+• Seguimiento de riego offline con cálculo estacional de evapotranspiración
+• Luxómetro en vivo (Lux y Foot-Candles) con zonas botánicas
+• 207+ fichas de plantas de interior con filtros para mascotas
+• Widget Glance, ajuste rápido y accesos directos
+• Estudio Pro: propagación comparativa, NPK invernal, microclima y guías PDF/PNG
+• Sincronización Play opcional, eliminación de cuenta y respaldo JSON

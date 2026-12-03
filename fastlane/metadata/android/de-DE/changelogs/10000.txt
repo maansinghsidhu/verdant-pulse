@@ -1,0 +1,7 @@
+GrünPuls 1.0.0:
+• Offline-Gießtracker mit saisonaler Verdunstungsberechnung
+• Live-Luxmeter (Lux & Foot-Candles) mit botanischen Lichtzonen
+• 207+ Offline-Artenkarten mit Haustier-Sicherheitsfiltern
+• Glance-Widget, Schnelleinstellung & App-Shortcuts
+• Pro-Studio: Stecklings-Vergleich, NPK-Winterpause, Mikroklima & PDF/PNG-Blätter
+• Optionaler Play-Cloud-Sync, Kontolöschung & JSON-Backup

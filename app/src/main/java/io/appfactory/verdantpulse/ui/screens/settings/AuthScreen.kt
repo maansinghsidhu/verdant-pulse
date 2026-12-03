@@ -50,12 +50,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.components.HerbariumConservatoryCrest
 import io.appfactory.verdantpulse.ui.viewmodel.SettingsUiState
@@ -83,14 +85,24 @@ fun AuthScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (uiState.supportsCloudAccounts) "Cloud Conservatory" else "Offline Privacy",
+                        text =
+                        stringResource(
+                            if (uiState.supportsCloudAccounts) {
+                                R.string.auth_title_cloud
+                            } else {
+                                R.string.auth_title_offline
+                            },
+                        ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onContinueOffline) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -170,7 +182,11 @@ private fun AuthContentBody(
             ) {
                 Icon(Icons.Outlined.CloudOff, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Continue Offline (Not Now)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.auth_continue_offline),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -181,18 +197,17 @@ private fun AuthHeroCard(supportsCloud: Boolean) {
     HerbariumCard(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         HerbariumConservatoryCrest()
         Text(
-            text = if (supportsCloud) "Back Up Your Living Journal" else "100% On-Device Conservatory",
+            text =
+            stringResource(
+                if (supportsCloud) R.string.auth_hero_cloud_title else R.string.auth_hero_offline_title,
+            ),
             style = MaterialTheme.typography.headlineSmall,
         )
         Text(
             text =
-            if (supportsCloud) {
-                "Sign in optionally to sync your plants, microclimate rooms, and care cadence across " +
-                    "devices. Everything works offline even without an account."
-            } else {
-                "VerdantPulse FOSS keeps all plants, light readings, and care logs strictly on your " +
-                    "device with zero network permissions."
-            },
+            stringResource(
+                if (supportsCloud) R.string.auth_hero_cloud_body else R.string.auth_hero_offline_body,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -218,7 +233,7 @@ private fun AuthFeedbackBanners(errorMessage: String?, resetMessage: String?, on
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = onDismiss) { Text("Dismiss") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_dismiss)) }
             }
         }
     }
@@ -267,7 +282,11 @@ private fun GoogleAndEmailCard(
                 )
                 Spacer(Modifier.width(8.dp))
             }
-            Text("Continue with Google", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.auth_continue_google),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         AuthDividerRow()
         AuthModeToggleRow(
@@ -307,7 +326,7 @@ private fun AuthDividerRow() {
     ) {
         HorizontalDivider(modifier = Modifier.weight(1f))
         Text(
-            text = "or with email",
+            text = stringResource(R.string.auth_or_with_email),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -325,13 +344,17 @@ private fun AuthModeToggleRow(isCreateAccount: Boolean, onToggleMode: (Boolean) 
         FilterChip(
             selected = !isCreateAccount,
             onClick = { onToggleMode(false) },
-            label = { Text("Sign In", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = {
+                Text(stringResource(R.string.auth_sign_in), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            },
             modifier = Modifier.testTag("chip_auth_signin"),
         )
         FilterChip(
             selected = isCreateAccount,
             onClick = { onToggleMode(true) },
-            label = { Text("Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = {
+                Text(stringResource(R.string.auth_create_account), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            },
             modifier = Modifier.testTag("chip_auth_signup"),
         )
     }
@@ -363,7 +386,7 @@ private fun EmailPasswordFormFields(
         OutlinedTextField(
             value = displayName,
             onValueChange = onDisplayNameChange,
-            label = { Text("Display name (optional)") },
+            label = { Text(stringResource(R.string.auth_display_name_label)) },
             leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("input_auth_name"),
@@ -378,7 +401,7 @@ private fun EmailPasswordFormFields(
     if (!isCreateAccount) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onForgotPasswordClick, modifier = Modifier.testTag("btn_forgot_password")) {
-                Text("Forgot password?")
+                Text(stringResource(R.string.auth_forgot_password))
             }
         }
     }
@@ -388,7 +411,10 @@ private fun EmailPasswordFormFields(
         modifier = Modifier.fillMaxWidth().testTag("btn_email_auth_submit"),
     ) {
         Text(
-            text = if (isCreateAccount) "Create Account" else "Sign In with Email",
+            text =
+            stringResource(
+                if (isCreateAccount) R.string.auth_create_account else R.string.auth_sign_in_with_email,
+            ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -400,11 +426,11 @@ private fun AuthEmailField(email: String, onEmailChange: (String) -> Unit, email
     OutlinedTextField(
         value = email,
         onValueChange = onEmailChange,
-        label = { Text("Email address") },
+        label = { Text(stringResource(R.string.auth_email_label)) },
         leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
         isError = !emailValid,
         supportingText = if (!emailValid) {
-            { Text("Enter a valid email address") }
+            { Text(stringResource(R.string.auth_email_error)) }
         } else {
             null
         },
@@ -420,19 +446,22 @@ private fun AuthPasswordField(password: String, onPasswordChange: (String) -> Un
     OutlinedTextField(
         value = password,
         onValueChange = onPasswordChange,
-        label = { Text("Password") },
+        label = { Text(stringResource(R.string.auth_password_label)) },
         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
         trailingIcon = {
             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                 Icon(
                     imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                    contentDescription =
+                    stringResource(
+                        if (passwordVisible) R.string.auth_password_hide else R.string.auth_password_show,
+                    ),
                 )
             }
         },
         isError = passwordTooShort,
         supportingText = if (passwordTooShort) {
-            { Text("Use at least 6 characters") }
+            { Text(stringResource(R.string.auth_password_error)) }
         } else {
             null
         },
@@ -445,15 +474,15 @@ private fun AuthPasswordField(password: String, onPasswordChange: (String) -> Un
 @Composable
 private fun FossOfflinePrivacyCard(onReturn: () -> Unit) {
     HerbariumCard {
-        Text("No Account Required", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.auth_foss_no_account), style = MaterialTheme.typography.titleMedium)
         Text(
-            text = "Export or restore full JSON snapshots anytime from Settings -> Data & Privacy.",
+            text = stringResource(R.string.auth_foss_export_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(4.dp))
         Button(onClick = onReturn, modifier = Modifier.fillMaxWidth()) {
-            Text("Return to Conservatory")
+            Text(stringResource(R.string.auth_foss_return))
         }
     }
 }
@@ -465,17 +494,17 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, on
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reset Password", style = MaterialTheme.typography.headlineSmall) },
+        title = { Text(stringResource(R.string.auth_reset_title), style = MaterialTheme.typography.headlineSmall) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Enter your account email and we'll send a password reset link.",
+                    text = stringResource(R.string.auth_reset_body),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedTextField(
                     value = resetEmail,
                     onValueChange = { resetEmail = it },
-                    label = { Text("Email address") },
+                    label = { Text(stringResource(R.string.auth_email_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -483,11 +512,11 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, on
         },
         confirmButton = {
             Button(onClick = { onSendReset(resetEmail) }, enabled = valid) {
-                Text("Send Reset Link")
+                Text(stringResource(R.string.auth_reset_send))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

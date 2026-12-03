@@ -1,0 +1,22 @@
+YeşilNabız, sıfır reklam ve zorunlu üyelik olmadan çalışan çevrimdışı öncelikli bir ev bitkisi bakım yardımcısı ve ortam ışık ölçerdir — iç mekan yetiştiricileri için sakin bir botanik rehber.
+
+Güneşli bir herbaryum defteri gibi tasarlanan YeşilNabız, gerçek zamanlı ışık ölçeri (Lux & Foot-Candle) mevsimsel evapotranspirasyon sulama hesaplayıcısı ve 207+ çevrimdışı tür kartıyla birleştirir.
+
+SONSUZA DEK ÜCRETSİZ — %100 ÇEVRİMDIŞI, SIFIR REKLAM
+• Sınırsız Bitki Envanteri: Saksı malzemesi (terrakota, sırlı seramik, plastik, kendi kendini sulayan), boyut, toprak karışımı, oda etiketi ve kuruma kurallarını takip edin.
+• Mevsimsel Evapotranspirasyon Motoru: Sulama aralığını mevsime (Güney Yarımküre dahil), saksı gözenekliliğine, drenaja ve oda mikroklimasına göre dinamik olarak günceller.
+• Canlı Işık Ölçer (Lux & FC): Cihazınızın TYPE_LIGHT sensörünü kullanarak Düşük, Orta, Parlak Dolaylı ve Doğrudan Güneş bölgelerini kamera yüklemesi olmadan sınıflandırır.
+• 207+ Çevrimdışı Tür Kartı: Evcil hayvan dostu bitkiler, ışık bölgeleri, nem aralıkları ve toksisite uyarıları için anında arama ve filtreler.
+• Bugünkü Bakım Sırası + Yerel Android Özellikleri: Tek dokunuşla Sula ve Ertele (+2g), Glance Ana Ekran Widget'ı, Hızlı Ayar Karesi ve Uygulama Kısayolları.
+• Tam Veri Sahipliği: Bulut kilidi olmadan tek dokunuşla yerel JSON yedekleme ve geri yükleme.
+
+PRO SERA STÜDYOSU
+• Çoğaltma & Büyüme Stüdyosu: Su, sphagnum, perlit veya LECA içindeki çelik aşamalarını köklenme hızı (mm/gün) ve karşılaştırma kaydırıcısıyla takip edin.
+• Akıllı NPK Gübre & Saksı Planlayıcı: Otomatik kış uykusu duraklatmalı mevsimsel gübreleme takvimleri ve kök sıkışması uyarıları.
+• Çok Odalı Mikroklima Matrisi: Yanlış yerleştirilen bitkileri otomatik tespit etmek için oda lüks ve nem ölçümlerini eşleştirin.
+• Bitki Bakıcısı PDF & PNG Rehber Oluşturucu: Evcil hayvan toksisite uyarılarıyla odaya göre gruplanmış yazdırılabilir bakım kartları hazırlayın.
+
+GİZLİLİK & İSTEĞE BAĞLI BULUT
+• Sıfır reklam, sıfır analitik, sıfır izleme.
+• FOSS sürümü: INTERNET izni yok; %100 yerel depolama.
+• Google Play sürümü: İsteğe bağlı Google veya E-posta bulut yedeği ve Ayarlar'dan tek dokunuşla hesap silme.

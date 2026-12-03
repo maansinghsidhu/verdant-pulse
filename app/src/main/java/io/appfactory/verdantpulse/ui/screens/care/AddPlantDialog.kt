@@ -27,11 +27,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.repository.AddPlantRequest
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
 import io.appfactory.verdantpulse.domain.model.PotMaterial
@@ -92,7 +94,9 @@ fun AddPlantDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_add_plant"),
-        title = { Text(text = "Add Houseplant", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(text = stringResource(R.string.add_plant_title), style = MaterialTheme.typography.headlineSmall)
+        },
         text = {
             AddPlantFormBody(
                 nickname = nickname,
@@ -132,7 +136,9 @@ fun AddPlantDialog(
                 onSave = onSave,
             )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
     )
 }
 
@@ -148,11 +154,12 @@ private fun AddPlantConfirmButton(
     mistingEnabled: Boolean,
     onSave: (AddPlantRequest) -> Unit,
 ) {
+    val defaultNickname = stringResource(R.string.add_plant_default_nickname)
     Button(
         onClick = {
             onSave(
                 AddPlantRequest(
-                    nickname = nickname.ifBlank { selectedSpecies?.commonName ?: "My Houseplant" },
+                    nickname = nickname.ifBlank { selectedSpecies?.commonName ?: defaultNickname },
                     species = selectedSpecies,
                     room = selectedRoom,
                     potMaterial = potMaterial,
@@ -165,7 +172,7 @@ private fun AddPlantConfirmButton(
         },
         modifier = Modifier.testTag("btn_save_plant"),
     ) {
-        Text("Save Plant")
+        Text(stringResource(R.string.add_plant_save))
     }
 }
 
@@ -207,8 +214,8 @@ private fun AddPlantFormBody(
         OutlinedTextField(
             value = nickname,
             onValueChange = onNicknameChange,
-            label = { Text("Plant nickname") },
-            placeholder = { Text("e.g. Sunroom Fiddle Leaf") },
+            label = { Text(stringResource(R.string.add_plant_nickname_label)) },
+            placeholder = { Text(stringResource(R.string.add_plant_nickname_placeholder)) },
             singleLine = true,
             modifier =
             Modifier
@@ -219,8 +226,8 @@ private fun AddPlantFormBody(
             OutlinedTextField(
                 value = speciesQuery,
                 onValueChange = { speciesQuery = it },
-                label = { Text("Filter species presets") },
-                placeholder = { Text("Search 207+ species...") },
+                label = { Text(stringResource(R.string.add_plant_species_filter_label)) },
+                placeholder = { Text(stringResource(R.string.add_plant_species_filter_placeholder)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -236,7 +243,7 @@ private fun AddPlantFormBody(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Misting reminders",
+                text = stringResource(R.string.add_plant_misting_reminders),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
@@ -253,7 +260,10 @@ private fun QuickSpeciesPickerRow(
 ) {
     if (speciesCatalog.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Species preset (optional)", style = MaterialTheme.typography.labelMedium)
+        Text(
+            stringResource(R.string.add_plant_species_preset_label),
+            style = MaterialTheme.typography.labelMedium,
+        )
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -277,7 +287,7 @@ private fun RoomSelectorRow(
 ) {
     if (rooms.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Room", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.add_plant_room_label), style = MaterialTheme.typography.labelMedium)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -296,7 +306,7 @@ private fun RoomSelectorRow(
 @Composable
 private fun PotMaterialSelectorRow(selected: PotMaterial, onSelect: (PotMaterial) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Pot material", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.add_plant_pot_material_label), style = MaterialTheme.typography.labelMedium)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -305,7 +315,7 @@ private fun PotMaterialSelectorRow(selected: PotMaterial, onSelect: (PotMaterial
                 FilterChip(
                     selected = selected == mat,
                     onClick = { onSelect(mat) },
-                    label = { Text(mat.label) },
+                    label = { Text(stringResource(mat.labelRes)) },
                 )
             }
         }
@@ -315,7 +325,7 @@ private fun PotMaterialSelectorRow(selected: PotMaterial, onSelect: (PotMaterial
 @Composable
 private fun PotSizeSelectorRow(selected: PotSize, onSelect: (PotSize) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Pot size", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.add_plant_pot_size_label), style = MaterialTheme.typography.labelMedium)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -324,7 +334,15 @@ private fun PotSizeSelectorRow(selected: PotSize, onSelect: (PotSize) -> Unit) {
                 FilterChip(
                     selected = selected == size,
                     onClick = { onSelect(size) },
-                    label = { Text("${size.label} (${size.inchesLabel})") },
+                    label = {
+                        Text(
+                            stringResource(
+                                R.string.add_plant_pot_size_option_format,
+                                stringResource(size.labelRes),
+                                size.inchesLabel,
+                            ),
+                        )
+                    },
                 )
             }
         }
@@ -333,13 +351,15 @@ private fun PotSizeSelectorRow(selected: PotSize, onSelect: (PotSize) -> Unit) {
 
 @Composable
 private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
+    val decreaseCd = stringResource(R.string.add_plant_cd_decrease_interval)
+    val increaseCd = stringResource(R.string.add_plant_cd_increase_interval)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Base watering interval",
+            text = stringResource(R.string.add_plant_base_watering_interval),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -348,14 +368,17 @@ private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(
                 onClick = { onChange(baseDays - 1) },
-                modifier = Modifier.semantics { contentDescription = "Decrease watering interval" },
+                modifier = Modifier.semantics { contentDescription = decreaseCd },
             ) {
                 Text("−")
             }
-            Text("${baseDays}d", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.add_plant_days_short_format, baseDays),
+                style = MaterialTheme.typography.titleMedium,
+            )
             TextButton(
                 onClick = { onChange(baseDays + 1) },
-                modifier = Modifier.semantics { contentDescription = "Increase watering interval" },
+                modifier = Modifier.semantics { contentDescription = increaseCd },
             ) {
                 Text("+")
             }

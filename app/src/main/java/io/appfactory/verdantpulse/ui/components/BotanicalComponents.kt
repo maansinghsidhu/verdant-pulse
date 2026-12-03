@@ -43,8 +43,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.model.CareUrgency
 import io.appfactory.verdantpulse.domain.model.GrowthMilestoneEntry
 import kotlinx.coroutines.delay
@@ -276,25 +280,25 @@ fun UrgencyPill(urgency: CareUrgency, daysUntilDue: Long, modifier: Modifier = M
                 Triple(
                     MaterialTheme.colorScheme.secondaryContainer,
                     MaterialTheme.colorScheme.onSecondaryContainer,
-                    "Overdue ${-daysUntilDue}d",
+                    stringResource(R.string.urgency_overdue_format, -daysUntilDue),
                 )
             CareUrgency.DUE_TODAY ->
                 Triple(
                     MaterialTheme.colorScheme.primaryContainer,
                     MaterialTheme.colorScheme.onPrimaryContainer,
-                    "Due Today",
+                    stringResource(R.string.urgency_due_today),
                 )
             CareUrgency.UPCOMING ->
                 Triple(
                     MaterialTheme.colorScheme.surfaceContainerHigh,
                     MaterialTheme.colorScheme.onSurfaceVariant,
-                    "In ${daysUntilDue}d",
+                    stringResource(R.string.urgency_upcoming_format, daysUntilDue),
                 )
             CareUrgency.PAUSED_DORMANT ->
                 Triple(
                     MaterialTheme.colorScheme.tertiaryContainer,
                     MaterialTheme.colorScheme.onTertiaryContainer,
-                    "Dormancy",
+                    stringResource(R.string.urgency_dormancy),
                 )
         }
     Surface(
@@ -320,6 +324,7 @@ fun PropagationComparisonPlate(
     modifier: Modifier = Modifier,
 ) {
     var split by remember { mutableFloatStateOf(0.52f) }
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val leftBg = MaterialTheme.colorScheme.surfaceContainerHigh
     val rightBg = MaterialTheme.colorScheme.primaryContainer
     val stemColor = MaterialTheme.colorScheme.primary
@@ -332,7 +337,12 @@ fun PropagationComparisonPlate(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "Start: ${baseline.rootLengthMm} mm · ${baseline.stage.label}",
+                text =
+                stringResource(
+                    R.string.prop_compare_start_format,
+                    baseline.rootLengthMm,
+                    stringResource(baseline.stage.labelRes),
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -340,7 +350,12 @@ fun PropagationComparisonPlate(
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = "Latest: ${latest.rootLengthMm} mm · ${latest.stage.label}",
+                text =
+                stringResource(
+                    R.string.prop_compare_latest_format,
+                    latest.rootLengthMm,
+                    stringResource(latest.stage.labelRes),
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -354,14 +369,25 @@ fun PropagationComparisonPlate(
                 .fillMaxWidth()
                 .height(132.dp),
         ) {
-            val splitX = size.width * split
-            clipRect(right = splitX) {
-                drawRect(leftBg)
-                drawBotanicalCutting(baseline.rootLengthMm, baseline.leafCount, stemColor, rootColor)
-            }
-            clipRect(left = splitX) {
-                drawRect(rightBg)
-                drawBotanicalCutting(latest.rootLengthMm, latest.leafCount, stemColor, rootColor)
+            val splitX = if (isRtl) size.width * (1f - split) else size.width * split
+            if (isRtl) {
+                clipRect(left = splitX) {
+                    drawRect(leftBg)
+                    drawBotanicalCutting(baseline.rootLengthMm, baseline.leafCount, stemColor, rootColor)
+                }
+                clipRect(right = splitX) {
+                    drawRect(rightBg)
+                    drawBotanicalCutting(latest.rootLengthMm, latest.leafCount, stemColor, rootColor)
+                }
+            } else {
+                clipRect(right = splitX) {
+                    drawRect(leftBg)
+                    drawBotanicalCutting(baseline.rootLengthMm, baseline.leafCount, stemColor, rootColor)
+                }
+                clipRect(left = splitX) {
+                    drawRect(rightBg)
+                    drawBotanicalCutting(latest.rootLengthMm, latest.leafCount, stemColor, rootColor)
+                }
             }
             drawLine(
                 color = dividerColor,

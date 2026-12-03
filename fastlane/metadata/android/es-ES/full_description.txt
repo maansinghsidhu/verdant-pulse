@@ -1,0 +1,22 @@
+PulsoVerde es un compañero offline para el cuidado de plantas de interior y un medidor de luz ambiental (luxómetro) sin anuncios ni registro obligatorio: una alternativa botánica tranquila para cultivadores domésticos.
+
+Diseñado como un herbario soleado, PulsoVerde combina un luxómetro en tiempo real (Lux y velas-pie) con una calculadora estacional de evapotranspiración y más de 207 fichas de plantas sin conexión.
+
+GRATIS PARA SIEMPRE — 100% OFFLINE, SIN ANUNCIOS
+• Inventario ilimitado: registra material de maceta (terracota, cerámica, plástico, autorriego), tamaño, sustrato, habitación y reglas de sequedad.
+• Calculadora estacional de evapotranspiración: ajusta intervalos de riego según estación (incl. hemisferio sur), porosidad, drenaje y microclima.
+• Luxómetro en vivo (Lux y FC): usa el sensor TYPE_LIGHT del dispositivo para medir luz y clasificar zonas (Poca luz, Indirecta media, Indirecta brillante, Sol directo) sin subir fotos.
+• 207+ fichas de especies offline: búsqueda rápida y filtros de plantas aptas para mascotas, zonas de luz, humedad y avisos de toxicidad.
+• Lista de cuidados de hoy + funciones Android nativas: riego en 1 toque, posponer (+2d), Widget Glance, ajuste rápido y accesos directos.
+• Propiedad total de datos: exportación y restauración JSON local sin depender de la nube.
+
+ESTUDIO INVERNADERO PRO
+• Estudio de propagación y crecimiento: registra hitos de esquejes en agua, sphagnum, perlita o LECA con velocidad de enraizamiento (mm/día) y deslizador comparativo.
+• Planificador NPK y trasplantes: dosis estacionales con pausa automática invernal y avisos de trasplante.
+• Matriz de microclima por habitación: cruza lux y humedad reales para detectar plantas mal ubicadas y reubicarlas al instante.
+• Generador de guías PDF y PNG para cuidadores: crea fichas por habitación con alertas de toxicidad para mascotas.
+
+PRIVACIDAD Y RESPALDO EN LA NUBE OPCIONAL
+• Cero anuncios, cero analíticas, cero rastreadores.
+• Edición FOSS: sin permiso INTERNET; almacenamiento 100% local.
+• Edición Google Play: acceso opcional con Google o correo y eliminación total de cuenta desde Ajustes.

@@ -1,0 +1,22 @@
+O PulsoVerde é um companheiro offline para cuidar de plantas de interior e medir a luz ambiente (luxímetro), sem anúncios e sem cadastro obrigatório — uma alternativa calma e botânica para quem cultiva em casa.
+
+Projetado como um caderno de herbário iluminado, o PulsoVerde une um medidor de luz em tempo real (Lux e Foot-Candles) com uma calculadora sazonal de evapotranspiração e mais de 207 fichas de espécies offline.
+
+GRÁTIS PARA SEMPRE — 100% OFFLINE, ZERO ANÚNCIOS
+• Inventário ilimitado: acompanhe material do vaso (terracota, cerâmica, plástico, autoirrigável), tamanho, substrato, cômodo e umidade do solo.
+• Calculadora sazonal de evapotranspiração: recalcula o intervalo de rega pela estação (com suporte ao Hemisfério Sul), porosidade e drenagem.
+• Luxímetro ao vivo (Lux e FC): usa o sensor TYPE_LIGHT do aparelho para classificar zonas de luz (Pouca luz, Média, Forte indireta, Sol direto) com compatibilidade instantânea.
+• 207+ fichas offline de espécies: busca instantânea, filtro para plantas seguras para pets, faixa de umidade e alertas de toxicidade.
+• Fila de cuidados de hoje + recursos nativos do Android: regar com 1 toque, adiar (+2d), Widget Glance, ajuste rápido e atalhos.
+• Controle total dos dados: exportação e restauração local em JSON sem depender da nuvem.
+
+ESTÚDIO CONSERVATÓRIO PRO
+• Propagação e crescimento: registre marcos de estacas na água, esfagno, perlita ou LECA com velocidade de enraizamento (mm/dia) e comparador deslizante.
+• Planejador NPK e replantio: diluições sazonais com pausa automática no inverno e alertas de troca de vaso.
+• Matriz de microclima: cruze leituras de lux e umidade por cômodo para identificar plantas fora do lugar ideal.
+• Gerador de guias PDF e PNG: crie manuais imprimíveis por cômodo com avisos de toxicidade para pets.
+
+PRIVACIDADE E NUVEM OPCIONAL
+• Zero anúncios, zero análises, zero rastreadores.
+• Edição FOSS: sem permissão INTERNET; banco local Room e DataStore.
+• Edição Google Play: login opcional com Google ou e-mail e exclusão completa da conta nos Ajustes.

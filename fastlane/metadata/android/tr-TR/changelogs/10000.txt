@@ -1,0 +1,7 @@
+YeşilNabız 1.0.0:
+• Mevsimsel evapotranspirasyon hesaplayıcılı çevrimdışı sulama takibi
+• Bitki ışık bölgesi sınıflandırıcılı canlı Lux & Foot-Candle ölçer
+• Evcil hayvan güvenliği filtreli 207+ çevrimdışı bitki bakım kartı
+• Glance Widget, Hızlı Ayarlar Karesi & Uygulama Kısayolları
+• Pro Stüdyo: çelik karşılaştırıcı, NPK kış uykusu planlayıcı, mikroklima ve PDF/PNG kartlar
+• İsteğe bağlı Play bulut eşitleme, hesap silme & JSON yedekleme

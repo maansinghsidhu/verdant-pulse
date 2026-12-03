@@ -1,0 +1,7 @@
+PolsoVerde 1.0.0:
+• Tracker irrigazione offline con calcolo stagionale di evapotraspirazione
+• Luxmetro dal vivo (Lux e Foot-Candle) con classificatore zone
+• 207+ schede offline di piante d'appartamento con filtro pet-safe
+• Widget Glance, riquadro rapido e scorciatoie app
+• Studio Pro: comparatore talee, piano NPK invernale, microclima e guide PDF/PNG
+• Sync Play opzionale, eliminazione account e backup JSON

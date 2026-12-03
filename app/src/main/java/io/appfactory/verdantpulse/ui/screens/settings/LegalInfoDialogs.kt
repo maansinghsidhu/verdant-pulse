@@ -10,14 +10,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.platform.DistributionInfo
 
 @Composable
 fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(kind.title, style = MaterialTheme.typography.headlineSmall) },
+        title = { Text(stringResource(kind.titleRes), style = MaterialTheme.typography.headlineSmall) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -32,7 +34,7 @@ fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         },
     )
@@ -41,30 +43,25 @@ fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit) {
 @Composable
 private fun PrivacyPolicyBody() {
     Text(
-        text = "100% Offline-First Plant Care",
+        text = stringResource(R.string.legal_privacy_h1),
         style = MaterialTheme.typography.titleSmall,
     )
     Text(
-        text =
-        "VerdantPulse stores your plant inventory, rooms, watering logs, and propagation milestones " +
-            "locally on your device using Android Room and DataStore. Ambient light readings use your " +
-            "device's TYPE_LIGHT sensor locally and are never recorded or transmitted.",
+        text = stringResource(R.string.legal_privacy_b1),
         style = MaterialTheme.typography.bodySmall,
     )
     Text(
-        text = if (DistributionInfo.IS_FOSS) "FOSS Zero-Network Guarantee" else "Optional Cloud Sync",
+        text =
+        stringResource(
+            if (DistributionInfo.IS_FOSS) R.string.legal_privacy_h2_foss else R.string.legal_privacy_h2_play,
+        ),
         style = MaterialTheme.typography.titleSmall,
     )
     Text(
         text =
-        if (DistributionInfo.IS_FOSS) {
-            "This FOSS distribution includes zero analytics, zero advertising SDKs, and requests zero " +
-                "INTERNET permission. Backups are exported strictly as local JSON files you control."
-        } else {
-            "Sign-in and Cloud Sync are completely optional. If you choose to sign in with Google or " +
-                "Email, your encrypted session and conservatory backup are stored strictly in VerdantPulse's " +
-                "isolated cloud database and can be permanently deleted anytime from Settings -> Delete Account."
-        },
+        stringResource(
+            if (DistributionInfo.IS_FOSS) R.string.legal_privacy_b2_foss else R.string.legal_privacy_b2_play,
+        ),
         style = MaterialTheme.typography.bodySmall,
     )
 }
@@ -72,24 +69,19 @@ private fun PrivacyPolicyBody() {
 @Composable
 private fun TermsOfServiceBody() {
     Text(
-        text = "Personal Conservatory Use",
+        text = stringResource(R.string.legal_terms_h1),
         style = MaterialTheme.typography.titleSmall,
     )
     Text(
-        text =
-        "VerdantPulse is provided for personal botanical care tracking and light estimation. " +
-            "Watering intervals and pet-toxicity notes are informational guides—always verify plant " +
-            "toxicity with a veterinarian if pets ingest foliage.",
+        text = stringResource(R.string.legal_terms_b1),
         style = MaterialTheme.typography.bodySmall,
     )
     Text(
-        text = "Subscriptions & Local Ownership",
+        text = stringResource(R.string.legal_terms_h2),
         style = MaterialTheme.typography.titleSmall,
     )
     Text(
-        text =
-        "Core watering tracking, lux measurement, 207+ species cards, and JSON export are free forever. " +
-            "Optional Pro Conservatory tools can be managed or cancelled anytime through Google Play Subscriptions.",
+        text = stringResource(R.string.legal_terms_b2),
         style = MaterialTheme.typography.bodySmall,
     )
 }
@@ -97,12 +89,7 @@ private fun TermsOfServiceBody() {
 @Composable
 private fun OpenSourceLicensesBody() {
     Text(
-        text =
-        "VerdantPulse is open-source software licensed under the Apache License 2.0.\n\n" +
-            "Built with:\n" +
-            "• Kotlin & Kotlinx Coroutines / Serialization (Apache 2.0)\n" +
-            "• Jetpack Compose, Material 3, Room, DataStore & Glance (Apache 2.0)\n" +
-            "• AndroidX Lifecycle & Navigation (Apache 2.0)",
+        text = stringResource(R.string.legal_licenses_body),
         style = MaterialTheme.typography.bodySmall,
     )
 }

@@ -1,6 +1,8 @@
 package io.appfactory.verdantpulse.ui.screens.settings
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -14,17 +16,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.AlertDialog
@@ -36,6 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -49,14 +56,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.BuildConfig
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.export.ExportedArtifact
 import io.appfactory.verdantpulse.data.prefs.LightUnit
 import io.appfactory.verdantpulse.data.prefs.ThemeMode
 import io.appfactory.verdantpulse.domain.model.Season
 import io.appfactory.verdantpulse.platform.AccountState
+import io.appfactory.verdantpulse.platform.AppLocaleManager
 import io.appfactory.verdantpulse.platform.AppTier
 import io.appfactory.verdantpulse.platform.CloudSyncStatus
 import io.appfactory.verdantpulse.platform.DistributionInfo
@@ -93,6 +104,7 @@ fun SettingsScreen(
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var activeLegalDialog by rememberSaveable { mutableStateOf<LegalDialogKind?>(null) }
 
     SettingsContentList(
@@ -111,6 +123,7 @@ fun SettingsScreen(
         onToggleHaptics = onToggleHaptics,
         onToggleSouthernHemisphere = onToggleSouthernHemisphere,
         onSelectSeasonOverride = onSelectSeasonOverride,
+        onOpenLanguagePicker = { showLanguageDialog = true },
         onExportJson = onExportJson,
         onRestoreJson = {
             if (restoreInput.isNotBlank()) {
@@ -130,6 +143,7 @@ fun SettingsScreen(
         showLogoutDialog = showLogoutDialog,
         showDeleteDialog = showDeleteDialog,
         showClearCacheDialog = showClearCacheDialog,
+        showLanguageDialog = showLanguageDialog,
         activeLegalDialog = activeLegalDialog,
         onDismissLogout = { showLogoutDialog = false },
         onConfirmLogout = {
@@ -149,6 +163,7 @@ fun SettingsScreen(
             showClearCacheDialog = false
             onClearExportCache()
         },
+        onDismissLanguage = { showLanguageDialog = false },
         onDismissLegal = { activeLegalDialog = null },
     )
 }
@@ -170,6 +185,7 @@ private fun SettingsContentList(
     onToggleHaptics: (Boolean) -> Unit,
     onToggleSouthernHemisphere: (Boolean) -> Unit,
     onSelectSeasonOverride: (Season?) -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onExportJson: () -> Unit,
     onRestoreJson: () -> Unit,
     onRestoreStarter: () -> Unit,
@@ -199,15 +215,18 @@ private fun SettingsContentList(
             MembershipSummaryCard(tier = uiState.tier, onOpenSubscription = onOpenSubscription)
         }
         item(key = "appearance_card") {
-            AppPreferencesCard(
-                uiState = uiState,
-                onSelectThemeMode = onSelectThemeMode,
-                onToggleDynamicColor = onToggleDynamicColor,
-                onSelectLightUnit = onSelectLightUnit,
-                onToggleHaptics = onToggleHaptics,
-                onToggleSouthernHemisphere = onToggleSouthernHemisphere,
-                onSelectSeasonOverride = onSelectSeasonOverride,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppPreferencesCard(
+                    uiState = uiState,
+                    onSelectThemeMode = onSelectThemeMode,
+                    onToggleDynamicColor = onToggleDynamicColor,
+                    onSelectLightUnit = onSelectLightUnit,
+                    onToggleHaptics = onToggleHaptics,
+                    onToggleSouthernHemisphere = onToggleSouthernHemisphere,
+                    onSelectSeasonOverride = onSelectSeasonOverride,
+                )
+                LanguageSectionCard(onOpenLanguagePicker = onOpenLanguagePicker)
+            }
         }
         item(key = "data_privacy_card") {
             DataAndPrivacyCard(
@@ -217,8 +236,9 @@ private fun SettingsContentList(
                 onRestoreInputChange = onRestoreInputChange,
                 onExportJson = onExportJson,
                 onShareExport = { artifact ->
-                    if (!ExternalIntentHelper.shareArtifact(context, artifact, "VerdantPulse Backup")) {
-                        onShowStatus("No sharing app available on this device.")
+                    val title = context.getString(R.string.settings_backup_share_title)
+                    if (!ExternalIntentHelper.shareArtifact(context, artifact, title)) {
+                        onShowStatus(context.getString(R.string.settings_error_no_share_app))
                     }
                 },
                 onRestoreJson = onRestoreJson,
@@ -229,24 +249,9 @@ private fun SettingsContentList(
             )
         }
         item(key = "about_card") {
-            AboutAndGrowthCard(
-                onRate = {
-                    if (!ExternalIntentHelper.openPlayStoreListing(context, DistributionInfo.IS_FOSS)) {
-                        onShowStatus("Store page unavailable on this device.")
-                    }
-                },
-                onShare = {
-                    val text = "Track watering rhythm & measure plant light offline with VerdantPulse!"
-                    if (!ExternalIntentHelper.shareApp(context, text)) {
-                        onShowStatus("No sharing app available on this device.")
-                    }
-                },
-                onFeedback = {
-                    if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.GITHUB_ISSUES_URL)) {
-                        onShowStatus("Browser unavailable on this device.")
-                    }
-                },
+            SettingsAboutItem(
                 onLicenses = { onOpenLegal(LegalDialogKind.OPEN_SOURCE_LICENSES) },
+                onShowStatus = onShowStatus,
             )
         }
         item(key = "developer_preview") {
@@ -256,11 +261,36 @@ private fun SettingsContentList(
 }
 
 @Composable
+private fun SettingsAboutItem(onLicenses: () -> Unit, onShowStatus: (String) -> Unit) {
+    val context = LocalContext.current
+    AboutAndGrowthCard(
+        onRate = {
+            if (!ExternalIntentHelper.openPlayStoreListing(context, DistributionInfo.IS_FOSS)) {
+                onShowStatus(context.getString(R.string.settings_error_no_store_page))
+            }
+        },
+        onShare = {
+            val text = context.getString(R.string.settings_share_app_text)
+            if (!ExternalIntentHelper.shareApp(context, text)) {
+                onShowStatus(context.getString(R.string.settings_error_no_share_app))
+            }
+        },
+        onFeedback = {
+            if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.GITHUB_ISSUES_URL)) {
+                onShowStatus(context.getString(R.string.settings_error_no_browser))
+            }
+        },
+        onLicenses = onLicenses,
+    )
+}
+
+@Composable
 private fun SettingsDialogsHost(
     uiState: SettingsUiState,
     showLogoutDialog: Boolean,
     showDeleteDialog: Boolean,
     showClearCacheDialog: Boolean,
+    showLanguageDialog: Boolean,
     activeLegalDialog: LegalDialogKind?,
     onDismissLogout: () -> Unit,
     onConfirmLogout: () -> Unit,
@@ -271,6 +301,7 @@ private fun SettingsDialogsHost(
     onDismissReauthForDelete: () -> Unit,
     onDismissClearCache: () -> Unit,
     onConfirmClearCache: () -> Unit,
+    onDismissLanguage: () -> Unit,
     onDismissLegal: () -> Unit,
 ) {
     val activity = LocalContext.current as? Activity
@@ -300,19 +331,132 @@ private fun SettingsDialogsHost(
     if (showClearCacheDialog) {
         AlertDialog(
             onDismissRequest = onDismissClearCache,
-            title = { Text("Clear Export Cache?", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("Removes temporary exported PDF, PNG, and JSON files from app cache.") },
-            confirmButton = { Button(onClick = onConfirmClearCache) { Text("Clear Cache") } },
-            dismissButton = { TextButton(onClick = onDismissClearCache) { Text("Cancel") } },
+            title = {
+                Text(
+                    stringResource(R.string.settings_clear_cache_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            },
+            text = { Text(stringResource(R.string.settings_clear_cache_body)) },
+            confirmButton = {
+                Button(onClick = onConfirmClearCache) {
+                    Text(stringResource(R.string.settings_clear_cache_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissClearCache) { Text(stringResource(R.string.action_cancel)) }
+            },
         )
+    }
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = onDismissLanguage)
     }
     activeLegalDialog?.let { kind -> LegalDocumentDialog(kind = kind, onDismiss = onDismissLegal) }
 }
 
 @Composable
+private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
+    val context = LocalContext.current
+    val currentLanguage =
+        AppLocaleManager.displayNameForTag(
+            AppLocaleManager.getSelectedLocaleTag(context),
+            stringResource(R.string.language_system_default),
+        )
+    HerbariumCard {
+        Row(
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(onClick = onOpenLanguagePicker)
+                .testTag("btn_language_picker"),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(Icons.Outlined.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_language_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = currentLanguage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguagePickerDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val currentTag = AppLocaleManager.getSelectedLocaleTag(context)
+    val options =
+        listOf(AppLocaleManager.SYSTEM_DEFAULT_TAG to stringResource(R.string.language_system_default)) +
+            AppLocaleManager.supportedLocales.map { it.languageTag to it.nativeName }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                stringResource(R.string.settings_language_dialog_title),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+        },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                for ((tag, label) in options) {
+                    val selected = currentTag.equals(tag, ignoreCase = true)
+                    Row(
+                        modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onDismiss()
+                                    context.findActivity()?.let { activity ->
+                                        AppLocaleManager.setApplicationLocale(activity, tag)
+                                    }
+                                },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Composable
 private fun SettingsHeader(statusMessage: String?) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Settings & Herbarium", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
         statusMessage?.let { msg ->
             Surface(
                 color = MaterialTheme.colorScheme.primaryContainer,
@@ -342,27 +486,30 @@ private fun AccountAndSyncCard(
 ) {
     HerbariumCard {
         Text(
-            text = if (uiState.supportsCloudAccounts) "Account & Cloud Sync" else "Offline-First Privacy",
+            text =
+            stringResource(
+                if (uiState.supportsCloudAccounts) {
+                    R.string.settings_account_title
+                } else {
+                    R.string.settings_offline_privacy_title
+                },
+            ),
             style = MaterialTheme.typography.titleLarge,
         )
         if (!uiState.supportsCloudAccounts) {
             Text(
-                text =
-                "FOSS edition runs 100% offline with zero trackers or network access. " +
-                    "Use Local JSON Export below to move your conservatory between devices.",
+                text = stringResource(R.string.settings_foss_privacy_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedButton(onClick = onExportJson) {
-                Text("Export Local Backup")
+                Text(stringResource(R.string.settings_export_local_backup))
             }
         } else {
             when (val account = uiState.accountState) {
                 AccountState.SignedOut -> {
                     Text(
-                        text =
-                        "Back up your plants, rooms, and propagation milestones across devices. " +
-                            "100% optional — your conservatory always works offline.",
+                        text = stringResource(R.string.settings_cloud_signed_out_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -370,7 +517,11 @@ private fun AccountAndSyncCard(
                         onClick = onOpenAuth,
                         modifier = Modifier.fillMaxWidth().testTag("btn_open_auth"),
                     ) {
-                        Text("Sign In / Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            stringResource(R.string.settings_sign_in_create_account),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
                 is AccountState.SignedIn -> {
@@ -398,13 +549,16 @@ private fun SignedInAccountBody(
     val lastSyncMs = uiState.syncState.lastSyncedAtMs ?: uiState.preferences.lastCloudSyncEpochMillis
     val syncLabel =
         when (uiState.syncState.status) {
-            CloudSyncStatus.SYNCING -> "Syncing conservatory..."
-            CloudSyncStatus.ERROR -> uiState.syncState.message ?: "Sync needs attention"
+            CloudSyncStatus.SYNCING -> stringResource(R.string.settings_sync_syncing)
+            CloudSyncStatus.ERROR -> uiState.syncState.message ?: stringResource(R.string.settings_sync_needs_attention)
             else ->
                 if (lastSyncMs != null && lastSyncMs > 0L) {
-                    "Last synced ${DateUtils.getRelativeTimeSpanString(lastSyncMs)}"
+                    stringResource(
+                        R.string.settings_sync_last_synced_format,
+                        DateUtils.getRelativeTimeSpanString(lastSyncMs).toString(),
+                    )
                 } else {
-                    "Ready to sync"
+                    stringResource(R.string.settings_sync_ready)
                 }
         }
 
@@ -461,7 +615,12 @@ private fun SignedInProfileRow(account: AccountState.SignedIn, syncLabel: String
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${account.providerKind.label} · $syncLabel",
+                text =
+                stringResource(
+                    R.string.settings_sync_provider_format,
+                    stringResource(account.providerKind.labelRes),
+                    syncLabel,
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 2,
@@ -504,10 +663,10 @@ private fun SignedInActionsRow(
                 )
             }
             Spacer(Modifier.width(6.dp))
-            Text("Sync Now")
+            Text(stringResource(R.string.settings_sync_now))
         }
         OutlinedButton(onClick = onLogoutClick, modifier = Modifier.testTag("btn_logout")) {
-            Text("Log Out")
+            Text(stringResource(R.string.settings_log_out))
         }
         TextButton(
             onClick = onDeleteAccountClick,
@@ -516,7 +675,7 @@ private fun SignedInActionsRow(
         ) {
             Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Delete Account")
+            Text(stringResource(R.string.settings_delete_account))
         }
     }
 }
@@ -531,9 +690,12 @@ private fun MembershipSummaryCard(tier: AppTier, onOpenSubscription: () -> Unit)
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Plan & Membership", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.settings_membership_title), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    text = if (isPro) "Active plan: Pro Conservatory" else "Active plan: Free Forever",
+                    text =
+                    stringResource(
+                        if (isPro) R.string.settings_membership_pro else R.string.settings_membership_free,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("tier_status_label"),
@@ -549,16 +711,14 @@ private fun MembershipSummaryCard(tier: AppTier, onOpenSubscription: () -> Unit)
                 shape = MaterialTheme.shapes.small,
             ) {
                 Text(
-                    text = if (isPro) "PRO" else "FREE",
+                    text = stringResource(if (isPro) R.string.settings_badge_pro else R.string.settings_badge_free),
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
         }
         Text(
-            text =
-            "Free includes unlimited plants, live Lux/FC meter, 207+ species cards & JSON backup. " +
-                "Pro unlocks Propagation Studio, NPK Planner, Microclimate Matrix & Care Sheets.",
+            text = stringResource(R.string.settings_membership_summary),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -566,7 +726,11 @@ private fun MembershipSummaryCard(tier: AppTier, onOpenSubscription: () -> Unit)
             onClick = onOpenSubscription,
             modifier = Modifier.fillMaxWidth().testTag("btn_open_subscription"),
         ) {
-            Text("Manage Plan & Compare Features", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.settings_manage_plan_btn),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -582,8 +746,8 @@ private fun AppPreferencesCard(
     onSelectSeasonOverride: (Season?) -> Unit,
 ) {
     HerbariumCard {
-        Text("App Preferences", style = MaterialTheme.typography.titleLarge)
-        Text("Theme", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.settings_prefs_title), style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.settings_theme_label), style = MaterialTheme.typography.labelMedium)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -592,18 +756,18 @@ private fun AppPreferencesCard(
                 FilterChip(
                     selected = uiState.preferences.themeMode == mode,
                     onClick = { onSelectThemeMode(mode) },
-                    label = { Text(mode.label, maxLines = 1) },
+                    label = { Text(stringResource(mode.labelRes), maxLines = 1) },
                     modifier = Modifier.testTag("chip_theme_${mode.name.lowercase()}"),
                 )
             }
         }
         PreferenceSwitchRow(
-            label = "Material You dynamic color",
+            label = stringResource(R.string.settings_dynamic_color),
             checked = uiState.preferences.dynamicColorEnabled,
             onCheckedChange = onToggleDynamicColor,
             tag = "switch_dynamic_color",
         )
-        Text("Light Meter Primary Unit", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.settings_light_unit_label), style = MaterialTheme.typography.labelMedium)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -612,23 +776,23 @@ private fun AppPreferencesCard(
                 FilterChip(
                     selected = uiState.preferences.preferredLightUnit == unit,
                     onClick = { onSelectLightUnit(unit) },
-                    label = { Text(unit.label, maxLines = 1) },
+                    label = { Text(stringResource(unit.labelRes), maxLines = 1) },
                 )
             }
         }
         PreferenceSwitchRow(
-            label = "Watering haptic feedback",
+            label = stringResource(R.string.settings_haptics_label),
             checked = uiState.preferences.hapticsEnabled,
             onCheckedChange = onToggleHaptics,
             tag = "switch_haptics",
         )
         PreferenceSwitchRow(
-            label = "Southern Hemisphere seasons",
+            label = stringResource(R.string.settings_southern_hemisphere),
             checked = uiState.preferences.southernHemisphere,
             onCheckedChange = onToggleSouthernHemisphere,
             tag = "switch_southern_hemisphere",
         )
-        Text("Seasonal Evapotranspiration Override", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.settings_season_override_label), style = MaterialTheme.typography.labelMedium)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -636,13 +800,13 @@ private fun AppPreferencesCard(
             FilterChip(
                 selected = uiState.preferences.seasonOverride == null,
                 onClick = { onSelectSeasonOverride(null) },
-                label = { Text("Auto") },
+                label = { Text(stringResource(R.string.settings_season_auto)) },
             )
             Season.entries.forEach { season ->
                 FilterChip(
                     selected = uiState.preferences.seasonOverride == season,
                     onClick = { onSelectSeasonOverride(season) },
-                    label = { Text(season.label) },
+                    label = { Text(stringResource(season.labelRes)) },
                 )
             }
         }
@@ -685,7 +849,7 @@ private fun DataAndPrivacyCard(
     onOpenTerms: () -> Unit,
 ) {
     HerbariumCard {
-        Text("Data & Privacy", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.settings_data_privacy_title), style = MaterialTheme.typography.titleLarge)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -694,22 +858,22 @@ private fun DataAndPrivacyCard(
                 onClick = onExportJson,
                 modifier = Modifier.testTag("btn_export_json"),
             ) {
-                Text("Export JSON")
+                Text(stringResource(R.string.settings_export_json))
             }
             if (lastExportedArtifact != null) {
                 OutlinedButton(onClick = { onShareExport(lastExportedArtifact) }) {
                     Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Share File")
+                    Text(stringResource(R.string.settings_share_file))
                 }
             }
             OutlinedButton(onClick = onRestoreStarter) {
-                Text("Restore Sample")
+                Text(stringResource(R.string.settings_restore_sample))
             }
         }
         lastExportedJson?.let { exported ->
             Text(
-                text = "Latest backup (${exported.length} chars) saved locally",
+                text = stringResource(R.string.settings_latest_backup_format, exported.length),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -717,7 +881,7 @@ private fun DataAndPrivacyCard(
         OutlinedTextField(
             value = restoreInput,
             onValueChange = onRestoreInputChange,
-            label = { Text("Paste backup JSON to restore") },
+            label = { Text(stringResource(R.string.settings_paste_json_label)) },
             maxLines = 4,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -726,18 +890,18 @@ private fun DataAndPrivacyCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(onClick = onRestoreJson, enabled = restoreInput.isNotBlank()) {
-                Text("Restore Pasted JSON")
+                Text(stringResource(R.string.settings_restore_pasted_json))
             }
             TextButton(onClick = onClearCacheClick) {
-                Text("Clear Export Cache")
+                Text(stringResource(R.string.settings_clear_export_cache))
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("btn_privacy_policy")) {
-                Text("Privacy Policy")
+                Text(stringResource(R.string.settings_privacy_policy))
             }
             TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("btn_terms_of_service")) {
-                Text("Terms of Service")
+                Text(stringResource(R.string.settings_terms_of_service))
             }
         }
     }
@@ -751,22 +915,23 @@ private fun AboutAndGrowthCard(
     onFeedback: () -> Unit,
     onLicenses: () -> Unit,
 ) {
+    val channelLabel = stringResource(if (DistributionInfo.IS_FOSS) R.string.channel_foss else R.string.channel_play)
     HerbariumCard {
-        Text("About & Growth", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.settings_about_title), style = MaterialTheme.typography.titleLarge)
         Text(
-            text = "VerdantPulse v${BuildConfig.VERSION_NAME} · ${DistributionInfo.CHANNEL}",
+            text = stringResource(R.string.settings_version_channel_format, BuildConfig.VERSION_NAME, channelLabel),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-            text = "Zero ads, zero tracking. Crafted for calm indoor plant care.",
+            text = stringResource(R.string.settings_about_tagline),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onRate) { Text("Rate App") }
-            TextButton(onClick = onShare) { Text("Share App") }
-            TextButton(onClick = onFeedback) { Text("Send Feedback") }
-            TextButton(onClick = onLicenses) { Text("Open-Source Licenses") }
+            TextButton(onClick = onRate) { Text(stringResource(R.string.settings_rate_app)) }
+            TextButton(onClick = onShare) { Text(stringResource(R.string.settings_share_app)) }
+            TextButton(onClick = onFeedback) { Text(stringResource(R.string.settings_send_feedback)) }
+            TextButton(onClick = onLicenses) { Text(stringResource(R.string.settings_open_source_licenses)) }
         }
     }
 }
@@ -787,16 +952,19 @@ private fun CollapsibleDeveloperSection(tier: AppTier, onToggleProPreview: (Bool
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Developer & Preview", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.settings_dev_title), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "Test Free & Pro Conservatory modes locally",
+                    text = stringResource(R.string.settings_dev_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Icon(
                 imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                contentDescription = if (expanded) "Collapse developer options" else "Expand developer options",
+                contentDescription =
+                stringResource(
+                    if (expanded) R.string.settings_dev_cd_collapse else R.string.settings_dev_cd_expand,
+                ),
             )
         }
 
@@ -811,9 +979,19 @@ private fun CollapsibleDeveloperSection(tier: AppTier, onToggleProPreview: (Bool
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                    Text("Pro Feature Preview", style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        text = if (tier == AppTier.PRO) "Previewing Pro Conservatory" else "Standard Free mode",
+                        stringResource(R.string.settings_dev_preview_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text =
+                        stringResource(
+                            if (tier == AppTier.PRO) {
+                                R.string.settings_dev_preview_pro
+                            } else {
+                                R.string.settings_dev_preview_free
+                            },
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

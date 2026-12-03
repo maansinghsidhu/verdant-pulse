@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App, Widget, Tile & Shortcuts -->
+    <string name="app_name">ヴァーダントパルス</string>
+    <string name="widget_watering_description">今日の観葉植物の水やり予定を1タップで完了。</string>
+    <string name="widget_header">ヴァーダントパルス · 水やり予定</string>
+    <string name="widget_empty">すべての植物が潤っています。タップして開く。</string>
+    <string name="widget_action_water">水やり</string>
+    <string name="widget_status_overdue">%1$d日超過</string>
+    <string name="widget_status_due_today">今日が予定</string>
+    <string name="widget_status_upcoming">あと%1$d日</string>
+    <string name="tile_quick_lux_label">クイック照度計</string>
+    <string name="shortcut_measure_light_short">光を測定</string>
+    <string name="shortcut_measure_light_long">植物の周囲照度を測定（Lux &amp; FC）</string>
+    <string name="shortcut_log_watering_short">水やり記録</string>
+    <string name="shortcut_log_watering_long">今日の水やり予定を開く</string>
+    <string name="channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="channel_play">Google Play</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_care">お世話</string>
+    <string name="nav_lux">照度計</string>
+    <string name="nav_species">植物図鑑</string>
+    <string name="nav_studio">スタジオ</string>
+    <string name="nav_settings">設定</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_back">戻る</string>
+    <string name="action_remove">削除</string>
+    <string name="action_dismiss">閉じる</string>
+    <string name="action_continue">続行</string>
+    <string name="action_share">共有</string>
+    <string name="action_add">追加</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">言語</string>
+    <string name="settings_language_dialog_title">アプリの言語を選択</string>
+    <string name="language_system_default">システムデフォルト</string>
+
+    <!-- Enums -->
+    <string name="light_zone_low">弱光</string>
+    <string name="light_zone_medium">中程度の間接光</string>
+    <string name="light_zone_bright_indirect">明るい間接光</string>
+    <string name="light_zone_direct">直射日光</string>
+
+    <string name="pot_material_terracotta">素焼き（テラコッタ）</string>
+    <string name="pot_material_ceramic_glazed">釉薬陶器鉢</string>
+    <string name="pot_material_plastic">再生プラスチック鉢</string>
+    <string name="pot_material_nursery_pot">ポリポット</string>
+    <string name="pot_material_self_watering">底面給水鉢</string>
+    <string name="pot_material_glass_vessel">ガラス / ハイドロ</string>
+
+    <string name="pot_size_tiny">極小</string>
+    <string name="pot_size_small">小</string>
+    <string name="pot_size_medium">中</string>
+    <string name="pot_size_large">大</string>
+    <string name="pot_size_xl">特大</string>
+
+    <string name="substrate_chunky_aroid">アロイド用粗めバーク</string>
+    <string name="substrate_cactus_gritty">多肉・サボテン用軽石配合</string>
+    <string name="substrate_all_purpose_peat">汎用観葉植物の土</string>
+    <string name="substrate_moisture_retentive">保水性ピート＆ココ</string>
+    <string name="substrate_sphagnum_moss">長繊維水苔</string>
+    <string name="substrate_semi_hydro_leca">ハイドロボール（LECA）</string>
+
+    <string name="season_spring">春</string>
+    <string name="season_summer">夏</string>
+    <string name="season_autumn">秋</string>
+    <string name="season_winter">冬</string>
+
+    <string name="window_north">北向きの窓</string>
+    <string name="window_east">東向きの窓</string>
+    <string name="window_south">南向きの窓</string>
+    <string name="window_west">西向きの窓</string>
+    <string name="window_interior">室内 / 棚</string>
+    <string name="window_grow_light">植物育成LEDライト</string>
+
+    <string name="care_action_watered">水やり済</string>
+    <string name="care_action_misted">葉水済</string>
+    <string name="care_action_fertilized">施肥済</string>
+    <string name="care_action_repotted">植え替え済</string>
+    <string name="care_action_pruned">剪定済</string>
+    <string name="care_action_snoozed">延期済</string>
+    <string name="care_action_rotated">鉢回し済</string>
+
+    <string name="light_fit_ideal">最適</string>
+    <string name="light_fit_acceptable">許容範囲</string>
+    <string name="light_fit_too_dark">暗すぎる</string>
+    <string name="light_fit_too_bright">明るすぎる</string>
+
+    <string name="prop_medium_water">ろ過水</string>
+    <string name="prop_medium_sphagnum">湿らせた水苔</string>
+    <string name="prop_medium_perlite">粗粒パーライト</string>
+    <string name="prop_medium_leca">ハイドロボール</string>
+    <string name="prop_medium_aroid_soil">通気性アロイド用土</string>
+
+    <string name="prop_stage_cutting_taken">挿し穂採取</string>
+    <string name="prop_stage_callusing">カルス形成</string>
+    <string name="prop_stage_root_nubs">発根の兆し</string>
+    <string name="prop_stage_secondary_roots">側根展開</string>
+    <string name="prop_stage_ready_to_pot">鉢上げ可能</string>
+    <string name="prop_stage_potted_up">鉢上げ完了</string>
+
+    <string name="repot_status_healthy">根のバランス良好</string>
+    <string name="repot_status_check_roots">そろそろ根を確認</string>
+    <string name="repot_status_due">植え替え時期</string>
+
+    <string name="microclimate_optimal">最適な環境</string>
+    <string name="microclimate_borderline">境界域</string>
+    <string name="microclimate_too_dark">光量不足</string>
+    <string name="microclimate_too_bright">光量過多</string>
+    <string name="microclimate_low_humidity">低湿度</string>
+
+    <!-- Preferences & Account Enums -->
+    <string name="theme_system">システム</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+
+    <string name="light_unit_fc">フートキャンドル (fc)</string>
+    <string name="light_unit_lux">ルクス (lx)</string>
+
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">メールとパスワード</string>
+    <string name="auth_provider_local_preview">プレビューセッション</string>
+    <string name="auth_provider_foss_local">オフライン端末</string>
+
+    <!-- Pro Features & Plans -->
+    <string name="pro_feature_prop_title">挿し木・成長スタジオ</string>
+    <string name="pro_feature_prop_summary">日付入りの発根記録、成長速度、比較スライダー。</string>
+    <string name="pro_feature_npk_title">NPK肥料＆植え替えプランナー</string>
+    <string name="pro_feature_npk_summary">冬の休眠期自動停止付き・季節別NPK希釈スケジュール。</string>
+    <string name="pro_feature_matrix_title">部屋別微気候マトリックス</string>
+    <string name="pro_feature_matrix_summary">部屋の照度と湿度を照合し、不適切な配置の植物を自動検出。</string>
+    <string name="pro_feature_caresheet_title">お世話シートPDF＆カード作成</string>
+    <string name="pro_feature_caresheet_summary">ペット毒性表示付きの印刷用PDF/PNGお世話ガイドを生成。</string>
+
+    <string name="plan_monthly_title">月額</string>
+    <string name="plan_monthly_price">$2.99 / 月</string>
+    <string name="plan_monthly_subtitle">月単位の柔軟なプラン</string>
+    <string name="plan_yearly_title">年額</string>
+    <string name="plan_yearly_price">$19.99 / 年</string>
+    <string name="plan_yearly_subtitle">通年栽培に最もお得</string>
+    <string name="plan_yearly_badge" formatted="false">44%お得</string>
+    <string name="plan_lifetime_title">買い切り</string>
+    <string name="plan_lifetime_price">$39.99 一回払い</string>
+    <string name="plan_lifetime_subtitle">一度の購入でProを永久利用</string>
+    <string name="plan_lifetime_badge">一回限り</string>
+
+    <!-- Legal Dialog Titles & Bodies -->
+    <string name="legal_privacy_title">プライバシーポリシー</string>
+    <string name="legal_terms_title">利用規約</string>
+    <string name="legal_licenses_title">オープンソースライセンス</string>
+    <string name="legal_privacy_h1" formatted="false">100%オフラインの植物管理</string>
+    <string name="legal_privacy_b1">ヴァーダントパルスは植物リスト、部屋、水やり履歴、挿し木記録をAndroid RoomとDataStoreで端末内にのみ保存します。照度測定は端末のTYPE_LIGHTセンサーをローカルで使用し、送信や記録は一切行いません。</string>
+    <string name="legal_privacy_h2_foss">FOSS版ゼロ通信保証</string>
+    <string name="legal_privacy_h2_play">任意クラウド同期</string>
+    <string name="legal_privacy_b2_foss">このFOSS版には分析・広告SDKが含まれず、INTERNET権限も要求しません。バックアップはユーザーが管理するローカルJSONファイルとしてのみ書き出されます。</string>
+    <string name="legal_privacy_b2_play">サインインとクラウド同期は完全に任意です。Googleまたはメールでサインインした場合のみ、暗号化セッションとバックアップが専用データベースに保存され、設定 -&gt; アカウント削除からいつでも完全削除できます。</string>
+    <string name="legal_terms_h1">個人の植物育成利用</string>
+    <string name="legal_terms_b1">ヴァーダントパルスは個人の植物ケア記録と照度目安を提供するツールです。水やり間隔やペット毒性情報は参考値であり、ペットが誤食した場合は必ず獣医師にご相談ください。</string>
+    <string name="legal_terms_h2">サブスクリプションとデータ所有権</string>
+    <string name="legal_terms_b2">基本的な水やり管理、照度測定、207種以上の植物カード、JSON書き出しは永久無料です。任意のProツールはGoogle Playの定期購入からいつでも管理・解約できます。</string>
+    <string name="legal_licenses_body">ヴァーダントパルスはApache License 2.0の下で公開されているオープンソースソフトウェアです。\n\n使用技術:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• Jetpack Compose, Material 3, Room, DataStore &amp; Glance (Apache 2.0)\n• AndroidX Lifecycle &amp; Navigation (Apache 2.0)</string>
+
+    <!-- Care Queue Screen & Add Plant Dialog -->
+    <string name="care_cd_add_plant">植物を追加</string>
+    <string name="care_subtitle_season_cadence">今日の予定 · %1$sペース</string>
+    <string name="care_due_count_format">予定 %1$d件</string>
+    <string name="care_schedule_line_format">%1$d日ごと · %2$s %3$s · %4$s</string>
+    <string name="care_pet_safe">ペットに安全</string>
+    <string name="care_toxic_to_pets">ペットに有害</string>
+    <string name="care_light_humidity_pet_format">%1$s · 湿度%2$d%%+ · %3$s</string>
+    <string name="care_action_water">水やり</string>
+    <string name="care_action_snooze_2d">+2日</string>
+    <string name="care_action_mist_now">今すぐ葉水</string>
+    <string name="care_action_mist">葉水</string>
+    <string name="care_cd_remove_plant">%1$sを削除</string>
+    <string name="care_empty_title">温室は静かです</string>
+    <string name="care_empty_body">207種のオフライン図鑑から最初の植物を追加するか、サンプル3株を復元してください。</string>
+    <string name="care_empty_add_first">最初の植物を追加</string>
+    <string name="care_empty_restore_sample">サンプルを復元</string>
+    <string name="care_delete_dialog_title">%1$sを削除しますか？</string>
+    <string name="care_delete_dialog_body">%1$sを温室とお世話スケジュールから削除します。</string>
+
+    <string name="add_plant_title">観葉植物を追加</string>
+    <string name="add_plant_save">植物を保存</string>
+    <string name="add_plant_default_nickname">マイ観葉植物</string>
+    <string name="add_plant_nickname_label">植物のニックネーム</string>
+    <string name="add_plant_nickname_placeholder">例：サンルームのウンベラータ</string>
+    <string name="add_plant_species_filter_label">プリセット種を絞り込む</string>
+    <string name="add_plant_species_filter_placeholder">207種以上を検索...</string>
+    <string name="add_plant_misting_reminders">葉水リマインダー</string>
+    <string name="add_plant_species_preset_label">品種プリセット（任意）</string>
+    <string name="add_plant_room_label">部屋</string>
+    <string name="add_plant_pot_material_label">鉢の素材</string>
+    <string name="add_plant_pot_size_label">鉢のサイズ</string>
+    <string name="add_plant_pot_size_option_format">%1$s (%2$s)</string>
+    <string name="add_plant_base_watering_interval">基本の水やり間隔</string>
+    <string name="add_plant_cd_decrease_interval">水やり間隔を短くする</string>
+    <string name="add_plant_cd_increase_interval">水やり間隔を長くする</string>
+    <string name="add_plant_days_short_format">%1$d日</string>
+
+    <!-- Botanical Components -->
+    <string name="urgency_overdue_format">%1$d日超過</string>
+    <string name="urgency_due_today">今日が予定</string>
+    <string name="urgency_upcoming_format">あと%1$d日</string>
+    <string name="urgency_dormancy">休眠期</string>
+    <string name="prop_compare_start_format">開始: %1$d mm · %2$s</string>
+    <string name="prop_compare_latest_format">最新: %1$d mm · %2$s</string>
+
+    <!-- Species Library Screen -->
+    <string name="species_title">植物標本ライブラリ</string>
+    <string name="species_count_format">%2$d件中 %1$d件のオフラインカード</string>
+    <string name="species_search_placeholder">モンステラ、カラテア、ホヤを検索...</string>
+    <string name="species_filter_pet_safe">ペット安全</string>
+    <string name="species_empty_title">該当する品種がありません</string>
+    <string name="species_empty_body">検索や光量フィルターをクリアして全%1$d件を表示してください。</string>
+    <string name="species_clear_filters">フィルターをクリア</string>
+    <string name="species_meta_format">%1$s (%2$d–%3$d fc) · 水やり約%4$d日 · 湿度%5$d–%6$d%%</string>
+    <string name="species_soil_toxicity_format">用土: %1$s · %2$s</string>
+
+    <!-- Lux Meter Screen & Dial -->
+    <string name="lux_title">環境照度計</string>
+    <string name="lux_subtitle">オフラインTYPE_LIGHTセンサー · 植物光量ゾーン判定</string>
+    <string name="lux_owned_spots_header">この場所でのあなたの植物</string>
+    <string name="lux_thrives_here_format">ここでよく育つ植物 (%1$s)</string>
+    <string name="lux_species_ideal_fc_format">• %1$s (理想 %2$d fc)</string>
+    <string name="lux_min_format">最小 %1$d lx</string>
+    <string name="lux_range_format">範囲 %1$s</string>
+    <string name="lux_peak_format">最大 %1$d lx</string>
+    <string name="lux_prefers_format">適正: %1$s</string>
+    <string name="lux_controls_title">センサーモード＆テスト設定</string>
+    <string name="lux_preset_live">ライブ</string>
+    <string name="lux_preset_low">弱光 (45 fc)</string>
+    <string name="lux_preset_medium">中光 (180 fc)</string>
+    <string name="lux_preset_bright">強光 (420 fc)</string>
+    <string name="lux_preset_direct">直射 (1100 fc)</string>
+    <string name="lux_calibration_format">センサー補正: %1$sx</string>
+    <string name="lux_save_to_room_label">部屋の微気候に測定値を保存</string>
+    <string name="lux_dial_lx_format">%1$d lx</string>
+    <string name="lux_dial_fc_format">%1$d fc</string>
+    <string name="lux_dial_lux_format">%1$d lux</string>
+    <string name="lux_dial_zone_sim_format">%1$s · 模擬</string>
+
+    <!-- Pro Studio Screen & Panels -->
+    <string name="studio_tab_propagation">挿し木</string>
+    <string name="studio_tab_npk">肥料・植替</string>
+    <string name="studio_tab_matrix">微気候</string>
+    <string name="studio_tab_caresheet">お世話表</string>
+    <string name="studio_title">ボタニカルスタジオ</string>
+    <string name="studio_badge_pro_active">PRO 有効</string>
+    <string name="studio_badge_pro">PRO</string>
+    <string name="studio_gate_title">ヴァーダントパルス Pro温室</string>
+    <string name="studio_gate_body">挿し木ラボ、NPK施肥計画、微気候診断、印刷用シッターガイドで室内園芸をさらに充実させましょう：</string>
+    <string name="studio_gate_bullet_format">• %1$s</string>
+    <string name="studio_gate_cta">Proプランを見る</string>
+
+    <string name="studio_prop_start_title">新しい挿し木を開始</string>
+    <string name="studio_prop_label_hint">挿し木ラベル</string>
+    <string name="studio_prop_label_placeholder">例：ポトス茎伏せ #3</string>
+    <string name="studio_prop_species_hint">品種</string>
+    <string name="studio_prop_species_placeholder">例：Epipremnum aureum</string>
+    <string name="studio_prop_default_title">温室の挿し木</string>
+    <string name="studio_prop_default_species">植物の節</string>
+    <string name="studio_prop_log_new_btn">挿し木を記録</string>
+    <string name="studio_prop_meta_format">%1$s · %2$s</string>
+    <string name="studio_prop_root_mm_format">%1$d mm</string>
+    <string name="studio_prop_progress_format">%1$d日目 · %2$s · %3$s mm/日</string>
+    <string name="studio_prop_milestone_caption">%1$sへ進行</string>
+    <string name="studio_prop_advance_btn_format">+ %1$sを記録 (+12 mm)</string>
+
+    <string name="studio_npk_title_format">NPK＆植え替えプランナー · %1$s</string>
+    <string name="studio_npk_dormancy_active">繊細な品種向けの冬期休眠自動停止が有効です。</string>
+    <string name="studio_npk_growing_active">生育期：バランスの良い施肥と根詰まりチェック。</string>
+    <string name="studio_npk_empty_title">まだ植物がありません</string>
+    <string name="studio_npk_empty_body">お世話タブで植物を追加すると、NPK施肥と植え替え予定が生成されます。</string>
+    <string name="studio_npk_ratio_format">NPK: %1$s</string>
+    <string name="studio_repot_advice_format">植え替え (%1$s): %2$s</string>
+    <string name="studio_mark_fed">施肥完了</string>
+    <string name="studio_mark_repotted">植替完了</string>
+
+    <string name="studio_matrix_harmony_format">温室の調和度: %1$d%%</string>
+    <string name="studio_matrix_counts_format">最適 %1$d · 境界 %2$d · 不適合 %3$d</string>
+    <string name="studio_matrix_empty_title">評価対象の植物がありません</string>
+    <string name="studio_matrix_empty_body">植物を追加して部屋の照度を保存すると、光や湿度の不一致を検出できます。</string>
+    <string name="studio_matrix_move_to_format">%1$sへ移動</string>
+    <string name="studio_rooms_count_format">部屋 (%1$d)</string>
+    <string name="studio_room_line_format">• %1$s: %2$d fc · 湿度%3$d%% (%4$s)</string>
+    <string name="studio_room_add_label">部屋名を追加</string>
+    <string name="studio_room_add_placeholder">例：日当たりの良い出窓</string>
+    <string name="studio_room_add_btn">測定済みの部屋を追加</string>
+
+    <string name="studio_caresheet_title">シッター用お世話シート作成</string>
+    <string name="studio_caresheet_guide_title_label">ガイドのタイトル</string>
+    <string name="studio_caresheet_travel_dates_label">不在期間</string>
+    <string name="studio_caresheet_instructions_label">お世話の注意点</string>
+    <string name="studio_caresheet_export_pdf">PDFを作成</string>
+    <string name="studio_caresheet_export_png">PNGカード作成</string>
+    <string name="studio_caresheet_preview_title">印刷プレビュー</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">設定＆標本庫</string>
+    <string name="settings_backup_share_title">ヴァーダントパルス バックアップ</string>
+    <string name="settings_error_no_share_app">共有できるアプリが見つかりません。</string>
+    <string name="settings_error_no_store_page">この端末ではストアページを開けません。</string>
+    <string name="settings_error_no_browser">この端末ではブラウザを利用できません。</string>
+    <string name="settings_share_app_text">ヴァーダントパルスでオフラインの植物水やりと照度測定をはじめよう！</string>
+    <string name="settings_clear_cache_title">書き出しキャッシュを削除しますか？</string>
+    <string name="settings_clear_cache_body">アプリキャッシュ内の一時的なPDF・PNG・JSONファイルを削除します。</string>
+    <string name="settings_clear_cache_confirm">キャッシュ削除</string>
+    <string name="settings_account_title">アカウント＆クラウド同期</string>
+    <string name="settings_offline_privacy_title">オフライン・プライバシー</string>
+    <string name="settings_foss_privacy_body" formatted="false">FOSS版はトラッカーや通信なしで100%オフライン動作します。端末間の移行には下のローカルJSON書き出しをご利用ください。</string>
+    <string name="settings_export_local_backup">ローカルバックアップを書き出す</string>
+    <string name="settings_cloud_signed_out_body" formatted="false">植物、部屋、挿し木記録を端末間でバックアップ。100%任意で、オフラインでも常に動作します。</string>
+    <string name="settings_sign_in_create_account">サインイン / アカウント作成</string>
+    <string name="settings_sync_syncing">同期中...</string>
+    <string name="settings_sync_needs_attention">同期に確認が必要です</string>
+    <string name="settings_sync_last_synced_format">最終同期: %1$s</string>
+    <string name="settings_sync_ready">同期の準備完了</string>
+    <string name="settings_sync_provider_format">%1$s · %2$s</string>
+    <string name="settings_sync_now">今すぐ同期</string>
+    <string name="settings_log_out">ログアウト</string>
+    <string name="settings_delete_account">アカウント削除</string>
+    <string name="settings_membership_title">プラン＆メンバーシップ</string>
+    <string name="settings_membership_pro">現在のプラン: Pro温室</string>
+    <string name="settings_membership_free">現在のプラン: 永久無料</string>
+    <string name="settings_badge_pro">PRO</string>
+    <string name="settings_badge_free">FREE</string>
+    <string name="settings_membership_summary">無料プランには無制限の植物、照度計、207種図鑑、JSONバックアップが含まれます。Proは挿し木・NPK・微気候・お世話表を解放します。</string>
+    <string name="settings_manage_plan_btn">プラン管理と機能比較</string>
+    <string name="settings_prefs_title">アプリ設定</string>
+    <string name="settings_theme_label">テーマ</string>
+    <string name="settings_dynamic_color">Material Youダイナミックカラー</string>
+    <string name="settings_light_unit_label">照度計の優先単位</string>
+    <string name="settings_haptics_label">水やり時の触覚フィードバック</string>
+    <string name="settings_southern_hemisphere">南半球の季節設定</string>
+    <string name="settings_season_override_label">蒸散量の季節上書き</string>
+    <string name="settings_season_auto">自動</string>
+    <string name="settings_data_privacy_title">データ＆プライバシー</string>
+    <string name="settings_export_json">JSON書き出し</string>
+    <string name="settings_share_file">ファイルを共有</string>
+    <string name="settings_restore_sample">サンプルを復元</string>
+    <string name="settings_latest_backup_format">最新バックアップ (%1$d 文字) を端末に保存済み</string>
+    <string name="settings_paste_json_label">復元するバックアップJSONを貼り付け</string>
+    <string name="settings_restore_pasted_json">貼り付けたJSONを復元</string>
+    <string name="settings_clear_export_cache">書き出しキャッシュを削除</string>
+    <string name="settings_privacy_policy">プライバシーポリシー</string>
+    <string name="settings_terms_of_service">利用規約</string>
+    <string name="settings_about_title">アプリ情報</string>
+    <string name="settings_version_channel_format">ヴァーダントパルス v%1$s · %2$s</string>
+    <string name="settings_about_tagline">広告なし・追跡なし。穏やかな室内園芸のために。</string>
+    <string name="settings_rate_app">アプリを評価</string>
+    <string name="settings_share_app">アプリを共有</string>
+    <string name="settings_send_feedback">フィードバック送信</string>
+    <string name="settings_open_source_licenses">オープンソースライセンス</string>
+    <string name="settings_dev_title">開発者＆プレビュー</string>
+    <string name="settings_dev_subtitle">無料・Proモードをローカルで試す</string>
+    <string name="settings_dev_cd_collapse">開発者オプションを閉じる</string>
+    <string name="settings_dev_cd_expand">開発者オプションを開く</string>
+    <string name="settings_dev_preview_title">Pro機能プレビュー</string>
+    <string name="settings_dev_preview_pro">Pro温室をプレビュー中</string>
+    <string name="settings_dev_preview_free">標準の無料モード</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">ヴァーダントパルス プラン</string>
+    <string name="sub_billing_preview_msg">Google Play課金はストア公開時に開始されます。無料プランは永久無制限で、設定 -&gt; 開発者＆プレビューからProを試せます。</string>
+    <string name="sub_manage_store_msg">Google Playストア -&gt; 定期購入からプランを管理できます。</string>
+    <string name="sub_current_plan">現在のプラン</string>
+    <string name="sub_plan_pro">Pro温室</string>
+    <string name="sub_plan_free">永久無料</string>
+    <string name="sub_hero_summary">植物管理、照度計、207種図鑑、JSONバックアップは広告なしで永久無料。Proは挿し木、NPK、微気候、印刷用シートを追加します。</string>
+    <string name="sub_comparison_title">無料 vs Pro温室</string>
+    <string name="sub_included_free">永久無料に含まれる機能</string>
+    <string name="sub_free_item_1">無制限の植物・部屋・お世話リマインダー</string>
+    <string name="sub_free_item_2">ライブLux＆フートキャンドル照度計</string>
+    <string name="sub_free_item_3">207種以上のオフライン図鑑＆ペット安全性表示</string>
+    <string name="sub_free_item_4">Glanceウィジェット、クイックタイル＆JSON保存</string>
+    <string name="sub_pro_section">Pro温室スタジオ</string>
+    <string name="sub_choose_plan">プランを選択</string>
+    <string name="sub_cta_pro_active">Pro温室が有効</string>
+    <string name="sub_cta_continue_format">%1$sで続行 (%2$s)</string>
+    <string name="sub_cta_preview_format">%1$sプランを試す (%2$s)</string>
+    <string name="sub_restore_purchases">購入を復元</string>
+    <string name="sub_manage_subscription">定期購入を管理</string>
+    <string name="sub_terms">規約</string>
+    <string name="sub_privacy">プライバシー</string>
+
+    <!-- Auth Screen & Account Dialogs -->
+    <string name="auth_title_cloud">クラウド温室</string>
+    <string name="auth_title_offline">オフライン保護</string>
+    <string name="auth_continue_offline">オフラインで続ける（後で）</string>
+    <string name="auth_hero_cloud_title">栽培日誌をバックアップ</string>
+    <string name="auth_hero_offline_title" formatted="false">100%端末内保存の温室</string>
+    <string name="auth_hero_cloud_body">任意でサインインすると植物や部屋の設定を端末間で同期できます。アカウントなしでもすべてオフラインで動作します。</string>
+    <string name="auth_hero_offline_body">ヴァーダントパルス FOSSは通信権限を持たず、すべての植物・照度・記録を端末内だけに保持します。</string>
+    <string name="auth_continue_google">Googleで続行</string>
+    <string name="auth_or_with_email">またはメールで</string>
+    <string name="auth_sign_in">サインイン</string>
+    <string name="auth_create_account">アカウント作成</string>
+    <string name="auth_display_name_label">表示名（任意）</string>
+    <string name="auth_forgot_password">パスワードをお忘れですか？</string>
+    <string name="auth_sign_in_with_email">メールでサインイン</string>
+    <string name="auth_email_label">メールアドレス</string>
+    <string name="auth_email_error">有効なメールアドレスを入力してください</string>
+    <string name="auth_password_label">パスワード</string>
+    <string name="auth_password_hide">パスワードを隠す</string>
+    <string name="auth_password_show">パスワードを表示</string>
+    <string name="auth_password_error">6文字以上入力してください</string>
+    <string name="auth_foss_no_account">アカウント不要</string>
+    <string name="auth_foss_export_hint">設定 -&gt; データ＆プライバシーからいつでもJSONスナップショットを書き出し・復元できます。</string>
+    <string name="auth_foss_return">温室へ戻る</string>
+    <string name="auth_reset_title">パスワードをリセット</string>
+    <string name="auth_reset_body">登録メールアドレスを入力するとリセット用リンクを送信します。</string>
+    <string name="auth_reset_send">リンクを送信</string>
+
+    <string name="account_logout_title">クラウド同期からログアウトしますか？</string>
+    <string name="account_logout_body">端末内の植物・部屋・記録は安全に保たれます。再サインインするまで同期は一時停止します。</string>
+    <string name="account_keep_signed_in">サインインを続ける</string>
+    <string name="account_delete_title_step1">クラウドアカウントを削除しますか？</string>
+    <string name="account_delete_title_step2">最終確認</string>
+    <string name="account_delete_body_step1">ヴァーダントパルスのクラウドアカウント（%1$s）と同期バックアップが完全に削除されます。端末内の植物データは残ります。</string>
+    <string name="account_delete_body_step2">削除後はクラウドアカウントと同期データを復元できません。続行するには「完全に削除」をタップしてください。</string>
+    <string name="account_deleting">削除中...</string>
+    <string name="account_permanently_delete">完全に削除</string>
+    <string name="account_reauth_title">本人確認</string>
+    <string name="account_reauth_current_password">現在のパスワード</string>
+    <string name="account_reauth_verifying">確認中...</string>
+    <string name="account_reauth_google_delete">Googleで確認して削除</string>
+    <string name="account_reauth_verify_delete">確認して削除</string>
+    <string name="external_share_app_chooser">ヴァーダントパルスを共有</string>
+</resources>

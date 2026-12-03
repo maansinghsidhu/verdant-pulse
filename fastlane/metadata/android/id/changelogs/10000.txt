@@ -1,0 +1,7 @@
+VerdantPulse 1.0.0:
+• Pelacak penyiraman tanaman hias offline dengan kalkulator evapotranspirasi musiman
+• Pengukur cahaya Lux & Foot-Candle langsung dengan klasifikasi zona tanaman
+• 207+ kartu perawatan tanaman hias offline dengan filter aman hewan
+• Widget Glance, Ubin Pengaturan Cepat & Pintasan Aplikasi
+• Pro Studio: komparator stek, perencana NPK dormansi, matriks mikroklimat & PDF/PNG
+• Sinkronisasi cloud Play opsional, hapus akun & cadangan JSON

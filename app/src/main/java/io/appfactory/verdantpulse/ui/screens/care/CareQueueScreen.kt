@@ -41,9 +41,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.repository.AddPlantRequest
 import io.appfactory.verdantpulse.data.repository.PlantWithCadence
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
@@ -86,7 +88,7 @@ fun CareQueueScreen(
                 contentColor = MaterialTheme.colorScheme.onSecondary,
                 modifier = Modifier.testTag("fab_add_plant"),
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = "Add Plant")
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.care_cd_add_plant))
             }
         },
     ) { innerPadding ->
@@ -186,14 +188,18 @@ private fun CareHeaderSection(uiState: ConservatoryUiState) {
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
-                    text = "VerdantPulse",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "Today's Care Queue · ${uiState.activeSeason.label} Cadence",
+                    text =
+                    stringResource(
+                        R.string.care_subtitle_season_cadence,
+                        stringResource(uiState.activeSeason.labelRes),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -205,7 +211,7 @@ private fun CareHeaderSection(uiState: ConservatoryUiState) {
                 shape = MaterialTheme.shapes.small,
             ) {
                 Text(
-                    text = "${uiState.dueCount} due",
+                    text = stringResource(R.string.care_due_count_format, uiState.dueCount),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 1,
@@ -275,15 +281,27 @@ private fun PlantCareCard(
 
         Text(
             text =
-            "Every ${cadence.effectiveIntervalDays}d · ${plant.potSize.label} ${plant.potMaterial.label} · " +
+            stringResource(
+                R.string.care_schedule_line_format,
+                cadence.effectiveIntervalDays,
+                stringResource(plant.potSize.labelRes),
+                stringResource(plant.potMaterial.labelRes),
                 plant.soilDrynessRule,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        val petLabel = if (plant.petSafe) "Pet-safe" else "Toxic to pets"
+        val petLabel =
+            stringResource(if (plant.petSafe) R.string.care_pet_safe else R.string.care_toxic_to_pets)
         Text(
-            text = "${plant.idealLightZone.label} · ${plant.idealHumidityMin}%+ RH · $petLabel",
+            text =
+            stringResource(
+                R.string.care_light_humidity_pet_format,
+                stringResource(plant.idealLightZone.labelRes),
+                plant.idealHumidityMin,
+                petLabel,
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -326,7 +344,7 @@ private fun PlantCareActionsRow(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             WaterRippleButton(
-                label = "Water",
+                label = stringResource(R.string.care_action_water),
                 onClick = onWater,
                 hapticsEnabled = hapticsEnabled,
                 modifier = Modifier.testTag("btn_water_$plantId"),
@@ -338,21 +356,31 @@ private fun PlantCareActionsRow(
             ) {
                 Icon(Icons.Outlined.Snooze, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("+2d", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(
+                    text = stringResource(R.string.care_action_snooze_2d),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                )
             }
             if (mistingEnabled) {
                 TextButton(
                     onClick = onMist,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
-                    Text(if (mistingDueToday) "Mist Now" else "Mist", maxLines = 1)
+                    Text(
+                        text =
+                        stringResource(
+                            if (mistingDueToday) R.string.care_action_mist_now else R.string.care_action_mist,
+                        ),
+                        maxLines = 1,
+                    )
                 }
             }
         }
         IconButton(onClick = onDelete) {
             Icon(
                 imageVector = Icons.Outlined.DeleteOutline,
-                contentDescription = "Remove $plantNickname",
+                contentDescription = stringResource(R.string.care_cd_remove_plant, plantNickname),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -369,11 +397,11 @@ private fun EmptyConservatoryCard(onAddClick: () -> Unit, onRestoreClick: () -> 
             tint = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = "Your conservatory is quiet",
+            text = stringResource(R.string.care_empty_title),
             style = MaterialTheme.typography.titleLarge,
         )
         Text(
-            text = "Add your first houseplant from 207 offline species cards or restore the sample trio.",
+            text = stringResource(R.string.care_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -383,10 +411,18 @@ private fun EmptyConservatoryCard(onAddClick: () -> Unit, onRestoreClick: () -> 
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(onClick = onAddClick) {
-                Text("Add First Plant", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    text = stringResource(R.string.care_empty_add_first),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             OutlinedButton(onClick = onRestoreClick) {
-                Text("Restore Sample", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    text = stringResource(R.string.care_empty_restore_sample),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -396,10 +432,15 @@ private fun EmptyConservatoryCard(onAddClick: () -> Unit, onRestoreClick: () -> 
 private fun DeletePlantConfirmDialog(plantName: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Remove $plantName?", style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(
+                text = stringResource(R.string.care_delete_dialog_title, plantName),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+        },
         text = {
             Text(
-                text = "This removes $plantName from your conservatory and care schedule.",
+                text = stringResource(R.string.care_delete_dialog_body, plantName),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -412,11 +453,11 @@ private fun DeletePlantConfirmDialog(plantName: String, onDismiss: () -> Unit, o
                     contentColor = MaterialTheme.colorScheme.onError,
                 ),
             ) {
-                Text("Remove")
+                Text(stringResource(R.string.action_remove))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

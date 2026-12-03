@@ -1,0 +1,7 @@
+PulsoVerde 1.0.0:
+• Controle de rega offline com calculadora sazonal de evapotranspiração
+• Luxímetro ao vivo (Lux e Foot-Candles) com classificação botânica
+• 207+ fichas offline de plantas com filtro para pets
+• Widget Glance, bloco rápido e atalhos do app
+• Estúdio Pro: propagação comparativa, NPK sazonal, microclima e guias PDF/PNG
+• Sincronização Play opcional, exclusão de conta e backup JSON

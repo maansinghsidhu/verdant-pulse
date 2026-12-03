@@ -1,5 +1,6 @@
 package io.appfactory.verdantpulse
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,11 +9,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.appfactory.verdantpulse.platform.AppLocaleManager
 import io.appfactory.verdantpulse.ui.AppRoot
 import io.appfactory.verdantpulse.ui.VerdantTab
 
 class MainActivity : ComponentActivity() {
     private var requestedTab by mutableStateOf(VerdantTab.CARE.route)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

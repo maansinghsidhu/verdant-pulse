@@ -1,0 +1,22 @@
+VerdantPulse adalah pendamping perawatan tanaman hias offline-first dan pengukur cahaya sekitar tanpa iklan maupun pendaftaran wajib — solusi tenang bagi pecinta tanaman dalam ruang.
+
+Dirancang layaknya buku catatan herbarium yang hangat, VerdantPulse memadukan pengukur cahaya langsung (Lux & Foot-Candle) dengan kalkulator penyiraman evapotranspirasi musiman serta 207+ kartu spesies offline.
+
+GRATIS SELAMANYA — 100% OFFLINE, TANPA IKLAN
+• Inventaris Tanaman Tak Terbatas: Catat bahan pot (terakota, keramik glasir, plastik, self-watering), ukuran pot, media tanam, ruangan, dan aturan kelembapan tanah.
+• Kalkulator Evapotranspirasi Musiman: Menyesuaikan jadwal siram otomatis berdasarkan musim (termasuk Belahan Bumi Selatan), porositas pot, drainase, dan mikroklimat ruang.
+• Pengukur Cahaya Sekitar Langsung (Lux & FC): Memakai sensor TYPE_LIGHT perangkat untuk mengklasifikasikan zona Cahaya Rendah, Sedang, Terang Tidak Langsung, dan Matahari Langsung tanpa unggahan kamera.
+• 207+ Kartu Spesies Offline: Pencarian instan dengan filter aman bagi hewan peliharaan, zona cahaya, kelembapan, dan peringatan toksisitas.
+• Antrean Rawat Hari Ini + Fitur Android Asli: Siram & Tunda (+2h) sekali ketuk, Widget Glance, Ubin Cepat, dan Pintasan Aplikasi.
+• Kepemilikan Data Penuh: Ekspor dan pulihkan cadangan JSON lokal tanpa ketergantungan cloud.
+
+STUDIO KONSERVATORI PRO
+• Studio Propagasi & Pertumbuhan: Catat tonggak stek di air, sphagnum, perlit, atau LECA lengkap dengan laju akar (mm/hari) dan penggeser perbandingan.
+• Perencana Pupuk NPK & Ganti Pot: Jadwal pemupukan musiman dengan jeda dormansi musim dingin otomatis dan pengingat ganti pot.
+• Matriks Mikroklimat Multi-Ruang: Cocokkan pengukuran lux dan kelembapan ruangan untuk mendeteksi tanaman yang salah tempat dan pindahkan sekali ketuk.
+• Generator Lembar Panduan PDF & PNG: Buat panduan penyiraman siap cetak per ruangan lengkap dengan peringatan racun hewan.
+
+PRIVASI & CADANGAN CLOUD OPSIONAL
+• Nol iklan, nol analitik, nol pelacak.
+• Edisi FOSS: Tanpa izin INTERNET; penyimpanan lokal Room & DataStore.
+• Edisi Google Play: Masuk Google atau Email opsional dengan penghapusan akun penuh kapan saja.

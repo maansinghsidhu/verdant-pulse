@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
@@ -30,6 +31,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.appfactory.verdantpulse.AppContainer
 import io.appfactory.verdantpulse.MainActivity
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.VerdantPulseApplication
 import io.appfactory.verdantpulse.data.local.entity.toDomain
 import io.appfactory.verdantpulse.domain.engine.EvapotranspirationCalculator
@@ -64,9 +66,10 @@ class WateringQueueWidget : GlanceAppWidget() {
             .map { item ->
                 val status =
                     when (item.cadence.urgency) {
-                        CareUrgency.OVERDUE -> "Overdue ${-item.cadence.daysUntilDue}d"
-                        CareUrgency.DUE_TODAY -> "Due today"
-                        else -> "In ${item.cadence.daysUntilDue}d"
+                        CareUrgency.OVERDUE ->
+                            context.getString(R.string.widget_status_overdue, -item.cadence.daysUntilDue)
+                        CareUrgency.DUE_TODAY -> context.getString(R.string.widget_status_due_today)
+                        else -> context.getString(R.string.widget_status_upcoming, item.cadence.daysUntilDue)
                     }
                 WidgetPlantRow(
                     id = item.plant.id,
@@ -80,6 +83,7 @@ class WateringQueueWidget : GlanceAppWidget() {
 
 @Composable
 private fun WateringQueueWidgetContent(rows: List<WidgetPlantRow>) {
+    val context = LocalContext.current
     Column(
         modifier =
         GlanceModifier
@@ -89,7 +93,7 @@ private fun WateringQueueWidgetContent(rows: List<WidgetPlantRow>) {
             .clickable(actionStartActivity<MainActivity>()),
     ) {
         Text(
-            text = "VerdantPulse · Care Queue",
+            text = context.getString(R.string.widget_header),
             style =
             TextStyle(
                 color = GlanceTheme.colors.primary,
@@ -100,7 +104,7 @@ private fun WateringQueueWidgetContent(rows: List<WidgetPlantRow>) {
         Spacer(modifier = GlanceModifier.height(8.dp))
         if (rows.isEmpty()) {
             Text(
-                text = "All plants hydrated. Tap to open conservatory.",
+                text = context.getString(R.string.widget_empty),
                 style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
             )
         } else {
@@ -111,6 +115,7 @@ private fun WateringQueueWidgetContent(rows: List<WidgetPlantRow>) {
 
 @Composable
 private fun WidgetPlantItemRow(row: WidgetPlantRow) {
+    val context = LocalContext.current
     Row(
         modifier =
         GlanceModifier
@@ -144,7 +149,7 @@ private fun WidgetPlantItemRow(row: WidgetPlantRow) {
             )
         }
         Text(
-            text = "Water",
+            text = context.getString(R.string.widget_action_water),
             style =
             TextStyle(
                 color = GlanceTheme.colors.onPrimary,

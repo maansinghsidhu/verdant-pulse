@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App, Widget, Tile & Shortcuts -->
+    <string name="app_name">버던트펄스</string>
+    <string name="widget_watering_description">원탭 완료가 가능한 오늘의 실내 식물 물주기 대기열.</string>
+    <string name="widget_header">버던트펄스 · 물주기 목록</string>
+    <string name="widget_empty">모든 식물에 수분이 충분합니다. 탭하여 열기.</string>
+    <string name="widget_action_water">물주기</string>
+    <string name="widget_status_overdue">%1$d일 지남</string>
+    <string name="widget_status_due_today">오늘 예정</string>
+    <string name="widget_status_upcoming">%1$d일 후</string>
+    <string name="tile_quick_lux_label">빠른 조도계</string>
+    <string name="shortcut_measure_light_short">빛 측정</string>
+    <string name="shortcut_measure_light_long">주변 식물 광량 측정 (Lux &amp; FC)</string>
+    <string name="shortcut_log_watering_short">물주기 기록</string>
+    <string name="shortcut_log_watering_long">오늘의 물주기 목록 열기</string>
+    <string name="channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="channel_play">Google Play</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_care">관리</string>
+    <string name="nav_lux">조도</string>
+    <string name="nav_species">도감</string>
+    <string name="nav_studio">스튜디오</string>
+    <string name="nav_settings">설정</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_close">닫기</string>
+    <string name="action_back">뒤로</string>
+    <string name="action_remove">삭제</string>
+    <string name="action_dismiss">닫기</string>
+    <string name="action_continue">계속</string>
+    <string name="action_share">공유</string>
+    <string name="action_add">추가</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">언어</string>
+    <string name="settings_language_dialog_title">앱 언어 선택</string>
+    <string name="language_system_default">시스템 기본값</string>
+
+    <!-- Enums -->
+    <string name="light_zone_low">약광</string>
+    <string name="light_zone_medium">중간 간접광</string>
+    <string name="light_zone_bright_indirect">밝은 간접광</string>
+    <string name="light_zone_direct">직사광선</string>
+
+    <string name="pot_material_terracotta">토분 (테라코타)</string>
+    <string name="pot_material_ceramic_glazed">유약 도자기 화분</string>
+    <string name="pot_material_plastic">재생 플라스틱 화분</string>
+    <string name="pot_material_nursery_pot">육묘 포트</string>
+    <string name="pot_material_self_watering">저면관수 화분</string>
+    <string name="pot_material_glass_vessel">유리 / 반수경</string>
+
+    <string name="pot_size_tiny">초소형</string>
+    <string name="pot_size_small">소형</string>
+    <string name="pot_size_medium">중형</string>
+    <string name="pot_size_large">대형</string>
+    <string name="pot_size_xl">특대</string>
+
+    <string name="substrate_chunky_aroid">청키 아로이드 바크 믹스</string>
+    <string name="substrate_cactus_gritty">선인장 마사토 &amp; 부석 배합</string>
+    <string name="substrate_all_purpose_peat">다목적 분갈이 흙</string>
+    <string name="substrate_moisture_retentive">보습 피트모스 &amp; 코이어</string>
+    <string name="substrate_sphagnum_moss">장섬유 수태</string>
+    <string name="substrate_semi_hydro_leca">하이드로볼 (LECA)</string>
+
+    <string name="season_spring">봄</string>
+    <string name="season_summer">여름</string>
+    <string name="season_autumn">가을</string>
+    <string name="season_winter">겨울</string>
+
+    <string name="window_north">북향 창문</string>
+    <string name="window_east">동향 창문</string>
+    <string name="window_south">남향 창문</string>
+    <string name="window_west">서향 창문</string>
+    <string name="window_interior">실내 / 선반</string>
+    <string name="window_grow_light">풀스펙트럼 식물등</string>
+
+    <string name="care_action_watered">물주기 완료</string>
+    <string name="care_action_misted">분무 완료</string>
+    <string name="care_action_fertilized">비료 완료</string>
+    <string name="care_action_repotted">분갈이 완료</string>
+    <string name="care_action_pruned">가지치기</string>
+    <string name="care_action_snoozed">미룸</string>
+    <string name="care_action_rotated">화분 돌리기</string>
+
+    <string name="light_fit_ideal">이상적</string>
+    <string name="light_fit_acceptable">적당함</string>
+    <string name="light_fit_too_dark">너무 어두움</string>
+    <string name="light_fit_too_bright">너무 밝음</string>
+
+    <string name="prop_medium_water">정수물</string>
+    <string name="prop_medium_sphagnum">젖은 수태</string>
+    <string name="prop_medium_perlite">굵은 펄라이트</string>
+    <string name="prop_medium_leca">LECA 난석</string>
+    <string name="prop_medium_aroid_soil">통기성 아로이드 흙</string>
+
+    <string name="prop_stage_cutting_taken">삽수 채취</string>
+    <string name="prop_stage_callusing">캘러스 형성</string>
+    <string name="prop_stage_root_nubs">뿌리 돌기</string>
+    <string name="prop_stage_secondary_roots">측근 발달</string>
+    <string name="prop_stage_ready_to_pot">식재 준비</string>
+    <string name="prop_stage_potted_up">분갈이 완료</string>
+
+    <string name="repot_status_healthy">뿌리 상태 양호</string>
+    <string name="repot_status_check_roots">곧 뿌리 확인</string>
+    <string name="repot_status_due">분갈이 필요</string>
+
+    <string name="microclimate_optimal">최적 환경</string>
+    <string name="microclimate_borderline">경계 수준</string>
+    <string name="microclimate_too_dark">빛 부족</string>
+    <string name="microclimate_too_bright">빛 과다</string>
+    <string name="microclimate_low_humidity">습도 낮음</string>
+
+    <!-- Preferences & Account Enums -->
+    <string name="theme_system">시스템</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
+
+    <string name="light_unit_fc">풋캔들 (fc)</string>
+    <string name="light_unit_lux">럭스 (lx)</string>
+
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">이메일 &amp; 비밀번호</string>
+    <string name="auth_provider_local_preview">미리보기 세션</string>
+    <string name="auth_provider_foss_local">오프라인 기기</string>
+
+    <!-- Pro Features & Plans -->
+    <string name="pro_feature_prop_title">번식 및 성장 스튜디오</string>
+    <string name="pro_feature_prop_summary">날짜별 삽목 기록, 발근 속도 및 전후 비교 슬라이더.</string>
+    <string name="pro_feature_npk_title">NPK 비료 및 분갈이 플래너</string>
+    <string name="pro_feature_npk_summary">겨울 휴면기 자동 중지가 포함된 계절별 NPK 희석 일정.</string>
+    <string name="pro_feature_matrix_title">방별 미기후 매트릭스</string>
+    <string name="pro_feature_matrix_summary">방의 조도와 습도를 대조해 부적합한 위치의 식물을 자동 감지합니다.</string>
+    <string name="pro_feature_caresheet_title">돌봄 시트 PDF &amp; 카드 스튜디오</string>
+    <string name="pro_feature_caresheet_summary">반려동물 독성 경고가 포함된 인쇄용 PDF/PNG 돌봄 가이드를 생성합니다.</string>
+
+    <string name="plan_monthly_title">월간</string>
+    <string name="plan_monthly_price">$2.99 / 월</string>
+    <string name="plan_monthly_subtitle">유연한 월간 구독</string>
+    <string name="plan_yearly_title">연간</string>
+    <string name="plan_yearly_price">$19.99 / 년</string>
+    <string name="plan_yearly_subtitle">연중 식물 관리에 최고 가치</string>
+    <string name="plan_yearly_badge" formatted="false">44% 할인</string>
+    <string name="plan_lifetime_title">평생 소장</string>
+    <string name="plan_lifetime_price">$39.99 일시불</string>
+    <string name="plan_lifetime_subtitle">한 번 결제로 Pro 기능을 평생 사용</string>
+    <string name="plan_lifetime_badge">일회성</string>
+
+    <!-- Legal Dialog Titles & Bodies -->
+    <string name="legal_privacy_title">개인정보 처리방침</string>
+    <string name="legal_terms_title">서비스 이용약관</string>
+    <string name="legal_licenses_title">오픈소스 라이선스</string>
+    <string name="legal_privacy_h1" formatted="false">100% 오프라인 식물 관리</string>
+    <string name="legal_privacy_b1">버던트펄스는 식물 목록, 방, 물주기 기록 및 번식 마일스톤을 Android Room과 DataStore를 통해 기기에 로컬 저장합니다. 주변광 측정은 기기의 TYPE_LIGHT 센서를 로컬에서만 사용하며 절대 전송하거나 녹화하지 않습니다.</string>
+    <string name="legal_privacy_h2_foss">FOSS 무통신 보장</string>
+    <string name="legal_privacy_h2_play">선택적 클라우드 동기화</string>
+    <string name="legal_privacy_b2_foss">이 FOSS 배포판에는 분석 도구와 광고 SDK가 없으며 INTERNET 권한도 요청하지 않습니다. 백업은 사용자가 직접 관리하는 로컬 JSON 파일로만 내보내집니다.</string>
+    <string name="legal_privacy_b2_play">로그인 및 클라우드 동기화는 선택 사항입니다. Google 또는 이메일로 로그인하면 암호화된 세션과 백업이 격리된 버던트펄스 데이터베이스에 저장되며 설정 -&gt; 계정 삭제에서 언제든 영구 삭제할 수 있습니다.</string>
+    <string name="legal_terms_h1">개인 원예 관리 목적</string>
+    <string name="legal_terms_b1">버던트펄스는 개인 식물 관리 및 광량 추정을 위한 정보 제공 앱입니다. 물주기 주기와 독성 안내는 참고용이며 반려동물이 잎을 섭취한 경우 반드시 수의사와 상담하세요.</string>
+    <string name="legal_terms_h2">구독 및 로컬 데이터 소유권</string>
+    <string name="legal_terms_b2">기본 물주기 관리, 조도 측정, 207종 이상 도감, JSON 내보내기는 평생 무료입니다. 선택형 Pro 도구는 Google Play 정기 결제에서 언제든 관리하거나 해지할 수 있습니다.</string>
+    <string name="legal_licenses_body">버던트펄스는 Apache License 2.0 라이선스가 적용된 오픈소스 소프트웨어입니다.\n\n사용 기술:\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• Jetpack Compose, Material 3, Room, DataStore &amp; Glance (Apache 2.0)\n• AndroidX Lifecycle &amp; Navigation (Apache 2.0)</string>
+
+    <!-- Care Queue Screen & Add Plant Dialog -->
+    <string name="care_cd_add_plant">식물 추가</string>
+    <string name="care_subtitle_season_cadence">오늘의 관리 · %1$s 주기</string>
+    <string name="care_due_count_format">%1$d개 예정</string>
+    <string name="care_schedule_line_format">%1$d일마다 · %2$s %3$s · %4$s</string>
+    <string name="care_pet_safe">반려동물 안전</string>
+    <string name="care_toxic_to_pets">반려동물 독성</string>
+    <string name="care_light_humidity_pet_format">%1$s · 습도 %2$d%%+ · %3$s</string>
+    <string name="care_action_water">물주기</string>
+    <string name="care_action_snooze_2d">+2일</string>
+    <string name="care_action_mist_now">지금 분무</string>
+    <string name="care_action_mist">분무</string>
+    <string name="care_cd_remove_plant">%1$s 삭제</string>
+    <string name="care_empty_title">온실이 고요합니다</string>
+    <string name="care_empty_body">207종의 오프라인 도감에서 첫 식물을 추가하거나 샘플 3종을 복원해 보세요.</string>
+    <string name="care_empty_add_first">첫 식물 추가</string>
+    <string name="care_empty_restore_sample">샘플 복원</string>
+    <string name="care_delete_dialog_title">%1$s을(를) 삭제할까요?</string>
+    <string name="care_delete_dialog_body">%1$s이(가) 온실 및 관리 일정에서 제거됩니다.</string>
+
+    <string name="add_plant_title">실내 식물 추가</string>
+    <string name="add_plant_save">식물 저장</string>
+    <string name="add_plant_default_nickname">내 반려식물</string>
+    <string name="add_plant_nickname_label">식물 별명</string>
+    <string name="add_plant_nickname_placeholder">예: 거실 떡갈고무나무</string>
+    <string name="add_plant_species_filter_label">품종 프리셋 필터</string>
+    <string name="add_plant_species_filter_placeholder">207종 이상 검색...</string>
+    <string name="add_plant_misting_reminders">분무 알림</string>
+    <string name="add_plant_species_preset_label">품종 프리셋 (선택)</string>
+    <string name="add_plant_room_label">공간</string>
+    <string name="add_plant_pot_material_label">화분 재질</string>
+    <string name="add_plant_pot_size_label">화분 크기</string>
+    <string name="add_plant_pot_size_option_format">%1$s (%2$s)</string>
+    <string name="add_plant_base_watering_interval">기본 물주기 간격</string>
+    <string name="add_plant_cd_decrease_interval">물주기 간격 줄이기</string>
+    <string name="add_plant_cd_increase_interval">물주기 간격 늘리기</string>
+    <string name="add_plant_days_short_format">%1$d일</string>
+
+    <!-- Botanical Components -->
+    <string name="urgency_overdue_format">%1$d일 지남</string>
+    <string name="urgency_due_today">오늘 예정</string>
+    <string name="urgency_upcoming_format">%1$d일 후</string>
+    <string name="urgency_dormancy">휴면기</string>
+    <string name="prop_compare_start_format">시작: %1$d mm · %2$s</string>
+    <string name="prop_compare_latest_format">최근: %1$d mm · %2$s</string>
+
+    <!-- Species Library Screen -->
+    <string name="species_title">식물 표본 도감</string>
+    <string name="species_count_format">오프라인 카드 %2$d개 중 %1$d개</string>
+    <string name="species_search_placeholder">몬스테라, 칼라데아, 호야 검색...</string>
+    <string name="species_filter_pet_safe">반려동물 안전</string>
+    <string name="species_empty_title">일치하는 식물 없음</string>
+    <string name="species_empty_body">검색어나 광량 필터를 초기화해 %1$d개 카드를 모두 보세요.</string>
+    <string name="species_clear_filters">필터 초기화</string>
+    <string name="species_meta_format">%1$s (%2$d–%3$d fc) · 물 ~%4$d일 · 습도 %5$d–%6$d%%</string>
+    <string name="species_soil_toxicity_format">흙: %1$s · %2$s</string>
+
+    <!-- Lux Meter Screen & Dial -->
+    <string name="lux_title">주변 조도계</string>
+    <string name="lux_subtitle">오프라인 TYPE_LIGHT 센서 · 식물 광량 구역 분류기</string>
+    <string name="lux_owned_spots_header">이 위치의 내 식물</string>
+    <string name="lux_thrives_here_format">여기서 잘 자라는 식물 (%1$s)</string>
+    <string name="lux_species_ideal_fc_format">• %1$s (권장 %2$d fc)</string>
+    <string name="lux_min_format">최소 %1$d lx</string>
+    <string name="lux_range_format">범위 %1$s</string>
+    <string name="lux_peak_format">최대 %1$d lx</string>
+    <string name="lux_prefers_format">선호: %1$s</string>
+    <string name="lux_controls_title">센서 모드 &amp; 테스트 프리셋</string>
+    <string name="lux_preset_live">실시간</string>
+    <string name="lux_preset_low">약광 (45 fc)</string>
+    <string name="lux_preset_medium">중광 (180 fc)</string>
+    <string name="lux_preset_bright">강광 (420 fc)</string>
+    <string name="lux_preset_direct">직광 (1100 fc)</string>
+    <string name="lux_calibration_format">센서 보정: %1$sx</string>
+    <string name="lux_save_to_room_label">공간 미기후에 측정값 저장</string>
+    <string name="lux_dial_lx_format">%1$d lx</string>
+    <string name="lux_dial_fc_format">%1$d fc</string>
+    <string name="lux_dial_lux_format">%1$d lux</string>
+    <string name="lux_dial_zone_sim_format">%1$s · 가상</string>
+
+    <!-- Pro Studio Screen & Panels -->
+    <string name="studio_tab_propagation">번식</string>
+    <string name="studio_tab_npk">비료·분갈이</string>
+    <string name="studio_tab_matrix">미기후</string>
+    <string name="studio_tab_caresheet">돌봄 시트</string>
+    <string name="studio_title">식물 스튜디오</string>
+    <string name="studio_badge_pro_active">PRO 활성</string>
+    <string name="studio_badge_pro">PRO</string>
+    <string name="studio_gate_title">버던트펄스 Pro 온실</string>
+    <string name="studio_gate_body">번식 실험실, NPK 일정, 미기후 진단 및 인쇄용 돌봄 시트로 실내 가드닝을 한 단계 높여보세요:</string>
+    <string name="studio_gate_bullet_format">• %1$s</string>
+    <string name="studio_gate_cta">Pro 플랜 보기</string>
+
+    <string name="studio_prop_start_title">새 삽목 시작</string>
+    <string name="studio_prop_label_hint">삽수 이름</string>
+    <string name="studio_prop_label_placeholder">예: 스킨답서스 마디 #3</string>
+    <string name="studio_prop_species_hint">품종</string>
+    <string name="studio_prop_species_placeholder">예: Epipremnum aureum</string>
+    <string name="studio_prop_default_title">온실 삽수</string>
+    <string name="studio_prop_default_species">식물 마디</string>
+    <string name="studio_prop_log_new_btn">새 삽수 기록</string>
+    <string name="studio_prop_meta_format">%1$s · %2$s</string>
+    <string name="studio_prop_root_mm_format">%1$d mm</string>
+    <string name="studio_prop_progress_format">%1$d일차 · %2$s · %3$s mm/일</string>
+    <string name="studio_prop_milestone_caption">%1$s 단계로 진행</string>
+    <string name="studio_prop_advance_btn_format">+ %1$s 기록 (+12 mm)</string>
+
+    <string name="studio_npk_title_format">NPK 비료 &amp; 분갈이 플래너 · %1$s</string>
+    <string name="studio_npk_dormancy_active">민감한 품종에 겨울 휴면기 자동 중지가 적용됩니다.</string>
+    <string name="studio_npk_growing_active">성장기: 균형 잡힌 시비 및 봄철 뿌리 상태 점검.</string>
+    <string name="studio_npk_empty_title">아직 등록된 식물이 없습니다</string>
+    <string name="studio_npk_empty_body">관리 탭에서 식물을 추가하면 NPK 시비 및 분갈이 일정이 생성됩니다.</string>
+    <string name="studio_npk_ratio_format">NPK: %1$s</string>
+    <string name="studio_repot_advice_format">분갈이 (%1$s): %2$s</string>
+    <string name="studio_mark_fed">시비 완료</string>
+    <string name="studio_mark_repotted">분갈이 완료</string>
+
+    <string name="studio_matrix_harmony_format">온실 조화도: %1$d%%</string>
+    <string name="studio_matrix_counts_format">최적 %1$d · 경계 %2$d · 불일치 %3$d</string>
+    <string name="studio_matrix_empty_title">평가할 식물이 없습니다</string>
+    <string name="studio_matrix_empty_body">식물을 추가하고 공간 조도를 저장해 빛과 습도 불일치를 찾아보세요.</string>
+    <string name="studio_matrix_move_to_format">%1$s(으)로 이동</string>
+    <string name="studio_rooms_count_format">공간 (%1$d)</string>
+    <string name="studio_room_line_format">• %1$s: %2$d fc · 습도 %3$d%% (%4$s)</string>
+    <string name="studio_room_add_label">공간 이름 추가</string>
+    <string name="studio_room_add_placeholder">예: 햇빛 드는 주방 창가</string>
+    <string name="studio_room_add_btn">측정 공간 추가</string>
+
+    <string name="studio_caresheet_title">돌봄 도우미 시트 스튜디오</string>
+    <string name="studio_caresheet_guide_title_label">가이드 제목</string>
+    <string name="studio_caresheet_travel_dates_label">여행 기간</string>
+    <string name="studio_caresheet_instructions_label">돌봄 안내사항</string>
+    <string name="studio_caresheet_export_pdf">PDF 생성</string>
+    <string name="studio_caresheet_export_png">PNG 카드 생성</string>
+    <string name="studio_caresheet_preview_title">인쇄 미리보기</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">설정 &amp; 표본실</string>
+    <string name="settings_backup_share_title">버던트펄스 백업</string>
+    <string name="settings_error_no_share_app">이 기기에서 공유 앱을 찾을 수 없습니다.</string>
+    <string name="settings_error_no_store_page">이 기기에서 스토어 페이지를 열 수 없습니다.</string>
+    <string name="settings_error_no_browser">이 기기에서 브라우저를 사용할 수 없습니다.</string>
+    <string name="settings_share_app_text">버던트펄스로 오프라인에서 물주기와 식물 광량을 관리해 보세요!</string>
+    <string name="settings_clear_cache_title">내보내기 캐시를 비울까요?</string>
+    <string name="settings_clear_cache_body">앱 캐시의 임시 PDF, PNG, JSON 파일을 삭제합니다.</string>
+    <string name="settings_clear_cache_confirm">캐시 비우기</string>
+    <string name="settings_account_title">계정 &amp; 클라우드 동기화</string>
+    <string name="settings_offline_privacy_title">오프라인 개인정보 보호</string>
+    <string name="settings_foss_privacy_body" formatted="false">FOSS 에디션은 추적기나 네트워크 접근 없이 100% 오프라인으로 작동합니다. 아래 로컬 JSON 내보내기로 기기 간 이동이 가능합니다.</string>
+    <string name="settings_export_local_backup">로컬 백업 내보내기</string>
+    <string name="settings_cloud_signed_out_body" formatted="false">식물, 공간, 번식 기록을 기기 간에 백업하세요. 100% 선택 사항이며 오프라인에서도 항상 작동합니다.</string>
+    <string name="settings_sign_in_create_account">로그인 / 계정 만들기</string>
+    <string name="settings_sync_syncing">동기화 중...</string>
+    <string name="settings_sync_needs_attention">동기화 확인 필요</string>
+    <string name="settings_sync_last_synced_format">마지막 동기화: %1$s</string>
+    <string name="settings_sync_ready">동기화 준비됨</string>
+    <string name="settings_sync_provider_format">%1$s · %2$s</string>
+    <string name="settings_sync_now">지금 동기화</string>
+    <string name="settings_log_out">로그아웃</string>
+    <string name="settings_delete_account">계정 삭제</string>
+    <string name="settings_membership_title">플랜 &amp; 멤버십</string>
+    <string name="settings_membership_pro">활성 플랜: Pro 온실</string>
+    <string name="settings_membership_free">활성 플랜: 평생 무료</string>
+    <string name="settings_badge_pro">PRO</string>
+    <string name="settings_badge_free">FREE</string>
+    <string name="settings_membership_summary">무료 플랜은 무제한 식물, 조도계, 207종 도감 및 JSON 백업을 제공합니다. Pro는 번식, NPK, 미기후, 돌봄 시트를 잠금 해제합니다.</string>
+    <string name="settings_manage_plan_btn">플랜 관리 및 기능 비교</string>
+    <string name="settings_prefs_title">앱 환경설정</string>
+    <string name="settings_theme_label">테마</string>
+    <string name="settings_dynamic_color">Material You 동적 색상</string>
+    <string name="settings_light_unit_label">조도계 기본 단위</string>
+    <string name="settings_haptics_label">물주기 햅틱 피드백</string>
+    <string name="settings_southern_hemisphere">남반구 계절 적용</string>
+    <string name="settings_season_override_label">계절별 증발산 수동 지정</string>
+    <string name="settings_season_auto">자동</string>
+    <string name="settings_data_privacy_title">데이터 &amp; 개인정보</string>
+    <string name="settings_export_json">JSON 내보내기</string>
+    <string name="settings_share_file">파일 공유</string>
+    <string name="settings_restore_sample">샘플 복원</string>
+    <string name="settings_latest_backup_format">최신 백업 (%1$d자)이 로컬에 저장됨</string>
+    <string name="settings_paste_json_label">복원할 백업 JSON 붙여넣기</string>
+    <string name="settings_restore_pasted_json">붙여넣은 JSON 복원</string>
+    <string name="settings_clear_export_cache">내보내기 캐시 비우기</string>
+    <string name="settings_privacy_policy">개인정보 처리방침</string>
+    <string name="settings_terms_of_service">서비스 이용약관</string>
+    <string name="settings_about_title">정보 &amp; 성장</string>
+    <string name="settings_version_channel_format">버던트펄스 v%1$s · %2$s</string>
+    <string name="settings_about_tagline">광고 없음, 추적 없음. 차분한 실내 식물 관리를 위해 제작되었습니다.</string>
+    <string name="settings_rate_app">앱 평가하기</string>
+    <string name="settings_share_app">앱 공유하기</string>
+    <string name="settings_send_feedback">피드백 보내기</string>
+    <string name="settings_open_source_licenses">오픈소스 라이선스</string>
+    <string name="settings_dev_title">개발자 &amp; 미리보기</string>
+    <string name="settings_dev_subtitle">로컬에서 무료 및 Pro 모드 테스트</string>
+    <string name="settings_dev_cd_collapse">개발자 옵션 접기</string>
+    <string name="settings_dev_cd_expand">개발자 옵션 펼치기</string>
+    <string name="settings_dev_preview_title">Pro 기능 미리보기</string>
+    <string name="settings_dev_preview_pro">Pro 온실 미리보기 중</string>
+    <string name="settings_dev_preview_free">기본 무료 모드</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">버던트펄스 플랜</string>
+    <string name="sub_billing_preview_msg">Google Play 결제는 스토어 출시 시 열립니다. 무료 등급은 평생 무제한이며 설정 -&gt; 개발자 &amp; 미리보기에서 Pro를 체험할 수 있습니다.</string>
+    <string name="sub_manage_store_msg">Google Play 스토어 -&gt; 정기 결제에서 플랜을 관리하세요.</string>
+    <string name="sub_current_plan">현재 플랜</string>
+    <string name="sub_plan_pro">Pro 온실</string>
+    <string name="sub_plan_free">평생 무료</string>
+    <string name="sub_hero_summary">식물 관리, 조도계, 207종 도감, JSON 백업은 광고 없이 평생 무료입니다. Pro는 번식, NPK, 미기후 및 인쇄용 가이드를 추가합니다.</string>
+    <string name="sub_comparison_title">무료 vs Pro 온실</string>
+    <string name="sub_included_free">평생 무료 포함</string>
+    <string name="sub_free_item_1">무제한 실내 식물, 공간 및 관리 알림</string>
+    <string name="sub_free_item_2">실시간 Lux &amp; 풋캔들 조도계</string>
+    <string name="sub_free_item_3">207종 이상 오프라인 도감 &amp; 반려동물 안전 카드</string>
+    <string name="sub_free_item_4">Glance 위젯, 빠른 설정 타일 &amp; JSON 백업</string>
+    <string name="sub_pro_section">Pro 온실 스튜디오</string>
+    <string name="sub_choose_plan">플랜 선택</string>
+    <string name="sub_cta_pro_active">Pro 온실 활성</string>
+    <string name="sub_cta_continue_format">%1$s(으)로 계속 (%2$s)</string>
+    <string name="sub_cta_preview_format">%1$s 플랜 미리보기 (%2$s)</string>
+    <string name="sub_restore_purchases">구매 복원</string>
+    <string name="sub_manage_subscription">구독 관리</string>
+    <string name="sub_terms">약관</string>
+    <string name="sub_privacy">개인정보</string>
+
+    <!-- Auth Screen & Account Dialogs -->
+    <string name="auth_title_cloud">클라우드 온실</string>
+    <string name="auth_title_offline">오프라인 개인정보</string>
+    <string name="auth_continue_offline">오프라인으로 계속 (나중에)</string>
+    <string name="auth_hero_cloud_title">나만의 식물 일지 백업</string>
+    <string name="auth_hero_offline_title" formatted="false">100% 기기 내 저장 온실</string>
+    <string name="auth_hero_cloud_body">원하는 경우 로그인하여 여러 기기에서 식물, 공간 및 관리 주기를 동기화하세요. 계정이 없어도 오프라인에서 완벽히 작동합니다.</string>
+    <string name="auth_hero_offline_body">버던트펄스 FOSS는 네트워크 권한 없이 모든 식물, 광량 측정 및 기록을 기기 내에만 저장합니다.</string>
+    <string name="auth_continue_google">Google로 계속하기</string>
+    <string name="auth_or_with_email">또는 이메일로</string>
+    <string name="auth_sign_in">로그인</string>
+    <string name="auth_create_account">계정 만들기</string>
+    <string name="auth_display_name_label">표시 이름 (선택)</string>
+    <string name="auth_forgot_password">비밀번호를 잊으셨나요?</string>
+    <string name="auth_sign_in_with_email">이메일로 로그인</string>
+    <string name="auth_email_label">이메일 주소</string>
+    <string name="auth_email_error">올바른 이메일 주소를 입력하세요</string>
+    <string name="auth_password_label">비밀번호</string>
+    <string name="auth_password_hide">비밀번호 숨기기</string>
+    <string name="auth_password_show">비밀번호 표시</string>
+    <string name="auth_password_error">6자 이상 입력하세요</string>
+    <string name="auth_foss_no_account">계정 필요 없음</string>
+    <string name="auth_foss_export_hint">설정 -&gt; 데이터 &amp; 개인정보에서 언제든 전체 JSON 스냅샷을 내보내거나 복원하세요.</string>
+    <string name="auth_foss_return">온실로 돌아가기</string>
+    <string name="auth_reset_title">비밀번호 재설정</string>
+    <string name="auth_reset_body">계정 이메일을 입력하면 비밀번호 재설정 링크를 보내드립니다.</string>
+    <string name="auth_reset_send">재설정 링크 보내기</string>
+
+    <string name="account_logout_title">클라우드 동기화에서 로그아웃할까요?</string>
+    <string name="account_logout_body">로컬 식물, 공간 및 기록은 이 기기에 안전하게 보관됩니다. 다시 로그인할 때까지 클라우드 동기화가 일시 중지됩니다.</string>
+    <string name="account_keep_signed_in">로그인 유지</string>
+    <string name="account_delete_title_step1">클라우드 계정을 삭제할까요?</string>
+    <string name="account_delete_title_step2">최종 확인</string>
+    <string name="account_delete_body_step1">버던트펄스 클라우드 계정(%1$s)과 모든 동기화 백업 및 설정이 영구 삭제됩니다. 기기 내 로컬 식물은 안전하게 유지됩니다.</string>
+    <string name="account_delete_body_step2">삭제 후에는 클라우드 계정과 백업을 복구할 수 없습니다. 계속하려면 영구 삭제를 누르세요.</string>
+    <string name="account_deleting">삭제 중...</string>
+    <string name="account_permanently_delete">영구 삭제</string>
+    <string name="account_reauth_title">로그인 확인</string>
+    <string name="account_reauth_current_password">현재 비밀번호</string>
+    <string name="account_reauth_verifying">확인 중...</string>
+    <string name="account_reauth_google_delete">Google로 확인 후 삭제</string>
+    <string name="account_reauth_verify_delete">확인 후 삭제</string>
+    <string name="external_share_app_chooser">버던트펄스 공유</string>
+</resources>

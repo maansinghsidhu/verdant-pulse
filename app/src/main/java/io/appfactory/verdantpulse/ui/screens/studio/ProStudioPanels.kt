@@ -33,8 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.export.ExportedArtifact
 import io.appfactory.verdantpulse.data.repository.AddMilestoneRequest
 import io.appfactory.verdantpulse.data.repository.CreatePropagationRequest
@@ -54,6 +56,7 @@ import io.appfactory.verdantpulse.ui.components.PropagationComparisonPlate
 import io.appfactory.verdantpulse.ui.components.UrgencyPill
 import io.appfactory.verdantpulse.ui.viewmodel.CareSheetDraft
 import io.appfactory.verdantpulse.ui.viewmodel.PlantNutrientItem
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -74,21 +77,23 @@ fun PropagationStudioPanel(
 private fun NewCuttingFormCard(onCreateProject: (CreatePropagationRequest) -> Unit) {
     var newTitle by rememberSaveable { mutableStateOf("") }
     var newSpecies by rememberSaveable { mutableStateOf("") }
+    val defaultTitle = stringResource(R.string.studio_prop_default_title)
+    val defaultSpecies = stringResource(R.string.studio_prop_default_species)
     HerbariumCard {
-        Text("Start New Cutting", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.studio_prop_start_title), style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(
             value = newTitle,
             onValueChange = { newTitle = it },
-            label = { Text("Cutting label") },
-            placeholder = { Text("e.g. Pothos Vine Node #3") },
+            label = { Text(stringResource(R.string.studio_prop_label_hint)) },
+            placeholder = { Text(stringResource(R.string.studio_prop_label_placeholder)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = newSpecies,
             onValueChange = { newSpecies = it },
-            label = { Text("Species") },
-            placeholder = { Text("e.g. Epipremnum aureum") },
+            label = { Text(stringResource(R.string.studio_prop_species_hint)) },
+            placeholder = { Text(stringResource(R.string.studio_prop_species_placeholder)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -96,8 +101,8 @@ private fun NewCuttingFormCard(onCreateProject: (CreatePropagationRequest) -> Un
             onClick = {
                 onCreateProject(
                     CreatePropagationRequest(
-                        title = newTitle.ifBlank { "Greenhouse Cutting" },
-                        speciesName = newSpecies.ifBlank { "Houseplant Node" },
+                        title = newTitle.ifBlank { defaultTitle },
+                        speciesName = newSpecies.ifBlank { defaultSpecies },
                         medium = PropagationMedium.SPHAGNUM_MOSS,
                     ),
                 )
@@ -106,7 +111,7 @@ private fun NewCuttingFormCard(onCreateProject: (CreatePropagationRequest) -> Un
             },
             modifier = Modifier.testTag("btn_create_propagation"),
         ) {
-            Text("Log New Cutting")
+            Text(stringResource(R.string.studio_prop_log_new_btn))
         }
     }
 }
@@ -123,13 +128,18 @@ private fun PropagationProjectCard(item: PropagationWithProgress, onAddMilestone
             Column(modifier = Modifier.weight(1f)) {
                 Text(item.project.title, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    text = "${item.project.speciesName} · ${item.project.medium.label}",
+                    text =
+                    stringResource(
+                        R.string.studio_prop_meta_format,
+                        item.project.speciesName,
+                        stringResource(item.project.medium.labelRes),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Text(
-                text = "${progress.latestRootLengthMm} mm",
+                text = stringResource(R.string.studio_prop_root_mm_format, progress.latestRootLengthMm),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -138,10 +148,15 @@ private fun PropagationProjectCard(item: PropagationWithProgress, onAddMilestone
             progress = { progress.stageProgressFraction },
             modifier = Modifier.fillMaxWidth(),
         )
+        val velocityStr = String.format(Locale.getDefault(), "%.1f", progress.rootingVelocityMmPerDay)
         Text(
             text =
-            "Day ${progress.daysElapsed} · ${item.project.currentStage.label} · " +
-                "${"%.1f".format(progress.rootingVelocityMmPerDay)} mm/day",
+            stringResource(
+                R.string.studio_prop_progress_format,
+                progress.daysElapsed,
+                stringResource(item.project.currentStage.labelRes),
+                velocityStr,
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -151,6 +166,8 @@ private fun PropagationProjectCard(item: PropagationWithProgress, onAddMilestone
             PropagationComparisonPlate(baseline = base, latest = latest)
         }
         val nextStage = nextPropagationStage(item.project.currentStage)
+        val nextStageLabel = stringResource(nextStage.labelRes)
+        val milestoneCaption = stringResource(R.string.studio_prop_milestone_caption, nextStageLabel)
         OutlinedButton(
             onClick = {
                 onAddMilestone(
@@ -159,13 +176,13 @@ private fun PropagationProjectCard(item: PropagationWithProgress, onAddMilestone
                         stage = nextStage,
                         rootLengthMm = progress.latestRootLengthMm + 12,
                         leafCount = (latest?.leafCount ?: 1) + 1,
-                        caption = "Advanced to ${nextStage.label}",
+                        caption = milestoneCaption,
                     ),
                 )
             },
             modifier = Modifier.testTag("btn_advance_prop_${item.project.id}"),
         ) {
-            Text("+ Log ${nextStage.label} (+12 mm)")
+            Text(stringResource(R.string.studio_prop_advance_btn_format, nextStageLabel))
         }
     }
 }
@@ -186,75 +203,99 @@ fun NpkAndRepotPanel(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HerbariumCard(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-            Text("NPK & Repotting Planner · ${season.label}", style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.studio_npk_title_format, stringResource(season.labelRes)),
+                style = MaterialTheme.typography.titleLarge,
+            )
             Text(
                 text =
-                if (season.isDormantPeriod) {
-                    "Winter dormancy auto-pause active for sensitive species."
-                } else {
-                    "Active growing season: balanced feeding & spring root-bound checks."
-                },
+                stringResource(
+                    if (season.isDormantPeriod) {
+                        R.string.studio_npk_dormancy_active
+                    } else {
+                        R.string.studio_npk_growing_active
+                    },
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (items.isEmpty()) {
             HerbariumCard {
-                Text("No plants in conservatory yet", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.studio_npk_empty_title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "Add a houseplant on the Care tab to generate NPK feeding and repotting schedules.",
+                    text = stringResource(R.string.studio_npk_empty_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         items.forEach { item ->
-            HerbariumCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = item.plant.nickname,
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp),
-                    )
-                    UrgencyPill(
-                        urgency = item.fertilizerPlan.urgency,
-                        daysUntilDue = item.fertilizerPlan.daysUntilDue ?: 0L,
-                    )
-                }
-                Text(
-                    text = "NPK: ${item.fertilizerPlan.recommendedDilution}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = item.fertilizerPlan.advice,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = "Repot (${item.repotPlan.status.label}): ${item.repotPlan.substrateAdvice}",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Button(
-                        onClick = { onMarkFertilized(item.plant.id, item.plant.nickname) },
-                        enabled = !item.fertilizerPlan.isPausedForDormancy,
-                    ) {
-                        Text("Mark Fed", maxLines = 1)
-                    }
-                    OutlinedButton(onClick = { onMarkRepotted(item.plant.id, item.plant.nickname) }) {
-                        Text("Mark Repotted", maxLines = 1)
-                    }
-                }
+            NpkAndRepotItemCard(
+                item = item,
+                onMarkFertilized = onMarkFertilized,
+                onMarkRepotted = onMarkRepotted,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NpkAndRepotItemCard(
+    item: PlantNutrientItem,
+    onMarkFertilized: (String, String) -> Unit,
+    onMarkRepotted: (String, String) -> Unit,
+) {
+    HerbariumCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = item.plant.nickname,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            UrgencyPill(
+                urgency = item.fertilizerPlan.urgency,
+                daysUntilDue = item.fertilizerPlan.daysUntilDue ?: 0L,
+            )
+        }
+        Text(
+            text = stringResource(R.string.studio_npk_ratio_format, item.fertilizerPlan.recommendedDilution),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = item.fertilizerPlan.advice,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text =
+            stringResource(
+                R.string.studio_repot_advice_format,
+                stringResource(item.repotPlan.status.labelRes),
+                item.repotPlan.substrateAdvice,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Button(
+                onClick = { onMarkFertilized(item.plant.id, item.plant.nickname) },
+                enabled = !item.fertilizerPlan.isPausedForDormancy,
+            ) {
+                Text(stringResource(R.string.studio_mark_fed), maxLines = 1)
+            }
+            OutlinedButton(onClick = { onMarkRepotted(item.plant.id, item.plant.nickname) }) {
+                Text(stringResource(R.string.studio_mark_repotted), maxLines = 1)
             }
         }
     }
@@ -271,24 +312,28 @@ fun MicroclimateMatrixPanel(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HerbariumCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
             Text(
-                text = "Conservatory Harmony: ${summary.overallHarmonyPercent}%",
+                text = stringResource(R.string.studio_matrix_harmony_format, summary.overallHarmonyPercent),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.testTag("matrix_harmony_score"),
             )
             Text(
                 text =
-                "${summary.optimalCount} optimal · ${summary.borderlineCount} borderline · " +
-                    "${summary.mismatchCount} mismatched",
+                stringResource(
+                    R.string.studio_matrix_counts_format,
+                    summary.optimalCount,
+                    summary.borderlineCount,
+                    summary.mismatchCount,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         if (summary.plantMatches.isEmpty()) {
             HerbariumCard {
-                Text("No plants to evaluate yet", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.studio_matrix_empty_title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "Add plants and save room lux measurements to spot light & humidity mismatches.",
+                    text = stringResource(R.string.studio_matrix_empty_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -329,7 +374,7 @@ private fun MicroclimateMatchCard(
                 shape = MaterialTheme.shapes.small,
             ) {
                 Text(
-                    text = match.status.label,
+                    text = stringResource(match.status.labelRes),
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -347,7 +392,7 @@ private fun MicroclimateMatchCard(
                 onClick = { onRelocatePlant(match.plantId, suggestedRoom) },
                 modifier = Modifier.testTag("btn_relocate_${match.plantId}"),
             ) {
-                Text("Move to ${suggestedRoom.name}")
+                Text(stringResource(R.string.studio_matrix_move_to_format, suggestedRoom.name))
             }
         }
     }
@@ -358,20 +403,28 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
     var newRoomName by rememberSaveable { mutableStateOf("") }
     var selectedDirection by rememberSaveable { mutableStateOf(WindowDirection.EAST) }
     HerbariumCard {
-        Text("Rooms (${rooms.size})", style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.studio_rooms_count_format, rooms.size),
+            style = MaterialTheme.typography.titleMedium,
+        )
         rooms.forEach { room ->
             Text(
                 text =
-                "• ${room.name}: ${room.measuredFootCandles.roundToInt()} fc · " +
-                    "${room.humidityPercent}% RH (${room.windowDirection.label})",
+                stringResource(
+                    R.string.studio_room_line_format,
+                    room.name,
+                    room.measuredFootCandles.roundToInt(),
+                    room.humidityPercent,
+                    stringResource(room.windowDirection.labelRes),
+                ),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
         OutlinedTextField(
             value = newRoomName,
             onValueChange = { newRoomName = it },
-            label = { Text("Add room name") },
-            placeholder = { Text("e.g. Sunlit Kitchen Sill") },
+            label = { Text(stringResource(R.string.studio_room_add_label)) },
+            placeholder = { Text(stringResource(R.string.studio_room_add_placeholder)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -383,7 +436,7 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
                 FilterChip(
                     selected = selectedDirection == dir,
                     onClick = { selectedDirection = dir },
-                    label = { Text(dir.label, maxLines = 1) },
+                    label = { Text(stringResource(dir.labelRes), maxLines = 1) },
                 )
             }
         }
@@ -402,7 +455,7 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
                 }
             },
         ) {
-            Text("Add Measured Room")
+            Text(stringResource(R.string.studio_room_add_btn))
         }
     }
 }
@@ -420,11 +473,11 @@ fun CareSheetStudioPanel(
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HerbariumCard {
-            Text("Plant-Sitter Care Sheet Studio", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.studio_caresheet_title), style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(
                 value = draft.title,
                 onValueChange = { onUpdateDraft(draft.copy(title = it)) },
-                label = { Text("Guide Title") },
+                label = { Text(stringResource(R.string.studio_caresheet_guide_title_label)) },
                 singleLine = true,
                 modifier =
                 Modifier
@@ -434,14 +487,14 @@ fun CareSheetStudioPanel(
             OutlinedTextField(
                 value = draft.dateRange,
                 onValueChange = { onUpdateDraft(draft.copy(dateRange = it)) },
-                label = { Text("Travel Dates") },
+                label = { Text(stringResource(R.string.studio_caresheet_travel_dates_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = draft.ownerNote,
                 onValueChange = { onUpdateDraft(draft.copy(ownerNote = it)) },
-                label = { Text("Sitter Instructions") },
+                label = { Text(stringResource(R.string.studio_caresheet_instructions_label)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             FlowRow(
@@ -449,10 +502,10 @@ fun CareSheetStudioPanel(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Button(onClick = onExportPdf, modifier = Modifier.testTag("btn_export_pdf")) {
-                    Text("Generate PDF", maxLines = 1)
+                    Text(stringResource(R.string.studio_caresheet_export_pdf), maxLines = 1)
                 }
                 OutlinedButton(onClick = onExportPng, modifier = Modifier.testTag("btn_export_png")) {
-                    Text("Generate PNG Card", maxLines = 1)
+                    Text(stringResource(R.string.studio_caresheet_export_png), maxLines = 1)
                 }
                 if (lastArtifact != null) {
                     OutlinedButton(
@@ -462,7 +515,7 @@ fun CareSheetStudioPanel(
                     ) {
                         Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Share", maxLines = 1)
+                        Text(stringResource(R.string.action_share), maxLines = 1)
                     }
                 }
             }
@@ -477,7 +530,10 @@ fun CareSheetStudioPanel(
         }
         if (preview != null) {
             HerbariumCard(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                Text("Live Printable Preview", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.studio_caresheet_preview_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 Text(
                     text = preview.toMarkdown(),
                     style = MaterialTheme.typography.bodySmall,

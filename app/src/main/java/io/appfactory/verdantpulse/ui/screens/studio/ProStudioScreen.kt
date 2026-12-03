@@ -1,5 +1,6 @@
 package io.appfactory.verdantpulse.ui.screens.studio
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,8 +28,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.repository.AddMilestoneRequest
 import io.appfactory.verdantpulse.data.repository.CreatePropagationRequest
 import io.appfactory.verdantpulse.data.repository.UpsertRoomRequest
@@ -39,11 +42,11 @@ import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.viewmodel.CareSheetDraft
 import io.appfactory.verdantpulse.ui.viewmodel.ProStudioUiState
 
-private enum class StudioSection(val label: String, val tag: String) {
-    PROPAGATION("Propagation", "studio_tab_propagation"),
-    NPK_REPOT("NPK & Repot", "studio_tab_npk"),
-    MATRIX("Microclimate", "studio_tab_matrix"),
-    CARE_SHEET("Care Sheet", "studio_tab_caresheet"),
+private enum class StudioSection(@StringRes val labelRes: Int, val tag: String) {
+    PROPAGATION(R.string.studio_tab_propagation, "studio_tab_propagation"),
+    NPK_REPOT(R.string.studio_tab_npk, "studio_tab_npk"),
+    MATRIX(R.string.studio_tab_matrix, "studio_tab_matrix"),
+    CARE_SHEET(R.string.studio_tab_caresheet, "studio_tab_caresheet"),
 }
 
 @Composable
@@ -86,7 +89,7 @@ fun ProStudioScreen(
                         FilterChip(
                             selected = activeSection == section,
                             onClick = { activeSection = section },
-                            label = { Text(section.label, maxLines = 1) },
+                            label = { Text(stringResource(section.labelRes), maxLines = 1) },
                             modifier = Modifier.testTag(section.tag),
                         )
                     }
@@ -121,7 +124,7 @@ private fun ProStudioHeader(tier: AppTier, feedbackMessage: String?) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Botanical Studio",
+                text = stringResource(R.string.studio_title),
                 style = MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -137,7 +140,10 @@ private fun ProStudioHeader(tier: AppTier, feedbackMessage: String?) {
                 shape = MaterialTheme.shapes.small,
             ) {
                 Text(
-                    text = if (tier == AppTier.PRO) "PRO ACTIVE" else "PRO",
+                    text =
+                    stringResource(
+                        if (tier == AppTier.PRO) R.string.studio_badge_pro_active else R.string.studio_badge_pro,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     modifier =
@@ -219,20 +225,21 @@ private fun ProUpgradeGateCard(onViewPlans: () -> Unit) {
     HerbariumCard(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
-            Text("VerdantPulse Pro Conservatory", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.studio_gate_title), style = MaterialTheme.typography.titleLarge)
         }
         Text(
-            text =
-            "Level up your indoor greenhouse with propagation labs, NPK schedules, " +
-                "microclimate diagnostics, and printable sitter sheets:",
+            text = stringResource(R.string.studio_gate_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         ProFeature.entries.forEach { feature ->
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("• ${feature.title}", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = feature.summary,
+                    text = stringResource(R.string.studio_gate_bullet_format, stringResource(feature.titleRes)),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(feature.summaryRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -247,7 +254,11 @@ private fun ProUpgradeGateCard(onViewPlans: () -> Unit) {
                 .testTag("btn_unlock_pro_preview"),
         ) {
             Icon(Icons.Outlined.WorkspacePremium, contentDescription = null)
-            Text("Explore Pro Plans", modifier = Modifier.padding(start = 8.dp), maxLines = 1)
+            Text(
+                stringResource(R.string.studio_gate_cta),
+                modifier = Modifier.padding(start = 8.dp),
+                maxLines = 1,
+            )
         }
     }
 }

@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App, Widget, Tile & Shortcuts -->
+    <string name="app_name">فيردانت بالس</string>
+    <string name="widget_watering_description">قائمة ري النباتات المنزلية اليوم مع إتمامها بنقرة واحدة.</string>
+    <string name="widget_header">فيردانت بالس · قائمة الري</string>
+    <string name="widget_empty">جميع النباتات مروية. انقر لفتح المشتل.</string>
+    <string name="widget_action_water">ري</string>
+    <string name="widget_status_overdue">متأخر %1$dي</string>
+    <string name="widget_status_due_today">مستحق اليوم</string>
+    <string name="widget_status_upcoming">بعد %1$dي</string>
+    <string name="tile_quick_lux_label">مقياس اللوكس السريع</string>
+    <string name="shortcut_measure_light_short">قياس الضوء</string>
+    <string name="shortcut_measure_light_long">قياس الإضاءة المحيطة للنباتات (Lux و FC)</string>
+    <string name="shortcut_log_watering_short">تسجيل الري</string>
+    <string name="shortcut_log_watering_long">فتح قائمة الري اليومية</string>
+    <string name="channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="channel_play">Google Play</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_care">العناية</string>
+    <string name="nav_lux">الإضاءة</string>
+    <string name="nav_species">الأنواع</string>
+    <string name="nav_studio">الاستوديو</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_remove">إزالة</string>
+    <string name="action_dismiss">تجاهل</string>
+    <string name="action_continue">متابعة</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_add">إضافة</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">اللغة</string>
+    <string name="settings_language_dialog_title">اختر لغة التطبيق</string>
+    <string name="language_system_default">افتراضي النظام</string>
+
+    <!-- Enums -->
+    <string name="light_zone_low">إضاءة منخفضة</string>
+    <string name="light_zone_medium">غير مباشرة متوسطة</string>
+    <string name="light_zone_bright_indirect">ساطعة غير مباشرة</string>
+    <string name="light_zone_direct">شمس مباشرة</string>
+
+    <string name="pot_material_terracotta">فخار تيراكوتا</string>
+    <string name="pot_material_ceramic_glazed">سيراميك مزجج</string>
+    <string name="pot_material_plastic">بلاستيك معاد تدويره</string>
+    <string name="pot_material_nursery_pot">أصيص مشتل</string>
+    <string name="pot_material_self_watering">ري ذاتي</string>
+    <string name="pot_material_glass_vessel">زجاج / شبه مائي</string>
+
+    <string name="pot_size_tiny">صغير جداً</string>
+    <string name="pot_size_small">صغير</string>
+    <string name="pot_size_medium">متوسط</string>
+    <string name="pot_size_large">كبير</string>
+    <string name="pot_size_xl">كبير جداً</string>
+
+    <string name="substrate_chunky_aroid">لحاء خشن للأرويد</string>
+    <string name="substrate_cactus_gritty">تربة صبار وحجر خفاف</string>
+    <string name="substrate_all_purpose_peat">تربة زراعية متعددة الاستخدام</string>
+    <string name="substrate_moisture_retentive">خث وجوز هند حافظ للرطوبة</string>
+    <string name="substrate_sphagnum_moss">طحلب سفاجنوم طويل الألياف</string>
+    <string name="substrate_semi_hydro_leca">كرات ليكا شبه مائية</string>
+
+    <string name="season_spring">الربيع</string>
+    <string name="season_summer">الصيف</string>
+    <string name="season_autumn">الخريف</string>
+    <string name="season_winter">الشتاء</string>
+
+    <string name="window_north">نافذة شمالية</string>
+    <string name="window_east">نافذة شرقية</string>
+    <string name="window_south">نافذة جنوبية</string>
+    <string name="window_west">نافذة غربية</string>
+    <string name="window_interior">داخلي / رف</string>
+    <string name="window_grow_light">إضاءة نمو كاملة الطيف</string>
+
+    <string name="care_action_watered">تم الري</string>
+    <string name="care_action_misted">تم الرش</string>
+    <string name="care_action_fertilized">تم التسميد</string>
+    <string name="care_action_repotted">تم النقل</string>
+    <string name="care_action_pruned">تم التقليم</string>
+    <string name="care_action_snoozed">تم التأجيل</string>
+    <string name="care_action_rotated">تم التدوير</string>
+
+    <string name="light_fit_ideal">مناسب تماماً</string>
+    <string name="light_fit_acceptable">مقبول</string>
+    <string name="light_fit_too_dark">مظلم جداً</string>
+    <string name="light_fit_too_bright">ساطع جداً</string>
+
+    <string name="prop_medium_water">ماء مفلتر</string>
+    <string name="prop_medium_sphagnum">طحلب سفاجنوم رطب</string>
+    <string name="prop_medium_perlite">بيرلايت خشن</string>
+    <string name="prop_medium_leca">حصى ليكا</string>
+    <string name="prop_medium_aroid_soil">خليط أرويد هوائي</string>
+
+    <string name="prop_stage_cutting_taken">أُخذت العقلة</string>
+    <string name="prop_stage_callusing">تكون الكالس</string>
+    <string name="prop_stage_root_nubs">بدايات الجذور</string>
+    <string name="prop_stage_secondary_roots">جذور ثانوية</string>
+    <string name="prop_stage_ready_to_pot">جاهزة للغرس</string>
+    <string name="prop_stage_potted_up">تم الغرس</string>
+
+    <string name="repot_status_healthy">الجذور متوازنة</string>
+    <string name="repot_status_check_roots">افحص الجذور قريباً</string>
+    <string name="repot_status_due">يتطلب تغيير الأصيص</string>
+
+    <string name="microclimate_optimal">تطابق مثالي</string>
+    <string name="microclimate_borderline">على الحد</string>
+    <string name="microclimate_too_dark">مظلم جداً</string>
+    <string name="microclimate_too_bright">ساطع جداً</string>
+    <string name="microclimate_low_humidity">رطوبة منخفضة</string>
+
+    <!-- Preferences & Account Enums -->
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+
+    <string name="light_unit_fc">شمعة-قدم (fc)</string>
+    <string name="light_unit_lux">لوكس (lx)</string>
+
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">البريد وكلمة المرور</string>
+    <string name="auth_provider_local_preview">جلسة معاينة</string>
+    <string name="auth_provider_foss_local">جهاز غير متصل</string>
+
+    <!-- Pro Features & Plans -->
+    <string name="pro_feature_prop_title">استوديو الإكثار والنمو</string>
+    <string name="pro_feature_prop_summary">سجل مراحل العقل المؤرخة، سرعة التجذير، وشريط المقارنة التفاعلي.</string>
+    <string name="pro_feature_npk_title">مخطط التسميد NPK والنقل</string>
+    <string name="pro_feature_npk_summary">جداول تخفيف NPK الموسمية مع إيقاف تلقائي خلال السكون الشتوي.</string>
+    <string name="pro_feature_matrix_title">مصفوفة المناخ الدقيق للغرف</string>
+    <string name="pro_feature_matrix_summary">مقارنة قراءات اللوكس والرطوبة لاكتشاف النباتات الموضوعة في مكان غير مناسب.</string>
+    <string name="pro_feature_caresheet_title">استوديو بطاقات العناية PDF و PNG</string>
+    <string name="pro_feature_caresheet_summary">إنشاء أدلة عناية قابلة للطباعة مع تنبيهات السمية للحيوانات الأليفة.</string>
+
+    <string name="plan_monthly_title">شهري</string>
+    <string name="plan_monthly_price">$2.99 / شهر</string>
+    <string name="plan_monthly_subtitle">اشتراك شهري مرن</string>
+    <string name="plan_yearly_title">سنوي</string>
+    <string name="plan_yearly_price">$19.99 / سنة</string>
+    <string name="plan_yearly_subtitle">أفضل قيمة طوال العام</string>
+    <string name="plan_yearly_badge" formatted="false">وفر 44%</string>
+    <string name="plan_lifetime_title">مدى الحياة</string>
+    <string name="plan_lifetime_price">$39.99 مرة واحدة</string>
+    <string name="plan_lifetime_subtitle">ادفع مرة واحدة واحتفظ بمزايا Pro للأبد</string>
+    <string name="plan_lifetime_badge">دفعة واحدة</string>
+
+    <!-- Legal Dialog Titles & Bodies -->
+    <string name="legal_privacy_title">سياسة الخصوصية</string>
+    <string name="legal_terms_title">شروط الخدمة</string>
+    <string name="legal_licenses_title">تراخيص المصدر المفتوح</string>
+    <string name="legal_privacy_h1" formatted="false">عناية بالنباتات دون اتصال 100%</string>
+    <string name="legal_privacy_b1">يحفظ فيردانت بالس قائمة نباتاتك وغرفك وسجلات الري ومراحل الإكثار محلياً عبر Android Room و DataStore. تستخدم قراءات الضوء مستشعر TYPE_LIGHT محلياً ولا يتم تسجيلها أو إرسالها أبداً.</string>
+    <string name="legal_privacy_h2_foss">ضمان FOSS بدون شبكة</string>
+    <string name="legal_privacy_h2_play">مزامنة سحابية اختيارية</string>
+    <string name="legal_privacy_b2_foss">لا يحتوي إصدار FOSS هذا على أي أدوات تحليل أو إعلانات ولا يطلب إذن INTERNET. يتم تصدير النسخ الاحتياطية كملفات JSON محلية تحت تحكمك.</string>
+    <string name="legal_privacy_b2_play">تسجيل الدخول والمزامنة السحابية اختياريان تماماً. عند اختيار الدخول عبر Google أو البريد، تُحفظ جلستك المشفرة ونسختك الاحتياطية في قاعدة بيانات فيردانت بالس المعزولة ويمكن حذفها في أي وقت من الإعدادات -&gt; حذف الحساب.</string>
+    <string name="legal_terms_h1">الاستخدام الشخصي للمشتل</string>
+    <string name="legal_terms_b1">يُقدّم فيردانت بالس لمتابعة العناية النباتية وتقدير الإضاءة شخصياً. فترات الري وملاحظات السمية إرشادية فقط — استشر الطبيب البيطري دائماً إذا ابتلع حيوانك الأليف الأوراق.</string>
+    <string name="legal_terms_h2">الاشتراكات والملكية المحلية</string>
+    <string name="legal_terms_b2">متابعة الري الأساسية ومقياس اللوكس و207+ بطاقة أنواع وتصدير JSON مجانية للأبد. يمكن إدارة أدوات Pro الاختيارية أو إلغاؤها من اشتراكات Google Play.</string>
+    <string name="legal_licenses_body">فيردانت بالس برنامج مفتوح المصدر مرخص بموجب رخصة Apache 2.0.\n\nمبني باستخدام:\n• Kotlin و Kotlinx Coroutines / Serialization (Apache 2.0)\n• Jetpack Compose و Material 3 و Room و DataStore و Glance (Apache 2.0)\n• AndroidX Lifecycle و Navigation (Apache 2.0)</string>
+
+    <!-- Care Queue Screen & Add Plant Dialog -->
+    <string name="care_cd_add_plant">إضافة نبات</string>
+    <string name="care_subtitle_season_cadence">قائمة اليوم · وتيرة %1$s</string>
+    <string name="care_due_count_format">%1$d مستحق</string>
+    <string name="care_schedule_line_format">كل %1$dي · %2$s %3$s · %4$s</string>
+    <string name="care_pet_safe">آمن للحيوانات</string>
+    <string name="care_toxic_to_pets">سام للحيوانات</string>
+    <string name="care_light_humidity_pet_format">%1$s · %2$d%%+ رطوبة · %3$s</string>
+    <string name="care_action_water">ري</string>
+    <string name="care_action_snooze_2d">+2ي</string>
+    <string name="care_action_mist_now">رش الآن</string>
+    <string name="care_action_mist">رش</string>
+    <string name="care_cd_remove_plant">إزالة %1$s</string>
+    <string name="care_empty_title">مشتلك هادئ</string>
+    <string name="care_empty_body">أضف أول نبات منزلي من 207 بطاقة أنواع دون اتصال أو استعد المجموعة التجريبية.</string>
+    <string name="care_empty_add_first">إضافة أول نبات</string>
+    <string name="care_empty_restore_sample">استعادة العينة</string>
+    <string name="care_delete_dialog_title">إزالة %1$s؟</string>
+    <string name="care_delete_dialog_body">سيؤدي هذا إلى إزالة %1$s من مشتلك وجدول العناية.</string>
+
+    <string name="add_plant_title">إضافة نبات منزلي</string>
+    <string name="add_plant_save">حفظ النبات</string>
+    <string name="add_plant_default_nickname">نباتي المنزلي</string>
+    <string name="add_plant_nickname_label">اسم النبات</string>
+    <string name="add_plant_nickname_placeholder">مثال: فيكس غرفة المعيشة</string>
+    <string name="add_plant_species_filter_label">تصفية قوالب الأنواع</string>
+    <string name="add_plant_species_filter_placeholder">ابحث في 207+ نوع...</string>
+    <string name="add_plant_misting_reminders">تذكيرات الرش بالرذاذ</string>
+    <string name="add_plant_species_preset_label">قالب النوع (اختياري)</string>
+    <string name="add_plant_room_label">الغرفة</string>
+    <string name="add_plant_pot_material_label">مادة الأصيص</string>
+    <string name="add_plant_pot_size_label">حجم الأصيص</string>
+    <string name="add_plant_pot_size_option_format">%1$s (%2$s)</string>
+    <string name="add_plant_base_watering_interval">فترة الري الأساسية</string>
+    <string name="add_plant_cd_decrease_interval">تقليل فترة الري</string>
+    <string name="add_plant_cd_increase_interval">زيادة فترة الري</string>
+    <string name="add_plant_days_short_format">%1$dي</string>
+
+    <!-- Botanical Components -->
+    <string name="urgency_overdue_format">متأخر %1$dي</string>
+    <string name="urgency_due_today">مستحق اليوم</string>
+    <string name="urgency_upcoming_format">بعد %1$dي</string>
+    <string name="urgency_dormancy">سكون</string>
+    <string name="prop_compare_start_format">البداية: %1$d مم · %2$s</string>
+    <string name="prop_compare_latest_format">الأحدث: %1$d مم · %2$s</string>
+
+    <!-- Species Library Screen -->
+    <string name="species_title">مكتبة المعشبة</string>
+    <string name="species_count_format">%1$d من %2$d بطاقة عناية دون اتصال</string>
+    <string name="species_search_placeholder">ابحث عن مونستيرا، كلاثيا، هويا...</string>
+    <string name="species_filter_pet_safe">آمن للحيوانات</string>
+    <string name="species_empty_title">لا توجد أنواع مطابقة</string>
+    <string name="species_empty_body">امسح البحث أو مرشح الإضاءة لعرض جميع البطاقات (%1$d).</string>
+    <string name="species_clear_filters">مسح المرشحات</string>
+    <string name="species_meta_format">%1$s (%2$d–%3$d fc) · ري ~%4$dي · %5$d–%6$d%% رطوبة</string>
+    <string name="species_soil_toxicity_format">التربة: %1$s · %2$s</string>
+
+    <!-- Lux Meter Screen & Dial -->
+    <string name="lux_title">مقياس الإضاءة المحيطة</string>
+    <string name="lux_subtitle">مستشعر TYPE_LIGHT دون اتصال · مصنف المناطق الضوئية للنبات</string>
+    <string name="lux_owned_spots_header">نباتاتك في هذا المكان</string>
+    <string name="lux_thrives_here_format">تزدهر هنا (%1$s)</string>
+    <string name="lux_species_ideal_fc_format">• %1$s (%2$d fc مثالي)</string>
+    <string name="lux_min_format">الأدنى %1$d lx</string>
+    <string name="lux_range_format">النطاق %1$s</string>
+    <string name="lux_peak_format">الذروة %1$d lx</string>
+    <string name="lux_prefers_format">يفضل %1$s</string>
+    <string name="lux_controls_title">وضع المستشعر وإعدادات الاختبار</string>
+    <string name="lux_preset_live">مباشر</string>
+    <string name="lux_preset_low">منخفض (45 fc)</string>
+    <string name="lux_preset_medium">متوسط (180 fc)</string>
+    <string name="lux_preset_bright">ساطع (420 fc)</string>
+    <string name="lux_preset_direct">مباشر (1100 fc)</string>
+    <string name="lux_calibration_format">معايرة المستشعر: %1$sx</string>
+    <string name="lux_save_to_room_label">حفظ القراءة في مناخ الغرفة</string>
+    <string name="lux_dial_lx_format">%1$d lx</string>
+    <string name="lux_dial_fc_format">%1$d fc</string>
+    <string name="lux_dial_lux_format">%1$d لوكس</string>
+    <string name="lux_dial_zone_sim_format">%1$s · محاكاة</string>
+
+    <!-- Pro Studio Screen & Panels -->
+    <string name="studio_tab_propagation">الإكثار</string>
+    <string name="studio_tab_npk">التسميد والنقل</string>
+    <string name="studio_tab_matrix">المناخ الدقيق</string>
+    <string name="studio_tab_caresheet">دليل العناية</string>
+    <string name="studio_title">الاستوديو النباتي</string>
+    <string name="studio_badge_pro_active">PRO مفعل</string>
+    <string name="studio_badge_pro">PRO</string>
+    <string name="studio_gate_title">مشتل فيردانت بالس Pro</string>
+    <string name="studio_gate_body">ارتقِ بحديقتك الداخلية مع مختبر الإكثار وجداول NPK وتشخيص المناخ الدقيق وبطاقات العناية القابلة للطباعة:</string>
+    <string name="studio_gate_bullet_format">• %1$s</string>
+    <string name="studio_gate_cta">استكشف خطط Pro</string>
+
+    <string name="studio_prop_start_title">بدء عقلة جديدة</string>
+    <string name="studio_prop_label_hint">اسم العقلة</string>
+    <string name="studio_prop_label_placeholder">مثال: عقدة بوتس #3</string>
+    <string name="studio_prop_species_hint">النوع</string>
+    <string name="studio_prop_species_placeholder">مثال: Epipremnum aureum</string>
+    <string name="studio_prop_default_title">عقلة المشتل</string>
+    <string name="studio_prop_default_species">عقدة نبات</string>
+    <string name="studio_prop_log_new_btn">تسجيل عقلة جديدة</string>
+    <string name="studio_prop_meta_format">%1$s · %2$s</string>
+    <string name="studio_prop_root_mm_format">%1$d مم</string>
+    <string name="studio_prop_progress_format">اليوم %1$d · %2$s · %3$s مم/يوم</string>
+    <string name="studio_prop_milestone_caption">تقدّم إلى %1$s</string>
+    <string name="studio_prop_advance_btn_format">+ تسجيل %1$s (+12 مم)</string>
+
+    <string name="studio_npk_title_format">مخطط NPK والنقل · %1$s</string>
+    <string name="studio_npk_dormancy_active">التوقف التلقائي للسكون الشتوي مفعل للأنواع الحساسة.</string>
+    <string name="studio_npk_growing_active">موسم النمو النشط: تسميد متوازن وفحص الجذور.</string>
+    <string name="studio_npk_empty_title">لا توجد نباتات في المشتل بعد</string>
+    <string name="studio_npk_empty_body">أضف نباتاً في تبويب العناية لإنشاء جداول NPK والنقل.</string>
+    <string name="studio_npk_ratio_format">NPK: %1$s</string>
+    <string name="studio_repot_advice_format">النقل (%1$s): %2$s</string>
+    <string name="studio_mark_fed">تم التسميد</string>
+    <string name="studio_mark_repotted">تم النقل</string>
+
+    <string name="studio_matrix_harmony_format">انسجام المشتل: %1$d%%</string>
+    <string name="studio_matrix_counts_format">%1$d مثالي · %2$d حدي · %3$d غير متطابق</string>
+    <string name="studio_matrix_empty_title">لا توجد نباتات للتقييم بعد</string>
+    <string name="studio_matrix_empty_body">أضف نباتات واحفظ قياسات اللوكس للغرف لاكتشاف عدم تطابق الإضاءة والرطوبة.</string>
+    <string name="studio_matrix_move_to_format">نقل إلى %1$s</string>
+    <string name="studio_rooms_count_format">الغرف (%1$d)</string>
+    <string name="studio_room_line_format">• %1$s: %2$d fc · %3$d%% رطوبة (%4$s)</string>
+    <string name="studio_room_add_label">إضافة اسم غرفة</string>
+    <string name="studio_room_add_placeholder">مثال: نافذة المطبخ المشمسة</string>
+    <string name="studio_room_add_btn">إضافة غرفة مقاسة</string>
+
+    <string name="studio_caresheet_title">استوديو دليل العناية للمضيف</string>
+    <string name="studio_caresheet_guide_title_label">عنوان الدليل</string>
+    <string name="studio_caresheet_travel_dates_label">تواريخ السفر</string>
+    <string name="studio_caresheet_instructions_label">تعليمات العناية</string>
+    <string name="studio_caresheet_export_pdf">إنشاء PDF</string>
+    <string name="studio_caresheet_export_png">إنشاء بطاقة PNG</string>
+    <string name="studio_caresheet_preview_title">معاينة الطباعة المباشرة</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">الإعدادات والمعشبة</string>
+    <string name="settings_backup_share_title">نسخة فيردانت بالس الاحتياطية</string>
+    <string name="settings_error_no_share_app">لا يوجد تطبيق مشاركة متاح على هذا الجهاز.</string>
+    <string name="settings_error_no_store_page">صفحة المتجر غير متاحة على هذا الجهاز.</string>
+    <string name="settings_error_no_browser">المتصفح غير متاح على هذا الجهاز.</string>
+    <string name="settings_share_app_text">تابع جدول الري وقِس إضاءة نباتاتك دون اتصال مع فيردانت بالس!</string>
+    <string name="settings_clear_cache_title">مسح ذاكرة التصدير المؤقتة؟</string>
+    <string name="settings_clear_cache_body">يزيل ملفات PDF و PNG و JSON المؤقتة من ذاكرة التطبيق.</string>
+    <string name="settings_clear_cache_confirm">مسح الذاكرة</string>
+    <string name="settings_account_title">الحساب والمزامنة السحابية</string>
+    <string name="settings_offline_privacy_title">الخصوصية دون اتصال</string>
+    <string name="settings_foss_privacy_body" formatted="false">يعمل إصدار FOSS دون اتصال بنسبة 100% بدون متتبعات أو وصول للشبكة. استخدم التصدير المحلي JSON أدناه لنقل بياناتك.</string>
+    <string name="settings_export_local_backup">تصدير نسخة محلية</string>
+    <string name="settings_cloud_signed_out_body" formatted="false">احفظ نسخة احتياطية من نباتاتك وغرفك ومراحل الإكثار عبر الأجهزة. اختياري 100% — مشتلك يعمل دائماً دون اتصال.</string>
+    <string name="settings_sign_in_create_account">تسجيل الدخول / إنشاء حساب</string>
+    <string name="settings_sync_syncing">جارٍ مزامنة المشتل...</string>
+    <string name="settings_sync_needs_attention">تحتاج المزامنة إلى انتباه</string>
+    <string name="settings_sync_last_synced_format">آخر مزامنة %1$s</string>
+    <string name="settings_sync_ready">جاهز للمزامنة</string>
+    <string name="settings_sync_provider_format">%1$s · %2$s</string>
+    <string name="settings_sync_now">مزامنة الآن</string>
+    <string name="settings_log_out">تسجيل الخروج</string>
+    <string name="settings_delete_account">حذف الحساب</string>
+    <string name="settings_membership_title">الخطة والعضوية</string>
+    <string name="settings_membership_pro">الخطة النشطة: المشتل Pro</string>
+    <string name="settings_membership_free">الخطة النشطة: مجاني للأبد</string>
+    <string name="settings_badge_pro">PRO</string>
+    <string name="settings_badge_free">مجاني</string>
+    <string name="settings_membership_summary">يشمل المجاني نباتات غير محدودة ومقياس Lux/FC و207+ نوع ونسخ JSON. يفتح Pro استوديو الإكثار وNPK والمناخ وبطاقات العناية.</string>
+    <string name="settings_manage_plan_btn">إدارة الخطة ومقارنة المزايا</string>
+    <string name="settings_prefs_title">تفضيلات التطبيق</string>
+    <string name="settings_theme_label">المظهر</string>
+    <string name="settings_dynamic_color">ألوان Material You الديناميكية</string>
+    <string name="settings_light_unit_label">وحدة مقياس الضوء الأساسية</string>
+    <string name="settings_haptics_label">اهتزاز لمسي عند الري</string>
+    <string name="settings_southern_hemisphere">فصول نصف الكرة الجنوبي</string>
+    <string name="settings_season_override_label">تحديد فصل النتح يدوياً</string>
+    <string name="settings_season_auto">تلقائي</string>
+    <string name="settings_data_privacy_title">البيانات والخصوصية</string>
+    <string name="settings_export_json">تصدير JSON</string>
+    <string name="settings_share_file">مشاركة الملف</string>
+    <string name="settings_restore_sample">استعادة العينة</string>
+    <string name="settings_latest_backup_format">أحدث نسخة (%1$d حرف) محفوظة محلياً</string>
+    <string name="settings_paste_json_label">الصق JSON الاحتياطي للاستعادة</string>
+    <string name="settings_restore_pasted_json">استعادة JSON الملصق</string>
+    <string name="settings_clear_export_cache">مسح ذاكرة التصدير</string>
+    <string name="settings_privacy_policy">سياسة الخصوصية</string>
+    <string name="settings_terms_of_service">شروط الخدمة</string>
+    <string name="settings_about_title">حول التطبيق</string>
+    <string name="settings_version_channel_format">فيردانت بالس v%1$s · %2$s</string>
+    <string name="settings_about_tagline">بدون إعلانات، بدون تتبع. مصمم لعناية هادئة بالنباتات المنزلية.</string>
+    <string name="settings_rate_app">تقييم التطبيق</string>
+    <string name="settings_share_app">مشاركة التطبيق</string>
+    <string name="settings_send_feedback">إرسال ملاحظات</string>
+    <string name="settings_open_source_licenses">تراخيص المصدر المفتوح</string>
+    <string name="settings_dev_title">المطور والمعاينة</string>
+    <string name="settings_dev_subtitle">اختبار وضعي المجاني و Pro محلياً</string>
+    <string name="settings_dev_cd_collapse">طي خيارات المطور</string>
+    <string name="settings_dev_cd_expand">توسيع خيارات المطور</string>
+    <string name="settings_dev_preview_title">معاينة مزايا Pro</string>
+    <string name="settings_dev_preview_pro">جارٍ معاينة المشتل Pro</string>
+    <string name="settings_dev_preview_free">الوضع المجاني القياسي</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">خطط فيردانت بالس</string>
+    <string name="sub_billing_preview_msg">تُفتح فواتير Google Play عند الإطلاق في المتجر. تبقى الباقة المجانية غير محدودة للأبد، أو جرّب Pro من الإعدادات -&gt; المطور والمعاينة.</string>
+    <string name="sub_manage_store_msg">افتح متجر Google Play -&gt; الاشتراكات لإدارة خطتك.</string>
+    <string name="sub_current_plan">الخطة الحالية</string>
+    <string name="sub_plan_pro">المشتل Pro</string>
+    <string name="sub_plan_free">مجاني للأبد</string>
+    <string name="sub_hero_summary">متابعة النباتات ومقياس اللوكس و207+ بطاقة أنواع ونسخ JSON مجانية بلا إعلانات. يضيف Pro مختبر الإكثار وNPK وخريطة المناخ وأدلة الطباعة.</string>
+    <string name="sub_comparison_title">المجاني مقابل المشتل Pro</string>
+    <string name="sub_included_free">مشمول مجاناً للأبد</string>
+    <string name="sub_free_item_1">نباتات وغرف وتذكيرات غير محدودة</string>
+    <string name="sub_free_item_2">مقياس ضوء مباشر باللوكس والشمعة-قدم</string>
+    <string name="sub_free_item_3">207+ بطاقة أنواع دون اتصال وتنبيهات الحيوانات</string>
+    <string name="sub_free_item_4">أداة Glance وزر الإعداد السريع ونسخ JSON</string>
+    <string name="sub_pro_section">استوديو المشتل Pro</string>
+    <string name="sub_choose_plan">اختر خطة</string>
+    <string name="sub_cta_pro_active">المشتل Pro مفعل</string>
+    <string name="sub_cta_continue_format">المتابعة مع %1$s (%2$s)</string>
+    <string name="sub_cta_preview_format">معاينة خطة %1$s (%2$s)</string>
+    <string name="sub_restore_purchases">استعادة المشتريات</string>
+    <string name="sub_manage_subscription">إدارة الاشتراك</string>
+    <string name="sub_terms">الشروط</string>
+    <string name="sub_privacy">الخصوصية</string>
+
+    <!-- Auth Screen & Account Dialogs -->
+    <string name="auth_title_cloud">المشتل السحابي</string>
+    <string name="auth_title_offline">الخصوصية دون اتصال</string>
+    <string name="auth_continue_offline">المتابعة دون اتصال (ليس الآن)</string>
+    <string name="auth_hero_cloud_title">انسخ سجلك النباتي احتياطياً</string>
+    <string name="auth_hero_offline_title" formatted="false">مشتل على الجهاز 100%</string>
+    <string name="auth_hero_cloud_body">سجل دخولك اختيارياً لمزامنة النباتات والغرف وجداول العناية عبر الأجهزة. كل شيء يعمل دون اتصال حتى بدون حساب.</string>
+    <string name="auth_hero_offline_body">يحفظ فيردانت بالس FOSS جميع النباتات وقراءات الضوء والسجلات على جهازك فقط بدون أذونات شبكة.</string>
+    <string name="auth_continue_google">المتابعة باستخدام Google</string>
+    <string name="auth_or_with_email">أو بالبريد الإلكتروني</string>
+    <string name="auth_sign_in">تسجيل الدخول</string>
+    <string name="auth_create_account">إنشاء حساب</string>
+    <string name="auth_display_name_label">الاسم الظاهر (اختياري)</string>
+    <string name="auth_forgot_password">نسيت كلمة المرور؟</string>
+    <string name="auth_sign_in_with_email">الدخول بالبريد الإلكتروني</string>
+    <string name="auth_email_label">البريد الإلكتروني</string>
+    <string name="auth_email_error">أدخل بريداً إلكترونياً صحيحاً</string>
+    <string name="auth_password_label">كلمة المرور</string>
+    <string name="auth_password_hide">إخفاء كلمة المرور</string>
+    <string name="auth_password_show">إظهار كلمة المرور</string>
+    <string name="auth_password_error">استخدم 6 أحرف على الأقل</string>
+    <string name="auth_foss_no_account">لا يتطلب حساباً</string>
+    <string name="auth_foss_export_hint">صدّر أو استعد لقطات JSON الكاملة في أي وقت من الإعدادات -&gt; البيانات والخصوصية.</string>
+    <string name="auth_foss_return">العودة إلى المشتل</string>
+    <string name="auth_reset_title">إعادة تعيين كلمة المرور</string>
+    <string name="auth_reset_body">أدخل بريد حسابك وسنرسل رابط إعادة تعيين كلمة المرور.</string>
+    <string name="auth_reset_send">إرسال الرابط</string>
+
+    <string name="account_logout_title">تسجيل الخروج من المزامنة السحابية؟</string>
+    <string name="account_logout_body">تبقى نباتاتك وغرفك وسجلاتك المحلية آمنة على هذا الجهاز. ستتوقف المزامنة السحابية مؤقتاً حتى تسجل دخولك مجدداً.</string>
+    <string name="account_keep_signed_in">البقاء مسجلاً</string>
+    <string name="account_delete_title_step1">حذف الحساب السحابي؟</string>
+    <string name="account_delete_title_step2">التأكيد النهائي</string>
+    <string name="account_delete_body_step1">يحذف هذا حساب فيردانت بالس السحابي (%1$s) وجميع النسخ السحابية نهائياً. تبقى نباتاتك المحلية آمنة.</string>
+    <string name="account_delete_body_step2">لا يمكن استعادة الحساب السحابي والنسخ المتزامنة بعد الحذف. انقر حذف نهائي للمتابعة.</string>
+    <string name="account_deleting">جارٍ الحذف...</string>
+    <string name="account_permanently_delete">حذف نهائي</string>
+    <string name="account_reauth_title">تحقق من تسجيل دخولك</string>
+    <string name="account_reauth_current_password">كلمة المرور الحالية</string>
+    <string name="account_reauth_verifying">جارٍ التحقق...</string>
+    <string name="account_reauth_google_delete">التحقق عبر Google والحذف</string>
+    <string name="account_reauth_verify_delete">التحقق والحذف</string>
+    <string name="external_share_app_chooser">مشاركة فيردانت بالس</string>
+</resources>

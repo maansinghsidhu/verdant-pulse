@@ -21,12 +21,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.model.PlantLightFit
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.components.LuxMeterDial
 import io.appfactory.verdantpulse.ui.viewmodel.LuxMeterUiState
 import io.appfactory.verdantpulse.ui.viewmodel.OwnedPlantLightMatch
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -44,9 +47,9 @@ fun LuxMeterScreen(
     ) {
         item(key = "title") {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Ambient Light Meter", style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.lux_title), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    text = "Offline TYPE_LIGHT sensor · Foot-candle botanical zone classifier",
+                    text = stringResource(R.string.lux_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -63,7 +66,7 @@ fun LuxMeterScreen(
         }
         if (uiState.ownedMatches.isNotEmpty()) {
             item(key = "owned_header") {
-                Text("Your Plants in This Spot", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.lux_owned_spots_header), style = MaterialTheme.typography.titleLarge)
             }
             items(uiState.ownedMatches, key = { it.plant.id }) { match ->
                 OwnedPlantLightMatchCard(match = match)
@@ -72,10 +75,18 @@ fun LuxMeterScreen(
         if (uiState.matchingSpecies.isNotEmpty()) {
             item(key = "species_matches") {
                 HerbariumCard {
-                    Text("Thrives Here (${uiState.zone.label})", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(R.string.lux_thrives_here_format, stringResource(uiState.zone.labelRes)),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
                     uiState.matchingSpecies.forEach { sp ->
                         Text(
-                            text = "• ${sp.commonName} (${sp.idealFootCandles} fc ideal)",
+                            text =
+                            stringResource(
+                                R.string.lux_species_ideal_fc_format,
+                                sp.commonName,
+                                sp.idealFootCandles,
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
@@ -100,17 +111,17 @@ private fun LuxDialSummaryCard(uiState: LuxMeterUiState) {
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             Text(
-                text = "Min ${uiState.minLux.roundToInt()} lx",
+                text = stringResource(R.string.lux_min_format, uiState.minLux.roundToInt()),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "Range ${uiState.zone.footCandleRangeLabel}",
+                text = stringResource(R.string.lux_range_format, uiState.zone.footCandleRangeLabel),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = "Peak ${uiState.maxLux.roundToInt()} lx",
+                text = stringResource(R.string.lux_peak_format, uiState.maxLux.roundToInt()),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -129,7 +140,11 @@ private fun OwnedPlantLightMatchCard(match: OwnedPlantLightMatch) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(match.plant.nickname, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "Prefers ${match.plant.idealLightZone.label}",
+                    text =
+                    stringResource(
+                        R.string.lux_prefers_format,
+                        stringResource(match.plant.idealLightZone.labelRes),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -147,7 +162,7 @@ private fun LuxControlCard(
     onSaveToRoom: (String, String) -> Unit,
 ) {
     HerbariumCard {
-        Text("Sensor Mode & Test Presets", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.lux_controls_title), style = MaterialTheme.typography.titleMedium)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -155,37 +170,38 @@ private fun LuxControlCard(
             FilterChip(
                 selected = !uiState.isSimulated,
                 onClick = { onSimulateLux(null) },
-                label = { Text("Live", maxLines = 1) },
+                label = { Text(stringResource(R.string.lux_preset_live), maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_live"),
             )
             FilterChip(
                 selected = uiState.isSimulated && uiState.simulatedPresetLux == 480f,
                 onClick = { onSimulateLux(480f) },
-                label = { Text("Low (45 fc)", maxLines = 1) },
+                label = { Text(stringResource(R.string.lux_preset_low), maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_low"),
             )
             FilterChip(
                 selected = uiState.isSimulated && uiState.simulatedPresetLux == 1_950f,
                 onClick = { onSimulateLux(1_950f) },
-                label = { Text("Medium (180 fc)", maxLines = 1) },
+                label = { Text(stringResource(R.string.lux_preset_medium), maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_medium"),
             )
             FilterChip(
                 selected = uiState.isSimulated && uiState.simulatedPresetLux == 4_520f,
                 onClick = { onSimulateLux(4_520f) },
-                label = { Text("Bright (420 fc)", maxLines = 1) },
+                label = { Text(stringResource(R.string.lux_preset_bright), maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_bright"),
             )
             FilterChip(
                 selected = uiState.isSimulated && uiState.simulatedPresetLux == 11_840f,
                 onClick = { onSimulateLux(11_840f) },
-                label = { Text("Direct (1100 fc)", maxLines = 1) },
+                label = { Text(stringResource(R.string.lux_preset_direct), maxLines = 1) },
                 modifier = Modifier.testTag("sim_lux_direct"),
             )
         }
 
+        val calText = String.format(Locale.getDefault(), "%.2f", uiState.calibrationFactor)
         Text(
-            text = "Sensor Calibration: ${"%.2f".format(uiState.calibrationFactor)}x",
+            text = stringResource(R.string.lux_calibration_format, calText),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -196,7 +212,7 @@ private fun LuxControlCard(
         )
 
         if (uiState.rooms.isNotEmpty()) {
-            Text("Save Reading to Room Microclimate", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.lux_save_to_room_label), style = MaterialTheme.typography.labelMedium)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -234,7 +250,7 @@ private fun FitBadge(fit: PlantLightFit) {
         }
     Surface(color = bg, shape = MaterialTheme.shapes.small) {
         Text(
-            text = fit.label,
+            text = stringResource(fit.labelRes),
             style = MaterialTheme.typography.labelMedium,
             color = fg,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),

@@ -1,0 +1,22 @@
+PoulsVert est un compagnon hors ligne pour le soin des plantes d'intérieur et un luxmètre ambiant sans publicité ni inscription obligatoire — une alternative botanique apaisante.
+
+Conçu comme un herbier lumineux, PoulsVert associe un luxmètre en temps réel (Lux et Foot-Candles) à un calculateur saisonnier d'évapotranspiration et plus de 207 fiches d'espèces hors ligne.
+
+GRATUIT À VIE — 100% HORS LIGNE, ZÉRO PUB
+• Inventaire illimité : suivez le matériau du pot (terre cuite, céramique, plastique, réserve d'eau), la taille, le substrat, la pièce et l'humidité.
+• Calculateur d'évapotranspiration : adapte la fréquence d'arrosage selon la saison (hémisphères nord et sud), le pot et le microclimat.
+• Luxmètre en direct (Lux & FC) : utilise le capteur TYPE_LIGHT du téléphone pour classer les zones (Faible, Moyenne, Vive indirecte, Soleil direct) sans photo envoyée.
+• 207+ fiches hors ligne : recherche instantanée, filtre plantes sûres pour animaux, humidité cible et alertes de toxicité.
+• File du jour + atouts Android natifs : arrosage en 1 geste, report (+2j), Widget Glance, tuile rapide et raccourcis.
+• Maîtrise totale des données : export et restauration JSON en local.
+
+STUDIO SERRE PRO
+• Bouturage & croissance : suivez les étapes en eau, sphaigne, perlite ou LECA avec vitesse d'enracinement (mm/j) et curseur avant/après.
+• Planificateur NPK & rempotage : dilutions saisonnières avec pause hivernale automatique et alertes de rempotage.
+• Matrice de microclimat : croisez lux et humidité par pièce pour repérer et déplacer les plantes mal exposées.
+• Générateur de fiches PDF & PNG : créez des guides imprimables par pièce pour vos gardiens avec alertes animaux.
+
+CONFIDENTIALITÉ & CLOUD OPTIONNEL
+• Zéro pub, zéro traceur, zéro télémétrie.
+• Édition FOSS : aucune permission INTERNET ; stockage 100% local.
+• Édition Google Play : connexion Google ou e-mail optionnelle avec suppression du compte dans les Paramètres.

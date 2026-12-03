@@ -1,0 +1,7 @@
+PoulsVert 1.0.0 :
+• Suivi d'arrosage hors ligne avec calcul saisonnier d'évapotranspiration
+• Luxmètre en direct (Lux & Foot-Candles) avec zones botaniques
+• 207+ fiches de plantes d'intérieur avec filtre sans danger animaux
+• Widget Glance, tuile rapide et raccourcis d'application
+• Studio Pro : bouturage comparatif, NPK hivernal, microclimat & fiches PDF/PNG
+• Synchro Play optionnelle, suppression de compte et sauvegarde JSON

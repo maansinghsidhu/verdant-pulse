@@ -1,0 +1,22 @@
+GrünPuls ist ein Offline-Begleiter für die Zimmerpflanzenpflege mit integriertem Umgebungslicht-Luxmeter — völlig ohne Werbung und ohne Anmeldepflicht.
+
+Wie ein sonniges Herbarium-Notizbuch gestaltet, verbindet GrünPuls ein Echtzeit-Luxmeter (Lux & Foot-Candles) mit einer saisonalen Evapotranspirations-Berechnung und über 207 Offline-Pflanzenkarten.
+
+DAUERHAFT KOSTENLOS — 100% OFFLINE, KEINE WERBUNG
+• Unbegrenzter Pflanzenbestand: Verwalte Topfmaterial (Terrakotta, Keramik, Kunststoff, Selbstbewässerung), Größe, Substrat, Raum und Gießregeln.
+• Saisonale Evapotranspiration: Passt Gießintervalle dynamisch an Jahreszeit (inkl. Südhalbkugel), Topfporosität, Substrat und Raumklima an.
+• Live-Luxmeter (Lux & FC): Misst über den TYPE_LIGHT-Sensor direkt Lichtzonen (Schwachlicht, Mittel, Hell indirekt, Direkte Sonne) ohne Kamera-Uploads.
+• 207+ Offline-Artenkarten: Schnelle Suche sowie Filter für haustierfreundliche Pflanzen, Lichtzonen, Luftfeuchte und Giftigkeitshinweise.
+• Heutige Pflege + native Android-Features: 1-Tipp-Gießen, +2T-Schlummern, Glance-Widget, Quick-Settings-Kachel & App-Shortcuts.
+• Volle Datenhoheit: Lokales JSON-Backup und Wiederherstellung ohne Cloud-Zwang.
+
+PRO-GEWÄCHSHAUS-STUDIO
+• Vermehrungs- & Wachstumsstudio: Dokumentiere Stecklinge in Wasser, Sphagnum, Perlit oder LECA mit Wurzelgeschwindigkeit (mm/Tag) und Vergleichsregler.
+• NPK-Dünge- & Umtopfplaner: Saisonale Düngepläne mit automatischer Winterruhe-Pause und Umtopf-Hinweisen.
+• Raum-Mikroklima-Matrix: Gleiche Raum-Lux und Luftfeuchte ab, um falsch platzierte Pflanzen sofort umzustellen.
+• Pflanzensitter-PDF & PNG-Export: Druckbare Pflegeanleitungen nach Räumen sortiert inklusive Haustierwarnung.
+
+DATENSCHUTZ & OPTIONALE CLOUD
+• Keine Werbung, keine Analysen, kein Tracking.
+• FOSS-Edition: Ohne INTERNET-Berechtigung, rein lokal gespeichert.
+• Google-Play-Edition: Optionaler Google- oder E-Mail-Login mit vollständiger Kontolöschung in den Einstellungen.

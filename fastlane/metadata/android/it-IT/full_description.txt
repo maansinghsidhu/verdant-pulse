@@ -1,0 +1,22 @@
+PolsoVerde è un compagno offline per la cura delle piante da interno e un luxmetro ambientale senza pubblicità né registrazione obbligatoria — un'alternativa botanica serena e rispettosa della privacy.
+
+Progettato come un erbario soleggiato, PolsoVerde unisce un misuratore di luce in tempo reale (Lux e Foot-Candle) a un calcolatore stagionale di evapotraspirazione e oltre 207 schede botaniche offline.
+
+GRATIS PER SEMPRE — 100% OFFLINE, ZERO PUBBLICITÀ
+• Inventario illimitato: monitora materiale del vaso (terracotta, ceramica, plastica, auto-irrigante), dimensione, substrato, stanza e regole del terreno.
+• Calcolatore stagionale di evapotraspirazione: adatta la cadenza di irrigazione in base a stagione (anche emisfero australe), porosità e drenaggio.
+• Luxmetro dal vivo (Lux & FC): usa il sensore TYPE_LIGHT del telefono per classificare le zone di luce (Scarsa, Media, Intensa indiretta, Sole diretto) senza inviare foto.
+• 207+ schede specie offline: ricerca immediata, filtri per piante sicure per animali, umidità ideale e avvisi di tossicità.
+• Coda di oggi + funzioni Android native: annaffiatura in 1 tocco, rinvio (+2g), Widget Glance, riquadro rapido e scorciatoie.
+• Piena proprietà dei dati: backup e ripristino locale in JSON.
+
+STUDIO SERRA PRO
+• Studio propagazione e crescita: registra tappe delle talee in acqua, sfagno, perlite o LECA con velocità radicale (mm/g) e cursore comparativo.
+• Pianificatore NPK e rinvasi: diluizioni stagionali con pausa automatica invernale e avvisi di rinvaso.
+• Matrice microclima multi-stanza: confronta lux e umidità delle stanze per individuare e spostare le piante fuori posto.
+• Generatore schede PDF e PNG: guide stampabili divise per stanza con avvisi di tossicità per animali.
+
+PRIVACY E CLOUD OPZIONALE
+• Zero pubblicità, zero analisi, zero tracciamento.
+• Edizione FOSS: nessun permesso INTERNET; dati locali in Room e DataStore.
+• Edizione Google Play: accesso opzionale con Google o email ed eliminazione account dalle Impostazioni.

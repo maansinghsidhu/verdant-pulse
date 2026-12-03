@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App, Widget, Tile & Shortcuts -->
+    <string name="app_name">翠脉</string>
+    <string name="widget_watering_description">今日室内植物浇水待办，支持一键完成打卡。</string>
+    <string name="widget_header">翠脉 · 浇水待办</string>
+    <string name="widget_empty">所有植物水分充足，点击打开温室。</string>
+    <string name="widget_action_water">浇水</string>
+    <string name="widget_status_overdue">逾期 %1$d 天</string>
+    <string name="widget_status_due_today">今日应浇</string>
+    <string name="widget_status_upcoming">%1$d 天后</string>
+    <string name="tile_quick_lux_label">快捷照度计</string>
+    <string name="shortcut_measure_light_short">测量光照</string>
+    <string name="shortcut_measure_light_long">测量植物环境光照（Lux 与 FC）</string>
+    <string name="shortcut_log_watering_short">记录浇水</string>
+    <string name="shortcut_log_watering_long">打开今日浇水待办</string>
+    <string name="channel_foss">FOSS (F-Droid / GitHub)</string>
+    <string name="channel_play">Google Play</string>
+
+    <!-- Navigation & Common Actions -->
+    <string name="nav_care">养护</string>
+    <string name="nav_lux">测光</string>
+    <string name="nav_species">图鉴</string>
+    <string name="nav_studio">工作室</string>
+    <string name="nav_settings">设置</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="action_back">返回</string>
+    <string name="action_remove">移除</string>
+    <string name="action_dismiss">忽略</string>
+    <string name="action_continue">继续</string>
+    <string name="action_share">分享</string>
+    <string name="action_add">添加</string>
+
+    <!-- Language Picker -->
+    <string name="settings_language_title">语言</string>
+    <string name="settings_language_dialog_title">选择应用语言</string>
+    <string name="language_system_default">跟随系统</string>
+
+    <!-- Enums -->
+    <string name="light_zone_low">弱光</string>
+    <string name="light_zone_medium">中等散射光</string>
+    <string name="light_zone_bright_indirect">明亮散射光</string>
+    <string name="light_zone_direct">直射阳光</string>
+
+    <string name="pot_material_terracotta">红陶盆</string>
+    <string name="pot_material_ceramic_glazed">釉面陶瓷盆</string>
+    <string name="pot_material_plastic">再生塑料盆</string>
+    <string name="pot_material_nursery_pot">育苗软盆</string>
+    <string name="pot_material_self_watering">懒人吸水盆</string>
+    <string name="pot_material_glass_vessel">玻璃 / 半水培</string>
+
+    <string name="pot_size_tiny">迷你</string>
+    <string name="pot_size_small">小号</string>
+    <string name="pot_size_medium">中号</string>
+    <string name="pot_size_large">大号</string>
+    <string name="pot_size_xl">特大号</string>
+
+    <string name="substrate_chunky_aroid">天南星粗颗粒树皮土</string>
+    <string name="substrate_cactus_gritty">仙人掌浮石颗粒土</string>
+    <string name="substrate_all_purpose_peat">通用营养土</string>
+    <string name="substrate_moisture_retentive">泥炭椰糠保湿土</string>
+    <string name="substrate_sphagnum_moss">长纤维水苔</string>
+    <string name="substrate_semi_hydro_leca">陶粒 LECA 半水培</string>
+
+    <string name="season_spring">春季</string>
+    <string name="season_summer">夏季</string>
+    <string name="season_autumn">秋季</string>
+    <string name="season_winter">冬季</string>
+
+    <string name="window_north">北向窗</string>
+    <string name="window_east">东向窗</string>
+    <string name="window_south">南向窗</string>
+    <string name="window_west">西向窗</string>
+    <string name="window_interior">室内 / 花架</string>
+    <string name="window_grow_light">全光谱植物补光灯</string>
+
+    <string name="care_action_watered">已浇水</string>
+    <string name="care_action_misted">已喷雾</string>
+    <string name="care_action_fertilized">已施肥</string>
+    <string name="care_action_repotted">已换盆</string>
+    <string name="care_action_pruned">已修剪</string>
+    <string name="care_action_snoozed">已推迟</string>
+    <string name="care_action_rotated">已转盆</string>
+
+    <string name="light_fit_ideal">理想光照</string>
+    <string name="light_fit_acceptable">可接受</string>
+    <string name="light_fit_too_dark">光线过暗</string>
+    <string name="light_fit_too_bright">光线过强</string>
+
+    <string name="prop_medium_water">过滤纯净水</string>
+    <string name="prop_medium_sphagnum">湿润水苔</string>
+    <string name="prop_medium_perlite">大颗粒珍珠岩</string>
+    <string name="prop_medium_leca">陶粒</string>
+    <string name="prop_medium_aroid_soil">透气天南星基质</string>
+
+    <string name="prop_stage_cutting_taken">剪取插穗</string>
+    <string name="prop_stage_callusing">愈伤形成</string>
+    <string name="prop_stage_root_nubs">萌发根点</string>
+    <string name="prop_stage_secondary_roots">次生根系</string>
+    <string name="prop_stage_ready_to_pot">可上盆</string>
+    <string name="prop_stage_potted_up">已上盆</string>
+
+    <string name="repot_status_healthy">根系健康</string>
+    <string name="repot_status_check_roots">近期检查根系</string>
+    <string name="repot_status_due">需要换盆</string>
+
+    <string name="microclimate_optimal">环境极佳</string>
+    <string name="microclimate_borderline">处于临界</string>
+    <string name="microclimate_too_dark">光照偏暗</string>
+    <string name="microclimate_too_bright">光照过强</string>
+    <string name="microclimate_low_humidity">湿度偏低</string>
+
+    <!-- Preferences & Account Enums -->
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+
+    <string name="light_unit_fc">英尺烛光 (fc)</string>
+    <string name="light_unit_lux">勒克斯 (lx)</string>
+
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">邮箱与密码</string>
+    <string name="auth_provider_local_preview">预览会话</string>
+    <string name="auth_provider_foss_local">离线设备</string>
+
+    <!-- Pro Features & Plans -->
+    <string name="pro_feature_prop_title">扦插与生长实验室</string>
+    <string name="pro_feature_prop_summary">记录带日期的扦插节点、生根速率与前后对比滑块。</string>
+    <string name="pro_feature_npk_title">NPK 施肥与换盆规划</string>
+    <string name="pro_feature_npk_summary">按季节生成 NPK 稀释施肥计划，并在冬季休眠期自动暂停。</string>
+    <string name="pro_feature_matrix_title">多房间微气候矩阵</string>
+    <string name="pro_feature_matrix_summary">交叉比对房间光照与湿度，自动识别摆放不当的植物。</string>
+    <string name="pro_feature_caresheet_title">代养照护单 PDF 与卡片</string>
+    <string name="pro_feature_caresheet_summary">生成可打印的 PDF/PNG 照护指南与植物卡片，附带宠物毒性警示。</string>
+
+    <string name="plan_monthly_title">月度</string>
+    <string name="plan_monthly_price">$2.99 / 月</string>
+    <string name="plan_monthly_subtitle">灵活按月订阅</string>
+    <string name="plan_yearly_title">年度</string>
+    <string name="plan_yearly_price">$19.99 / 年</string>
+    <string name="plan_yearly_subtitle">全年养植超值之选</string>
+    <string name="plan_yearly_badge" formatted="false">省 44%</string>
+    <string name="plan_lifetime_title">终身</string>
+    <string name="plan_lifetime_price">$39.99 买断</string>
+    <string name="plan_lifetime_subtitle">一次付费，永久畅享全部专业工具</string>
+    <string name="plan_lifetime_badge">一次性</string>
+
+    <!-- Legal Dialog Titles & Bodies -->
+    <string name="legal_privacy_title">隐私政策</string>
+    <string name="legal_terms_title">服务条款</string>
+    <string name="legal_licenses_title">开源许可</string>
+    <string name="legal_privacy_h1" formatted="false">100% 离线优先植物养护</string>
+    <string name="legal_privacy_b1">翠脉使用 Android Room 和 DataStore 将植物档案、房间、浇水日志和繁殖记录保存在本地设备。环境光读数仅在本地调用 TYPE_LIGHT 传感器，绝不录制或上传。</string>
+    <string name="legal_privacy_h2_foss">FOSS 零网络承诺</string>
+    <string name="legal_privacy_h2_play">可选云同步</string>
+    <string name="legal_privacy_b2_foss">此 FOSS 版本不包含任何统计分析或广告 SDK，也不申请 INTERNET 权限。所有备份均导出为由您掌控的本地 JSON 文件。</string>
+    <string name="legal_privacy_b2_play">登录与云同步完全可选。如您选择使用 Google 或邮箱登录，加密会话和温室备份仅保存在翠脉隔离数据库中，并可随时在 设置 -&gt; 删除账号 中永久清除。</string>
+    <string name="legal_terms_h1">个人园艺用途</string>
+    <string name="legal_terms_b1">翠脉用于个人植物养护记录与光照估算。浇水间隔与宠物毒性说明仅供参考，若宠物误食植物请立即咨询兽医。</string>
+    <string name="legal_terms_h2">订阅与本地所有权</string>
+    <string name="legal_terms_b2">基础浇水追踪、照度计、207+ 植物百科与 JSON 导出永久免费。可选的 Pro 温室工具可随时通过 Google Play 订阅管理或取消。</string>
+    <string name="legal_licenses_body">翠脉是基于 Apache License 2.0 发布的开源软件。\n\n技术栈：\n• Kotlin &amp; Kotlinx Coroutines / Serialization (Apache 2.0)\n• Jetpack Compose, Material 3, Room, DataStore &amp; Glance (Apache 2.0)\n• AndroidX Lifecycle &amp; Navigation (Apache 2.0)</string>
+
+    <!-- Care Queue Screen & Add Plant Dialog -->
+    <string name="care_cd_add_plant">添加植物</string>
+    <string name="care_subtitle_season_cadence">今日养护队列 · %1$s节律</string>
+    <string name="care_due_count_format">%1$d 株待办</string>
+    <string name="care_schedule_line_format">每 %1$d 天 · %2$s %3$s · %4$s</string>
+    <string name="care_pet_safe">宠物安全</string>
+    <string name="care_toxic_to_pets">对宠物有毒</string>
+    <string name="care_light_humidity_pet_format">%1$s · 湿度 %2$d%%+ · %3$s</string>
+    <string name="care_action_water">浇水</string>
+    <string name="care_action_snooze_2d">+2天</string>
+    <string name="care_action_mist_now">立即喷雾</string>
+    <string name="care_action_mist">喷雾</string>
+    <string name="care_cd_remove_plant">移除 %1$s</string>
+    <string name="care_empty_title">温室一片宁静</string>
+    <string name="care_empty_body">从 207 种离线植物卡中添加第一株室内植物，或恢复示例植物。</string>
+    <string name="care_empty_add_first">添加第一株植物</string>
+    <string name="care_empty_restore_sample">恢复示例</string>
+    <string name="care_delete_dialog_title">移除 %1$s？</string>
+    <string name="care_delete_dialog_body">这将把 %1$s 从您的温室和养护计划中移除。</string>
+
+    <string name="add_plant_title">添加室内植物</string>
+    <string name="add_plant_save">保存植物</string>
+    <string name="add_plant_default_nickname">我的植物</string>
+    <string name="add_plant_nickname_label">植物昵称</string>
+    <string name="add_plant_nickname_placeholder">例如：阳光房琴叶榕</string>
+    <string name="add_plant_species_filter_label">筛选预设品种</string>
+    <string name="add_plant_species_filter_placeholder">搜索 207+ 植物品种...</string>
+    <string name="add_plant_misting_reminders">喷雾增湿提醒</string>
+    <string name="add_plant_species_preset_label">品种预设（可选）</string>
+    <string name="add_plant_room_label">房间</string>
+    <string name="add_plant_pot_material_label">花盆材质</string>
+    <string name="add_plant_pot_size_label">花盆尺寸</string>
+    <string name="add_plant_pot_size_option_format">%1$s (%2$s)</string>
+    <string name="add_plant_base_watering_interval">基础浇水间隔</string>
+    <string name="add_plant_cd_decrease_interval">缩短浇水间隔</string>
+    <string name="add_plant_cd_increase_interval">延长浇水间隔</string>
+    <string name="add_plant_days_short_format">%1$d天</string>
+
+    <!-- Botanical Components -->
+    <string name="urgency_overdue_format">逾期 %1$d天</string>
+    <string name="urgency_due_today">今日应浇</string>
+    <string name="urgency_upcoming_format">%1$d天后</string>
+    <string name="urgency_dormancy">休眠期</string>
+    <string name="prop_compare_start_format">初始：%1$d mm · %2$s</string>
+    <string name="prop_compare_latest_format">最新：%1$d mm · %2$s</string>
+
+    <!-- Species Library Screen -->
+    <string name="species_title">植物标本图鉴</string>
+    <string name="species_count_format">%1$d / %2$d 张离线养护卡</string>
+    <string name="species_search_placeholder">搜索龟背竹、竹芋、球兰...</string>
+    <string name="species_filter_pet_safe">宠物友好</string>
+    <string name="species_empty_title">无匹配植物品种</string>
+    <string name="species_empty_body">清除搜索词或光照筛选条件以浏览全部 %1$d 张卡片。</string>
+    <string name="species_clear_filters">清除筛选</string>
+    <string name="species_meta_format">%1$s (%2$d–%3$d fc) · 约%4$d天浇水 · 湿度 %5$d–%6$d%%</string>
+    <string name="species_soil_toxicity_format">配土：%1$s · %2$s</string>
+
+    <!-- Lux Meter Screen & Dial -->
+    <string name="lux_title">环境照度计</string>
+    <string name="lux_subtitle">离线 TYPE_LIGHT 传感器 · 植物光照区间分类</string>
+    <string name="lux_owned_spots_header">此处的现有植物适配度</string>
+    <string name="lux_thrives_here_format">适合此光照 (%1$s)</string>
+    <string name="lux_species_ideal_fc_format">• %1$s (理想 %2$d fc)</string>
+    <string name="lux_min_format">最小 %1$d lx</string>
+    <string name="lux_range_format">区间 %1$s</string>
+    <string name="lux_peak_format">峰值 %1$d lx</string>
+    <string name="lux_prefers_format">偏好 %1$s</string>
+    <string name="lux_controls_title">传感器模式与测试预设</string>
+    <string name="lux_preset_live">实时</string>
+    <string name="lux_preset_low">弱光 (45 fc)</string>
+    <string name="lux_preset_medium">中光 (180 fc)</string>
+    <string name="lux_preset_bright">明亮 (420 fc)</string>
+    <string name="lux_preset_direct">直射 (1100 fc)</string>
+    <string name="lux_calibration_format">传感器校准：%1$sx</string>
+    <string name="lux_save_to_room_label">保存读数到房间微气候</string>
+    <string name="lux_dial_lx_format">%1$d lx</string>
+    <string name="lux_dial_fc_format">%1$d fc</string>
+    <string name="lux_dial_lux_format">%1$d lux</string>
+    <string name="lux_dial_zone_sim_format">%1$s · 模拟</string>
+
+    <!-- Pro Studio Screen & Panels -->
+    <string name="studio_tab_propagation">扦插繁殖</string>
+    <string name="studio_tab_npk">施肥换盆</string>
+    <string name="studio_tab_matrix">微气候</string>
+    <string name="studio_tab_caresheet">照护单</string>
+    <string name="studio_title">植物工作室</string>
+    <string name="studio_badge_pro_active">PRO 已激活</string>
+    <string name="studio_badge_pro">PRO</string>
+    <string name="studio_gate_title">翠脉 Pro 温室</string>
+    <string name="studio_gate_body">借助扦插实验、NPK 计划、微气候诊断和可打印代养指南提升养护体验：</string>
+    <string name="studio_gate_bullet_format">• %1$s</string>
+    <string name="studio_gate_cta">浏览 Pro 方案</string>
+
+    <string name="studio_prop_start_title">开始新扦插</string>
+    <string name="studio_prop_label_hint">插穗名称</string>
+    <string name="studio_prop_label_placeholder">例如：绿萝茎节 #3</string>
+    <string name="studio_prop_species_hint">品种</string>
+    <string name="studio_prop_species_placeholder">例如：Epipremnum aureum</string>
+    <string name="studio_prop_default_title">温室插穗</string>
+    <string name="studio_prop_default_species">植物茎节</string>
+    <string name="studio_prop_log_new_btn">记录新扦插</string>
+    <string name="studio_prop_meta_format">%1$s · %2$s</string>
+    <string name="studio_prop_root_mm_format">%1$d mm</string>
+    <string name="studio_prop_progress_format">第 %1$d 天 · %2$s · %3$s mm/天</string>
+    <string name="studio_prop_milestone_caption">已推进至 %1$s</string>
+    <string name="studio_prop_advance_btn_format">+ 记录 %1$s (+12 mm)</string>
+
+    <string name="studio_npk_title_format">NPK 施肥与换盆规划 · %1$s</string>
+    <string name="studio_npk_dormancy_active">已为敏感品种开启冬季休眠自动暂停。</string>
+    <string name="studio_npk_growing_active">生长季：均衡施肥与春季盘根检查。</string>
+    <string name="studio_npk_empty_title">温室内暂无植物</string>
+    <string name="studio_npk_empty_body">在养护标签页添加植物后，即可生成 NPK 施肥和换盆计划。</string>
+    <string name="studio_npk_ratio_format">NPK：%1$s</string>
+    <string name="studio_repot_advice_format">换盆 (%1$s)：%2$s</string>
+    <string name="studio_mark_fed">已施肥</string>
+    <string name="studio_mark_repotted">已换盆</string>
+
+    <string name="studio_matrix_harmony_format">温室和谐度：%1$d%%</string>
+    <string name="studio_matrix_counts_format">%1$d 极佳 · %2$d 临界 · %3$d 不匹配</string>
+    <string name="studio_matrix_empty_title">暂无可评估的植物</string>
+    <string name="studio_matrix_empty_body">添加植物并保存房间光照读数，即可发现光照和湿度不匹配。</string>
+    <string name="studio_matrix_move_to_format">移至 %1$s</string>
+    <string name="studio_rooms_count_format">房间 (%1$d)</string>
+    <string name="studio_room_line_format">• %1$s：%2$d fc · 湿度 %3$d%% (%4$s)</string>
+    <string name="studio_room_add_label">添加房间名称</string>
+    <string name="studio_room_add_placeholder">例如：朝南厨房窗台</string>
+    <string name="studio_room_add_btn">添加已测房间</string>
+
+    <string name="studio_caresheet_title">代养照护单工作室</string>
+    <string name="studio_caresheet_guide_title_label">指南标题</string>
+    <string name="studio_caresheet_travel_dates_label">出行日期</string>
+    <string name="studio_caresheet_instructions_label">代养说明</string>
+    <string name="studio_caresheet_export_pdf">生成 PDF</string>
+    <string name="studio_caresheet_export_png">生成 PNG 卡片</string>
+    <string name="studio_caresheet_preview_title">实时打印预览</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">设置与标本室</string>
+    <string name="settings_backup_share_title">翠脉备份</string>
+    <string name="settings_error_no_share_app">此设备上没有可用的分享应用。</string>
+    <string name="settings_error_no_store_page">此设备上商店页面不可用。</string>
+    <string name="settings_error_no_browser">此设备上没有可用的浏览器。</string>
+    <string name="settings_share_app_text">使用翠脉，离线追踪浇水节律并测量植物光照！</string>
+    <string name="settings_clear_cache_title">清空导出缓存？</string>
+    <string name="settings_clear_cache_body">移除应用缓存中的临时 PDF、PNG 和 JSON 导出文件。</string>
+    <string name="settings_clear_cache_confirm">清空缓存</string>
+    <string name="settings_account_title">账号与云同步</string>
+    <string name="settings_offline_privacy_title">离线隐私</string>
+    <string name="settings_foss_privacy_body" formatted="false">FOSS 版本 100% 离线运行，无任何追踪器或网络访问。请使用下方本地 JSON 导出在设备间迁移。</string>
+    <string name="settings_export_local_backup">导出本地备份</string>
+    <string name="settings_cloud_signed_out_body" formatted="false">跨设备备份植物、房间与扦插记录。100% 可选，离线随时可用。</string>
+    <string name="settings_sign_in_create_account">登录 / 创建账号</string>
+    <string name="settings_sync_syncing">正在同步温室...</string>
+    <string name="settings_sync_needs_attention">同步需要注意</string>
+    <string name="settings_sync_last_synced_format">上次同步：%1$s</string>
+    <string name="settings_sync_ready">准备就绪</string>
+    <string name="settings_sync_provider_format">%1$s · %2$s</string>
+    <string name="settings_sync_now">立即同步</string>
+    <string name="settings_log_out">退出登录</string>
+    <string name="settings_delete_account">删除账号</string>
+    <string name="settings_membership_title">方案与会员</string>
+    <string name="settings_membership_pro">当前方案：Pro 温室</string>
+    <string name="settings_membership_free">当前方案：永久免费</string>
+    <string name="settings_badge_pro">PRO</string>
+    <string name="settings_badge_free">免费</string>
+    <string name="settings_membership_summary">免费版包含无限植物、照度计、207+ 植物卡与 JSON 备份。Pro 解锁扦插、NPK、微气候与照护单。</string>
+    <string name="settings_manage_plan_btn">管理方案与功能对比</string>
+    <string name="settings_prefs_title">应用偏好</string>
+    <string name="settings_theme_label">主题</string>
+    <string name="settings_dynamic_color">Material You 动态配色</string>
+    <string name="settings_light_unit_label">照度计首选单位</string>
+    <string name="settings_haptics_label">浇水触觉反馈</string>
+    <string name="settings_southern_hemisphere">南半球季节</string>
+    <string name="settings_season_override_label">蒸腾季节手动覆盖</string>
+    <string name="settings_season_auto">自动</string>
+    <string name="settings_data_privacy_title">数据与隐私</string>
+    <string name="settings_export_json">导出 JSON</string>
+    <string name="settings_share_file">分享文件</string>
+    <string name="settings_restore_sample">恢复示例</string>
+    <string name="settings_latest_backup_format">最新备份（%1$d 字符）已保存至本地</string>
+    <string name="settings_paste_json_label">粘贴备份 JSON 以恢复</string>
+    <string name="settings_restore_pasted_json">恢复粘贴的 JSON</string>
+    <string name="settings_clear_export_cache">清空导出缓存</string>
+    <string name="settings_privacy_policy">隐私政策</string>
+    <string name="settings_terms_of_service">服务条款</string>
+    <string name="settings_about_title">关于与成长</string>
+    <string name="settings_version_channel_format">翠脉 v%1$s · %2$s</string>
+    <string name="settings_about_tagline">无广告、无追踪，专为宁静的室内植护打造。</string>
+    <string name="settings_rate_app">评价应用</string>
+    <string name="settings_share_app">分享应用</string>
+    <string name="settings_send_feedback">发送反馈</string>
+    <string name="settings_open_source_licenses">开源许可</string>
+    <string name="settings_dev_title">开发者与预览</string>
+    <string name="settings_dev_subtitle">在本地测试免费与 Pro 温室模式</string>
+    <string name="settings_dev_cd_collapse">收起开发者选项</string>
+    <string name="settings_dev_cd_expand">展开开发者选项</string>
+    <string name="settings_dev_preview_title">Pro 功能预览</string>
+    <string name="settings_dev_preview_pro">正在预览 Pro 温室</string>
+    <string name="settings_dev_preview_free">标准免费模式</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_title">翠脉订阅方案</string>
+    <string name="sub_billing_preview_msg">Google Play 计费将在商店上线后开启。免费版永久无限使用，也可在 设置 -&gt; 开发者与预览 中体验 Pro。</string>
+    <string name="sub_manage_store_msg">请前往 Google Play 商店 -&gt; 订阅 管理您的方案。</string>
+    <string name="sub_current_plan">当前方案</string>
+    <string name="sub_plan_pro">Pro 温室</string>
+    <string name="sub_plan_free">永久免费</string>
+    <string name="sub_hero_summary">植物追踪、照度计、207+ 植物卡与 JSON 备份永久免费且无广告。Pro 增添扦插实验、NPK 规划、微气候矩阵和可打印代养指南。</string>
+    <string name="sub_comparison_title">免费版 vs Pro 温室</string>
+    <string name="sub_included_free">永久免费包含</string>
+    <string name="sub_free_item_1">无限室内植物、房间与养护提醒</string>
+    <string name="sub_free_item_2">实时 Lux 与英尺烛光照度计</string>
+    <string name="sub_free_item_3">207+ 离线植物养护与宠物安全卡</string>
+    <string name="sub_free_item_4">Glance 桌面小组件、快捷磁贴与 JSON 备份</string>
+    <string name="sub_pro_section">Pro 温室工作室</string>
+    <string name="sub_choose_plan">选择方案</string>
+    <string name="sub_cta_pro_active">Pro 温室已激活</string>
+    <string name="sub_cta_continue_format">继续使用%1$s (%2$s)</string>
+    <string name="sub_cta_preview_format">预览 %1$s 方案 (%2$s)</string>
+    <string name="sub_restore_purchases">恢复购买</string>
+    <string name="sub_manage_subscription">管理订阅</string>
+    <string name="sub_terms">条款</string>
+    <string name="sub_privacy">隐私</string>
+
+    <!-- Auth Screen & Account Dialogs -->
+    <string name="auth_title_cloud">云端温室</string>
+    <string name="auth_title_offline">离线隐私</string>
+    <string name="auth_continue_offline">暂不登录，离线继续</string>
+    <string name="auth_hero_cloud_title">备份您的植物日志</string>
+    <string name="auth_hero_offline_title" formatted="false">100% 本地存储温室</string>
+    <string name="auth_hero_cloud_body">可选登录以在设备间同步植物、房间和养护节律。即使没有账号，所有功能均可离线使用。</string>
+    <string name="auth_hero_offline_body">翠脉 FOSS 版不申请网络权限，所有植物、光照读数与养护日志均严格保存在本地设备中。</string>
+    <string name="auth_continue_google">使用 Google 继续</string>
+    <string name="auth_or_with_email">或使用邮箱</string>
+    <string name="auth_sign_in">登录</string>
+    <string name="auth_create_account">创建账号</string>
+    <string name="auth_display_name_label">显示名称（可选）</string>
+    <string name="auth_forgot_password">忘记密码？</string>
+    <string name="auth_sign_in_with_email">使用邮箱登录</string>
+    <string name="auth_email_label">电子邮箱</string>
+    <string name="auth_email_error">请输入有效的电子邮箱</string>
+    <string name="auth_password_label">密码</string>
+    <string name="auth_password_hide">隐藏密码</string>
+    <string name="auth_password_show">显示密码</string>
+    <string name="auth_password_error">请至少输入 6 个字符</string>
+    <string name="auth_foss_no_account">无需账号</string>
+    <string name="auth_foss_export_hint">随时前往 设置 -&gt; 数据与隐私 导出或恢复完整 JSON 快照。</string>
+    <string name="auth_foss_return">返回温室</string>
+    <string name="auth_reset_title">重置密码</string>
+    <string name="auth_reset_body">输入您的账号邮箱，我们将发送密码重置链接。</string>
+    <string name="auth_reset_send">发送重置链接</string>
+
+    <string name="account_logout_title">退出云同步登录？</string>
+    <string name="account_logout_body">您的本地植物、房间和养护日志仍安全保存在此设备上。云端备份同步将暂停，直至您再次登录。</string>
+    <string name="account_keep_signed_in">保持登录</string>
+    <string name="account_delete_title_step1">删除云端账号？</string>
+    <string name="account_delete_title_step2">最终确认</string>
+    <string name="account_delete_body_step1">这将永久删除您的翠脉云端账号（%1$s）以及所有云端备份与偏好设置。您的本地植物数据仍安全保留。</string>
+    <string name="account_delete_body_step2">删除后无法恢复云端账号与同步备份。点击“永久删除”以继续。</string>
+    <string name="account_deleting">正在删除...</string>
+    <string name="account_permanently_delete">永久删除</string>
+    <string name="account_reauth_title">验证您的登录</string>
+    <string name="account_reauth_current_password">当前密码</string>
+    <string name="account_reauth_verifying">正在验证...</string>
+    <string name="account_reauth_google_delete">通过 Google 验证并删除</string>
+    <string name="account_reauth_verify_delete">验证并删除</string>
+    <string name="external_share_app_chooser">分享翠脉</string>
+</resources>
