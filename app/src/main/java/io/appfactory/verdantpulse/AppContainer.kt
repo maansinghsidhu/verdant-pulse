@@ -17,7 +17,9 @@ import io.appfactory.verdantpulse.platform.AccountAuthRepository
 import io.appfactory.verdantpulse.platform.CloudSyncFactory
 import io.appfactory.verdantpulse.platform.CloudSyncRepository
 import io.appfactory.verdantpulse.platform.EntitlementRepository
+import io.appfactory.verdantpulse.platform.InAppReviewHelper
 import io.appfactory.verdantpulse.platform.LocalPreviewEntitlementRepository
+import io.appfactory.verdantpulse.platform.PlatformInAppReviewHelper
 
 class AppContainer(
     context: Context,
@@ -91,6 +93,8 @@ class AppContainer(
     }
 
     val careSheetExporter: CareSheetExporter by lazy { CareSheetExporter(appContext) }
+
+    val inAppReviewHelper: InAppReviewHelper by lazy { PlatformInAppReviewHelper() }
 
     suspend fun warmUpOfflineData() {
         speciesRepository.ensureBundledCatalogLoaded()

@@ -1,6 +1,10 @@
 # VerdantPulse
 
+![VerdantPulse Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 **Offline houseplant care rhythm, live lux light meter & propagation journal — zero ads, zero subscriptions, 100% offline-first.**
+
+[Website & App Showcase](https://maansinghsidhu.github.io/northfield-software-ltd/apps/verdant-pulse.html) · [GitHub Releases (FOSS APK)](https://github.com/maansinghsidhu/verdant-pulse/releases)
 
 > **Languages:** English | [Español](docs/i18n/README.es.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [हिन्दी](docs/i18n/README.hi.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Türkçe](docs/i18n/README.tr.md) | [العربية](docs/i18n/README.ar.md)
 
