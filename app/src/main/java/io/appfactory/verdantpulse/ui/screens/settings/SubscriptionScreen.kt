@@ -97,7 +97,11 @@ fun SubscriptionScreen(
     }
 
     activeLegalDialog?.let { kind ->
-        LegalDocumentDialog(kind = kind, onDismiss = { activeLegalDialog = null })
+        LegalDocumentDialog(
+            kind = kind,
+            onDismiss = { activeLegalDialog = null },
+            onShowStatus = onShowMessage,
+        )
     }
 }
 

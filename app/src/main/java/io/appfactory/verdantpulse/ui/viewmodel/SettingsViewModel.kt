@@ -14,6 +14,7 @@ import io.appfactory.verdantpulse.platform.AppTier
 import io.appfactory.verdantpulse.platform.CloudSyncState
 import io.appfactory.verdantpulse.platform.DeleteAccountResult
 import io.appfactory.verdantpulse.platform.EntitlementSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -97,7 +98,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         )
 
     fun setProPreviewEnabled(enabled: Boolean) {
-        viewModelScope.launch {
+        launchMutation("Unable to update Pro Preview.") {
             val target = if (enabled) AppTier.PRO else AppTier.FREE
             container.entitlementRepository.setPreviewTier(target)
             meta.value =
@@ -108,7 +109,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun restorePurchases() {
-        viewModelScope.launch {
+        launchMutation("Unable to refresh purchases.") {
             container.entitlementRepository.refreshEntitlements()
             val activeTier = container.entitlementRepository.tier.value
             val message =
@@ -124,25 +125,25 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        viewModelScope.launch {
+        launchMutation("Unable to save theme setting.") {
             container.userPreferencesRepository.setThemeMode(mode)
         }
     }
 
     fun setDynamicColor(enabled: Boolean) {
-        viewModelScope.launch {
+        launchMutation("Unable to save dynamic color setting.") {
             container.userPreferencesRepository.setDynamicColorEnabled(enabled)
         }
     }
 
     fun setSouthernHemisphere(enabled: Boolean) {
-        viewModelScope.launch {
+        launchMutation("Unable to save hemisphere setting.") {
             container.userPreferencesRepository.setSouthernHemisphere(enabled)
         }
     }
 
     fun setSeasonOverride(season: Season?) {
-        viewModelScope.launch {
+        launchMutation("Unable to save season setting.") {
             container.userPreferencesRepository.setSeasonOverride(season)
             meta.value =
                 meta.value.copy(
@@ -152,19 +153,19 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun setPreferredLightUnit(unit: LightUnit) {
-        viewModelScope.launch {
+        launchMutation("Unable to save light unit setting.") {
             container.userPreferencesRepository.setPreferredLightUnit(unit)
         }
     }
 
     fun setHapticsEnabled(enabled: Boolean) {
-        viewModelScope.launch {
+        launchMutation("Unable to save haptics setting.") {
             container.userPreferencesRepository.setHapticsEnabled(enabled)
         }
     }
 
     fun exportBackupJson() {
-        viewModelScope.launch {
+        launchMutation("Unable to export backup JSON.") {
             val json = container.backupRepository.exportBackupJson()
             container.careSheetExporter
                 .exportJsonBackupFile(json)
@@ -186,7 +187,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun restoreBackupJson(rawJson: String) {
-        viewModelScope.launch {
+        launchMutation("Restore failed: please paste a valid VerdantPulse JSON backup.") {
             container.backupRepository
                 .restoreBackupJson(rawJson, replaceExisting = true)
                 .onSuccess { backup ->
@@ -204,7 +205,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun clearExportCache() {
-        viewModelScope.launch {
+        launchMutation("Unable to clear export cache.") {
             val removed = container.careSheetExporter.clearExportCache()
             meta.value =
                 meta.value.copy(
@@ -320,7 +321,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun signOut() {
-        viewModelScope.launch {
+        launchMutation("Unable to sign out right now.") {
             container.accountAuthRepository.signOut()
             container.cloudSyncRepository.clearLocalSyncMetadata()
             meta.value =
@@ -335,34 +336,46 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         val account = container.accountAuthRepository.accountState.value as? AccountState.SignedIn ?: return
         viewModelScope.launch {
             meta.value = meta.value.copy(deleteBusy = true, authError = null)
-            val result =
-                container.accountAuthRepository.deleteAccount { uid ->
-                    container.cloudSyncRepository.deleteUserCloudData(uid, account.isPreviewSession)
-                }
-            handleDeleteAccountResult(result)
+            try {
+                val result =
+                    container.accountAuthRepository.deleteAccount { uid ->
+                        container.cloudSyncRepository.deleteUserCloudData(uid, account.isPreviewSession)
+                    }
+                handleDeleteAccountResult(result)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                meta.value = meta.value.copy(deleteBusy = false, status = "Unable to delete cloud account right now.")
+            }
         }
     }
 
     fun reauthenticateGoogleAndDelete(activity: Activity?) {
         viewModelScope.launch {
             meta.value = meta.value.copy(deleteBusy = true, authError = null)
-            val reauth = container.accountAuthRepository.reauthenticateWithGoogle(activity)
-            if (reauth.isFailure) {
-                meta.value =
-                    meta.value.copy(
-                        deleteBusy = false,
-                        authError = reauth.exceptionOrNull()?.message ?: "Google verification failed.",
-                    )
-            } else {
-                val account = container.accountAuthRepository.accountState.value as? AccountState.SignedIn
-                val result =
-                    container.accountAuthRepository.deleteAccount { uid ->
-                        container.cloudSyncRepository.deleteUserCloudData(
-                            uid,
-                            account?.isPreviewSession ?: false,
+            try {
+                val reauth = container.accountAuthRepository.reauthenticateWithGoogle(activity)
+                if (reauth.isFailure) {
+                    meta.value =
+                        meta.value.copy(
+                            deleteBusy = false,
+                            authError = reauth.exceptionOrNull()?.message ?: "Google verification failed.",
                         )
-                    }
-                handleDeleteAccountResult(result)
+                } else {
+                    val account = container.accountAuthRepository.accountState.value as? AccountState.SignedIn
+                    val result =
+                        container.accountAuthRepository.deleteAccount { uid ->
+                            container.cloudSyncRepository.deleteUserCloudData(
+                                uid,
+                                account?.isPreviewSession ?: false,
+                            )
+                        }
+                    handleDeleteAccountResult(result)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                meta.value = meta.value.copy(deleteBusy = false, authError = "Google verification failed.")
             }
         }
     }
@@ -370,23 +383,29 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun reauthenticatePasswordAndDelete(password: String) {
         viewModelScope.launch {
             meta.value = meta.value.copy(deleteBusy = true, authError = null)
-            val reauth = container.accountAuthRepository.reauthenticateWithPassword(password)
-            if (reauth.isFailure) {
-                meta.value =
-                    meta.value.copy(
-                        deleteBusy = false,
-                        authError = reauth.exceptionOrNull()?.message ?: "Password verification failed.",
-                    )
-            } else {
-                val account = container.accountAuthRepository.accountState.value as? AccountState.SignedIn
-                val result =
-                    container.accountAuthRepository.deleteAccount { uid ->
-                        container.cloudSyncRepository.deleteUserCloudData(
-                            uid,
-                            account?.isPreviewSession ?: false,
+            try {
+                val reauth = container.accountAuthRepository.reauthenticateWithPassword(password)
+                if (reauth.isFailure) {
+                    meta.value =
+                        meta.value.copy(
+                            deleteBusy = false,
+                            authError = reauth.exceptionOrNull()?.message ?: "Password verification failed.",
                         )
-                    }
-                handleDeleteAccountResult(result)
+                } else {
+                    val account = container.accountAuthRepository.accountState.value as? AccountState.SignedIn
+                    val result =
+                        container.accountAuthRepository.deleteAccount { uid ->
+                            container.cloudSyncRepository.deleteUserCloudData(
+                                uid,
+                                account?.isPreviewSession ?: false,
+                            )
+                        }
+                    handleDeleteAccountResult(result)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                meta.value = meta.value.copy(deleteBusy = false, authError = "Password verification failed.")
             }
         }
     }
@@ -436,6 +455,18 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun clearStatusMessage() {
         meta.value = meta.value.copy(status = null)
+    }
+
+    private fun launchMutation(errorMessage: String, block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                meta.value = meta.value.copy(status = errorMessage)
+            }
+        }
     }
 }
 

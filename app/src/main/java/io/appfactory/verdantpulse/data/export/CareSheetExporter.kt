@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicLong
 
 data class ExportedArtifact(val file: File, val mimeType: String, val summary: String)
 
@@ -24,14 +25,20 @@ class CareSheetExporter(private val context: Context) {
         withContext(Dispatchers.IO) {
             runCatching {
                 val document = PdfDocument()
-                val pageInfo = PdfDocument.PageInfo.Builder(PDF_WIDTH, PDF_HEIGHT, 1).create()
-                val page = document.startPage(pageInfo)
-                drawCareSheetCanvas(page.canvas, sheet, PDF_WIDTH.toFloat(), PDF_HEIGHT.toFloat())
-                document.finishPage(page)
-
-                val outFile = File(exportDir, "verdantpulse-care-sheet-${System.currentTimeMillis()}.pdf")
-                FileOutputStream(outFile).use { stream -> document.writeTo(stream) }
-                document.close()
+                val outFile =
+                    File(
+                        exportDir,
+                        "verdantpulse-care-sheet-${System.currentTimeMillis()}-${fileSeq.incrementAndGet()}.pdf",
+                    )
+                try {
+                    val pageInfo = PdfDocument.PageInfo.Builder(PDF_WIDTH, PDF_HEIGHT, 1).create()
+                    val page = document.startPage(pageInfo)
+                    drawCareSheetCanvas(page.canvas, sheet, PDF_WIDTH.toFloat(), PDF_HEIGHT.toFloat())
+                    document.finishPage(page)
+                    FileOutputStream(outFile).use { stream -> document.writeTo(stream) }
+                } finally {
+                    document.close()
+                }
 
                 ExportedArtifact(
                     file = outFile,
@@ -44,14 +51,20 @@ class CareSheetExporter(private val context: Context) {
     suspend fun exportCareCardPng(sheet: PlantSitterCareSheet): Result<ExportedArtifact> = withContext(Dispatchers.IO) {
         runCatching {
             val bitmap = Bitmap.createBitmap(PNG_WIDTH, PNG_HEIGHT, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            drawCareSheetCanvas(canvas, sheet, PNG_WIDTH.toFloat(), PNG_HEIGHT.toFloat())
-
-            val outFile = File(exportDir, "verdantpulse-care-card-${System.currentTimeMillis()}.png")
-            FileOutputStream(outFile).use { stream ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 96, stream)
+            val outFile =
+                File(
+                    exportDir,
+                    "verdantpulse-care-card-${System.currentTimeMillis()}-${fileSeq.incrementAndGet()}.png",
+                )
+            try {
+                val canvas = Canvas(bitmap)
+                drawCareSheetCanvas(canvas, sheet, PNG_WIDTH.toFloat(), PNG_HEIGHT.toFloat())
+                FileOutputStream(outFile).use { stream ->
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 96, stream)
+                }
+            } finally {
+                bitmap.recycle()
             }
-            bitmap.recycle()
 
             ExportedArtifact(
                 file = outFile,
@@ -63,7 +76,11 @@ class CareSheetExporter(private val context: Context) {
 
     suspend fun exportJsonBackupFile(jsonContent: String): Result<ExportedArtifact> = withContext(Dispatchers.IO) {
         runCatching {
-            val outFile = File(exportDir, "verdantpulse-backup-${System.currentTimeMillis()}.json")
+            val outFile =
+                File(
+                    exportDir,
+                    "verdantpulse-backup-${System.currentTimeMillis()}-${fileSeq.incrementAndGet()}.json",
+                )
             outFile.writeText(jsonContent, Charsets.UTF_8)
             ExportedArtifact(
                 file = outFile,
@@ -134,7 +151,7 @@ class CareSheetExporter(private val context: Context) {
         val scale = spec.scale
         val roomPaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#C85A32")
+                color = Color.parseColor("#963918")
                 textSize = 13f * scale
                 typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
             }
@@ -191,5 +208,6 @@ class CareSheetExporter(private val context: Context) {
         const val PDF_HEIGHT = 842
         const val PNG_WIDTH = 1080
         const val PNG_HEIGHT = 1520
+        val fileSeq = AtomicLong(0L)
     }
 }

@@ -13,6 +13,7 @@ import io.appfactory.verdantpulse.domain.model.PlantSpecies
 import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
 import io.appfactory.verdantpulse.domain.model.Season
 import io.appfactory.verdantpulse.platform.AppTier
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -39,7 +40,13 @@ class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            container.warmUpOfflineData()
+            try {
+                container.warmUpOfflineData()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                bannerMessage.value = "Unable to initialize offline conservatory data."
+            }
         }
     }
 
@@ -87,42 +94,42 @@ class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
         )
 
     fun markWatered(plantId: String, plantName: String) {
-        viewModelScope.launch {
+        launchMutation("Unable to log watering for $plantName.") {
             container.careActionRepository.markWatered(plantId)
             bannerMessage.value = "Watered $plantName"
         }
     }
 
     fun markMisted(plantId: String, plantName: String) {
-        viewModelScope.launch {
+        launchMutation("Unable to log misting for $plantName.") {
             container.careActionRepository.markMisted(plantId)
             bannerMessage.value = "Misted $plantName"
         }
     }
 
     fun snoozePlant(plantId: String, plantName: String, days: Int = 2) {
-        viewModelScope.launch {
+        launchMutation("Unable to snooze $plantName.") {
             container.careActionRepository.snoozePlant(plantId, days)
             bannerMessage.value = "Snoozed $plantName +${days}d"
         }
     }
 
     fun addPlant(request: AddPlantRequest) {
-        viewModelScope.launch {
+        launchMutation("Unable to add houseplant.") {
             val saved = container.conservatoryRepository.addPlantFromSpecies(request)
             bannerMessage.value = "Added ${saved.nickname}"
         }
     }
 
     fun deletePlant(plantId: String, plantName: String) {
-        viewModelScope.launch {
+        launchMutation("Unable to remove $plantName.") {
             container.conservatoryRepository.deletePlant(plantId)
             bannerMessage.value = "Removed $plantName"
         }
     }
 
     fun restoreStarterSample() {
-        viewModelScope.launch {
+        launchMutation("Unable to restore starter conservatory.") {
             container.conservatoryRepository.restoreStarterSample()
             bannerMessage.value = "Restored starter conservatory"
         }
@@ -130,6 +137,18 @@ class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
 
     fun clearBanner() {
         bannerMessage.value = null
+    }
+
+    private fun launchMutation(errorMessage: String, block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                bannerMessage.value = errorMessage
+            }
+        }
     }
 }
 

@@ -3,9 +3,11 @@ package io.appfactory.verdantpulse.data.prefs
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -14,9 +16,14 @@ import androidx.datastore.preferences.preferencesDataStore
 import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.model.Season
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
-private val Context.userPreferencesDataStore by preferencesDataStore(name = "verdant_user_prefs")
+private val Context.userPreferencesDataStore by preferencesDataStore(
+    name = "verdant_user_prefs",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 enum class ThemeMode(val label: String) {
     SYSTEM("System"),
@@ -80,30 +87,32 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
     }
 
     val preferences: Flow<UserPreferences> =
-        dataStore.data.map { prefs ->
-            val overrideName = prefs[Keys.seasonOverride]
-            val parsedSeason =
-                overrideName?.let { raw -> runCatching { Season.valueOf(raw) }.getOrNull() }
-            val parsedTheme =
-                prefs[Keys.themeMode]?.let { raw -> runCatching { ThemeMode.valueOf(raw) }.getOrNull() }
-                    ?: ThemeMode.SYSTEM
-            val parsedUnit =
-                prefs[Keys.preferredLightUnit]?.let { raw -> runCatching { LightUnit.valueOf(raw) }.getOrNull() }
-                    ?: LightUnit.FOOT_CANDLES
-            UserPreferences(
-                themeMode = parsedTheme,
-                dynamicColorEnabled = prefs[Keys.dynamicColor] ?: false,
-                southernHemisphere = prefs[Keys.southernHemisphere] ?: false,
-                seasonOverride = parsedSeason,
-                luxCalibrationFactor = (prefs[Keys.luxCalibration] ?: 1.0f).coerceIn(0.5f, 2.0f),
-                preferredLightUnit = parsedUnit,
-                hapticsEnabled = prefs[Keys.hapticsEnabled] ?: true,
-                starterSeeded = prefs[Keys.starterSeeded] ?: false,
-                speciesCatalogVersion = prefs[Keys.speciesVersion] ?: 0,
-                lastSelectedRoomId = prefs[Keys.lastRoomId],
-                lastCloudSyncEpochMillis = prefs[Keys.lastCloudSyncMs],
-            )
-        }
+        dataStore.data
+            .catch { err -> if (err is IOException) emit(emptyPreferences()) else throw err }
+            .map { prefs ->
+                val overrideName = prefs[Keys.seasonOverride]
+                val parsedSeason =
+                    overrideName?.let { raw -> runCatching { Season.valueOf(raw) }.getOrNull() }
+                val parsedTheme =
+                    prefs[Keys.themeMode]?.let { raw -> runCatching { ThemeMode.valueOf(raw) }.getOrNull() }
+                        ?: ThemeMode.SYSTEM
+                val parsedUnit =
+                    prefs[Keys.preferredLightUnit]?.let { raw -> runCatching { LightUnit.valueOf(raw) }.getOrNull() }
+                        ?: LightUnit.FOOT_CANDLES
+                UserPreferences(
+                    themeMode = parsedTheme,
+                    dynamicColorEnabled = prefs[Keys.dynamicColor] ?: false,
+                    southernHemisphere = prefs[Keys.southernHemisphere] ?: false,
+                    seasonOverride = parsedSeason,
+                    luxCalibrationFactor = sanitizeCalibration(prefs[Keys.luxCalibration] ?: 1.0f),
+                    preferredLightUnit = parsedUnit,
+                    hapticsEnabled = prefs[Keys.hapticsEnabled] ?: true,
+                    starterSeeded = prefs[Keys.starterSeeded] ?: false,
+                    speciesCatalogVersion = prefs[Keys.speciesVersion] ?: 0,
+                    lastSelectedRoomId = prefs[Keys.lastRoomId],
+                    lastCloudSyncEpochMillis = prefs[Keys.lastCloudSyncMs],
+                )
+            }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[Keys.themeMode] = mode.name }
@@ -128,7 +137,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
     }
 
     suspend fun setLuxCalibrationFactor(factor: Float) {
-        dataStore.edit { it[Keys.luxCalibration] = factor.coerceIn(0.5f, 2.0f) }
+        dataStore.edit { it[Keys.luxCalibration] = sanitizeCalibration(factor) }
     }
 
     suspend fun setPreferredLightUnit(unit: LightUnit) {
@@ -166,4 +175,6 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             }
         }
     }
+
+    private fun sanitizeCalibration(value: Float): Float = if (value.isFinite()) value.coerceIn(0.5f, 2.0f) else 1.0f
 }

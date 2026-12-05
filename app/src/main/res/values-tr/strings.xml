@@ -429,4 +429,12 @@
     <string name="account_reauth_google_delete">Google ile Doğrula &amp; Sil</string>
     <string name="account_reauth_verify_delete">Doğrula &amp; Sil</string>
     <string name="external_share_app_chooser">YeşilNabız\'ı Paylaş</string>
+    <string name="settings_restore_from_file">JSON Dosyası İçe Aktar</string>
+    <string name="settings_restore_file_error">Seçilen JSON yedek dosyası okunamadı.</string>
+    <string name="settings_online_privacy_policy">Çevrimiçi Gizlilik Politikası</string>
+    <string name="settings_delete_account_web">Çevrimiçi Hesap Silme</string>
+    <string name="legal_privacy_online_link">Tam Gizlilik Politikasını Çevrimiçi Gör</string>
+    <string name="account_delete_web_link">Çevrimiçi Hesap Silme Rehberini Aç</string>
+    <string name="lux_cd_calibration_slider">Sensör kalibrasyon çarpanı</string>
+    <string name="prop_cd_comparison_slider">Çoğaltma karşılaştırma kaydırıcısı</string>
 </resources>

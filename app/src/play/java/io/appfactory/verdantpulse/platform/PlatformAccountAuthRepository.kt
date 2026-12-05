@@ -6,6 +6,7 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.ClearCredentialException
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -32,7 +33,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.io.IOException
 
-private val Context.playPreviewAuthStore by preferencesDataStore(name = "play_preview_auth")
+private val Context.playPreviewAuthStore by preferencesDataStore(
+    name = "play_preview_auth",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /**
  * Play-flavor Google OAuth (Credential Manager) + Email/Password Firebase Auth repository.
@@ -70,30 +74,36 @@ class PlatformAccountAuthRepository(
     }
 
     private suspend fun restoreSession() {
-        if (PlayFirebaseEnv.isFirebaseReady(appContext)) {
-            runCatching { tenantAuth().currentUser }.getOrNull()?.let { user ->
-                _accountState.value = mapFirebaseUser(user)
+        try {
+            if (PlayFirebaseEnv.isFirebaseReady(appContext)) {
+                runCatching { tenantAuth().currentUser }.getOrNull()?.let { user ->
+                    _accountState.value = mapFirebaseUser(user)
+                }
+            } else {
+                val prefs =
+                    appContext.playPreviewAuthStore.data
+                        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+                        .first()
+                if (prefs[PreviewKeys.SIGNED_IN] == true) {
+                    val kind =
+                        prefs[PreviewKeys.PROVIDER_KIND]
+                            ?.let { raw -> runCatching { AuthProviderKind.valueOf(raw) }.getOrNull() }
+                            ?: AuthProviderKind.LOCAL_PREVIEW
+                    _accountState.value =
+                        AccountState.SignedIn(
+                            uid = prefs[PreviewKeys.UID] ?: "preview-user",
+                            displayName = prefs[PreviewKeys.DISPLAY_NAME] ?: "Herbarium Preview",
+                            email = prefs[PreviewKeys.EMAIL] ?: "preview@verdantpulse.local",
+                            provider = "Cloud Preview",
+                            providerKind = kind,
+                            isPreviewSession = true,
+                        )
+                }
             }
-        } else {
-            val prefs =
-                appContext.playPreviewAuthStore.data
-                    .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
-                    .first()
-            if (prefs[PreviewKeys.SIGNED_IN] == true) {
-                val kind =
-                    prefs[PreviewKeys.PROVIDER_KIND]
-                        ?.let { raw -> runCatching { AuthProviderKind.valueOf(raw) }.getOrNull() }
-                        ?: AuthProviderKind.LOCAL_PREVIEW
-                _accountState.value =
-                    AccountState.SignedIn(
-                        uid = prefs[PreviewKeys.UID] ?: "preview-user",
-                        displayName = prefs[PreviewKeys.DISPLAY_NAME] ?: "Herbarium Preview",
-                        email = prefs[PreviewKeys.EMAIL] ?: "preview@verdantpulse.local",
-                        provider = "Cloud Preview",
-                        providerKind = kind,
-                        isPreviewSession = true,
-                    )
-            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            _accountState.value = AccountState.SignedOut
         }
     }
 

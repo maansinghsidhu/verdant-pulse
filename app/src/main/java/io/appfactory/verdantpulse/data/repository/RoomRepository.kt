@@ -29,7 +29,7 @@ class RoomRepository(
         roomDao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
     suspend fun upsertRoom(request: UpsertRoomRequest): RoomMicroclimate = withContext(Dispatchers.IO) {
-        val safeLux = request.measuredLux.coerceAtLeast(0f)
+        val safeLux = sanitizeNonNegativeLux(request.measuredLux)
         val room =
             RoomMicroclimate(
                 id = request.id ?: "room-${UUID.randomUUID()}",
@@ -38,7 +38,7 @@ class RoomRepository(
                 measuredLux = safeLux,
                 measuredFootCandles = LuxMeterEngine.luxToFootCandles(safeLux),
                 humidityPercent = request.humidityPercent.coerceIn(10, 99),
-                tempCelsius = request.tempCelsius.coerceIn(5f, 45f),
+                tempCelsius = sanitizeTempCelsius(request.tempCelsius),
                 lastMeasuredEpochMillis = clockMillis(),
             )
         roomDao.upsert(room.toEntity())
@@ -48,7 +48,7 @@ class RoomRepository(
     suspend fun updateRoomLux(roomId: String, measuredLux: Float) {
         withContext(Dispatchers.IO) {
             val existing = roomDao.getById(roomId) ?: return@withContext
-            val safeLux = measuredLux.coerceAtLeast(0f)
+            val safeLux = sanitizeNonNegativeLux(measuredLux)
             roomDao.upsert(
                 existing.copy(
                     measuredLux = safeLux,
@@ -64,4 +64,9 @@ class RoomRepository(
             roomDao.deleteById(roomId)
         }
     }
+
+    private fun sanitizeNonNegativeLux(value: Float): Float =
+        if (value.isFinite() && value >= 0f) value.coerceAtMost(200_000f) else 0f
+
+    private fun sanitizeTempCelsius(value: Float): Float = if (value.isFinite()) value.coerceIn(5f, 45f) else 22.0f
 }

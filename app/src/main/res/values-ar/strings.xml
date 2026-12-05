@@ -429,4 +429,12 @@
     <string name="account_reauth_google_delete">التحقق عبر Google والحذف</string>
     <string name="account_reauth_verify_delete">التحقق والحذف</string>
     <string name="external_share_app_chooser">مشاركة فيردانت بالس</string>
+    <string name="settings_restore_from_file">استيراد ملف JSON</string>
+    <string name="settings_restore_file_error">تعذّر قراءة ملف النسخ الاحتياطي JSON المحدد.</string>
+    <string name="settings_online_privacy_policy">سياسة الخصوصية عبر الإنترنت</string>
+    <string name="settings_delete_account_web">حذف الحساب عبر الإنترنت</string>
+    <string name="legal_privacy_online_link">عرض سياسة الخصوصية الكاملة عبر الإنترنت</string>
+    <string name="account_delete_web_link">فتح دليل حذف الحساب عبر الإنترنت</string>
+    <string name="lux_cd_calibration_slider">مضاعف معايرة المستشعر</string>
+    <string name="prop_cd_comparison_slider">شريط مقارنة الإكثار</string>
 </resources>

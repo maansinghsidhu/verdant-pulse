@@ -14,7 +14,7 @@ import io.appfactory.verdantpulse.ui.AppRoot
 import io.appfactory.verdantpulse.ui.VerdantTab
 
 class MainActivity : ComponentActivity() {
-    private var requestedTab by mutableStateOf(VerdantTab.CARE.route)
+    private var pendingStartTab by mutableStateOf<String?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
@@ -22,10 +22,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedTab = intent?.getStringExtra(EXTRA_START_TAB) ?: VerdantTab.CARE.route
+        if (savedInstanceState == null) {
+            pendingStartTab = intent?.getStringExtra(EXTRA_START_TAB)
+        }
         enableEdgeToEdge()
         setContent {
-            AppRoot(initialTabRoute = requestedTab)
+            AppRoot(
+                initialTabRoute = VerdantTab.CARE.route,
+                requestedTabRoute = pendingStartTab,
+                onConsumeRequestedTab = { pendingStartTab = null },
+            )
         }
     }
 
@@ -33,7 +39,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         intent.getStringExtra(EXTRA_START_TAB)?.let { tab ->
-            requestedTab = tab
+            pendingStartTab = tab
         }
     }
 

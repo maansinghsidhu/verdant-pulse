@@ -3,7 +3,10 @@ package io.appfactory.verdantpulse.ui.screens.settings
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.net.Uri
 import android.text.format.DateUtils
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -50,6 +54,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,6 +71,7 @@ import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.export.ExportedArtifact
 import io.appfactory.verdantpulse.data.prefs.LightUnit
 import io.appfactory.verdantpulse.data.prefs.ThemeMode
+import io.appfactory.verdantpulse.data.repository.BackupRepository
 import io.appfactory.verdantpulse.domain.model.Season
 import io.appfactory.verdantpulse.platform.AccountState
 import io.appfactory.verdantpulse.platform.AppLocaleManager
@@ -74,6 +81,13 @@ import io.appfactory.verdantpulse.platform.DistributionInfo
 import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.viewmodel.SettingsUiState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+
+private const val MAX_RESTORE_PASTE_CHARS = 512_000
 
 @Composable
 fun SettingsScreen(
@@ -100,17 +114,21 @@ fun SettingsScreen(
     onShowStatus: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var restoreInput by rememberSaveable { mutableStateOf("") }
+    var restoreInput by remember { mutableStateOf("") }
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
     var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var activeLegalDialog by rememberSaveable { mutableStateOf<LegalDialogKind?>(null) }
 
+    val context = LocalContext.current
+    val restoreFileLauncher =
+        rememberBackupFilePicker(context = context, onJsonLoaded = onRestoreJson, onError = onShowStatus)
+
     SettingsContentList(
         uiState = uiState,
         restoreInput = restoreInput,
-        onRestoreInputChange = { restoreInput = it },
+        onRestoreInputChange = { restoreInput = it.take(MAX_RESTORE_PASTE_CHARS) },
         onOpenAuth = onOpenAuth,
         onOpenSubscription = onOpenSubscription,
         onSyncNow = onSyncNow,
@@ -130,6 +148,9 @@ fun SettingsScreen(
                 onRestoreJson(restoreInput)
                 restoreInput = ""
             }
+        },
+        onRestoreFromFile = {
+            restoreFileLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
         },
         onRestoreStarter = onRestoreStarter,
         onClearCacheClick = { showClearCacheDialog = true },
@@ -165,7 +186,49 @@ fun SettingsScreen(
         },
         onDismissLanguage = { showLanguageDialog = false },
         onDismissLegal = { activeLegalDialog = null },
+        onShowStatus = onShowStatus,
     )
+}
+
+@Composable
+private fun rememberBackupFilePicker(context: Context, onJsonLoaded: (String) -> Unit, onError: (String) -> Unit) =
+    rememberCoroutineScope().let { scope ->
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                scope.launch {
+                    val json = readBackupUriUtf8(context, uri)
+                    if (json != null) {
+                        onJsonLoaded(json)
+                    } else {
+                        onError(context.getString(R.string.settings_restore_file_error))
+                    }
+                }
+            }
+        }
+    }
+
+private suspend fun readBackupUriUtf8(context: Context, uri: Uri): String? = withContext(Dispatchers.IO) {
+    try {
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(8_192)
+            var total = 0
+            while (true) {
+                val read = stream.read(buffer)
+                if (read <= 0) break
+                total += read
+                if (total > BackupRepository.MAX_BACKUP_BYTES) {
+                    return@withContext null
+                }
+                out.write(buffer, 0, read)
+            }
+            out.toString(Charsets.UTF_8.name())
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        null
+    }
 }
 
 @Composable
@@ -188,6 +251,7 @@ private fun SettingsContentList(
     onOpenLanguagePicker: () -> Unit,
     onExportJson: () -> Unit,
     onRestoreJson: () -> Unit,
+    onRestoreFromFile: () -> Unit,
     onRestoreStarter: () -> Unit,
     onClearCacheClick: () -> Unit,
     onOpenLegal: (LegalDialogKind) -> Unit,
@@ -209,6 +273,7 @@ private fun SettingsContentList(
                 onLogoutClick = onLogoutClick,
                 onDeleteAccountClick = onDeleteAccountClick,
                 onExportJson = onExportJson,
+                onShowStatus = onShowStatus,
             )
         }
         item(key = "membership_card") {
@@ -242,10 +307,12 @@ private fun SettingsContentList(
                     }
                 },
                 onRestoreJson = onRestoreJson,
+                onRestoreFromFile = onRestoreFromFile,
                 onRestoreStarter = onRestoreStarter,
                 onClearCacheClick = onClearCacheClick,
                 onOpenPrivacy = { onOpenLegal(LegalDialogKind.PRIVACY_POLICY) },
                 onOpenTerms = { onOpenLegal(LegalDialogKind.TERMS_OF_SERVICE) },
+                onShowStatus = onShowStatus,
             )
         }
         item(key = "about_card") {
@@ -303,6 +370,7 @@ private fun SettingsDialogsHost(
     onConfirmClearCache: () -> Unit,
     onDismissLanguage: () -> Unit,
     onDismissLegal: () -> Unit,
+    onShowStatus: (String) -> Unit,
 ) {
     val activity = LocalContext.current as? Activity
     if (showLogoutDialog) {
@@ -315,6 +383,7 @@ private fun SettingsDialogsHost(
             isBusy = uiState.deleteAccountBusy,
             onDismiss = onDismissDelete,
             onConfirmPermanentDelete = onConfirmDelete,
+            onShowStatus = onShowStatus,
         )
     }
     uiState.pendingReauthForDelete?.let { pending ->
@@ -351,7 +420,13 @@ private fun SettingsDialogsHost(
     if (showLanguageDialog) {
         LanguagePickerDialog(onDismiss = onDismissLanguage)
     }
-    activeLegalDialog?.let { kind -> LegalDocumentDialog(kind = kind, onDismiss = onDismissLegal) }
+    activeLegalDialog?.let { kind ->
+        LegalDocumentDialog(
+            kind = kind,
+            onDismiss = onDismissLegal,
+            onShowStatus = onShowStatus,
+        )
+    }
 }
 
 @Composable
@@ -483,7 +558,9 @@ private fun AccountAndSyncCard(
     onLogoutClick: () -> Unit,
     onDeleteAccountClick: () -> Unit,
     onExportJson: () -> Unit,
+    onShowStatus: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     HerbariumCard {
         Text(
             text =
@@ -533,6 +610,16 @@ private fun AccountAndSyncCard(
                         onDeleteAccountClick = onDeleteAccountClick,
                     )
                 }
+            }
+            TextButton(
+                onClick = {
+                    if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.STUDIO_DELETE_ACCOUNT_URL)) {
+                        onShowStatus(context.getString(R.string.settings_error_no_browser))
+                    }
+                },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_studio_delete_account_link"),
+            ) {
+                Text(stringResource(R.string.settings_delete_account_web))
             }
         }
     }
@@ -816,7 +903,16 @@ private fun AppPreferencesCard(
 @Composable
 private fun PreferenceSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, tag: String) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+            .testTag(tag),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -827,8 +923,7 @@ private fun PreferenceSwitchRow(label: String, checked: Boolean, onCheckedChange
         )
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = Modifier.testTag(tag),
+            onCheckedChange = null,
         )
     }
 }
@@ -843,11 +938,14 @@ private fun DataAndPrivacyCard(
     onExportJson: () -> Unit,
     onShareExport: (ExportedArtifact) -> Unit,
     onRestoreJson: () -> Unit,
+    onRestoreFromFile: () -> Unit,
     onRestoreStarter: () -> Unit,
     onClearCacheClick: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenTerms: () -> Unit,
+    onShowStatus: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     HerbariumCard {
         Text(stringResource(R.string.settings_data_privacy_title), style = MaterialTheme.typography.titleLarge)
         FlowRow(
@@ -892,6 +990,9 @@ private fun DataAndPrivacyCard(
             OutlinedButton(onClick = onRestoreJson, enabled = restoreInput.isNotBlank()) {
                 Text(stringResource(R.string.settings_restore_pasted_json))
             }
+            OutlinedButton(onClick = onRestoreFromFile, modifier = Modifier.testTag("btn_import_json_file")) {
+                Text(stringResource(R.string.settings_restore_from_file))
+            }
             TextButton(onClick = onClearCacheClick) {
                 Text(stringResource(R.string.settings_clear_export_cache))
             }
@@ -899,6 +1000,16 @@ private fun DataAndPrivacyCard(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("btn_privacy_policy")) {
                 Text(stringResource(R.string.settings_privacy_policy))
+            }
+            TextButton(
+                onClick = {
+                    if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.STUDIO_PRIVACY_POLICY_URL)) {
+                        onShowStatus(context.getString(R.string.settings_error_no_browser))
+                    }
+                },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_studio_privacy_link"),
+            ) {
+                Text(stringResource(R.string.settings_online_privacy_policy))
             }
             TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("btn_terms_of_service")) {
                 Text(stringResource(R.string.settings_terms_of_service))
@@ -974,8 +1085,14 @@ private fun CollapsibleDeveloperSection(tier: AppTier, onToggleProPreview: (Bool
                 modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable { onToggleProPreview(tier != AppTier.PRO) }
-                    .padding(top = 4.dp),
+                    .heightIn(min = 48.dp)
+                    .toggleable(
+                        value = tier == AppTier.PRO,
+                        role = Role.Switch,
+                        onValueChange = onToggleProPreview,
+                    )
+                    .padding(top = 4.dp)
+                    .testTag("switch_pro_preview"),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -999,8 +1116,7 @@ private fun CollapsibleDeveloperSection(tier: AppTier, onToggleProPreview: (Bool
                 }
                 Switch(
                     checked = tier == AppTier.PRO,
-                    onCheckedChange = onToggleProPreview,
-                    modifier = Modifier.testTag("switch_pro_preview"),
+                    onCheckedChange = null,
                 )
             }
         }

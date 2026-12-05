@@ -429,4 +429,12 @@
     <string name="account_reauth_google_delete">Verificar com Google e excluir</string>
     <string name="account_reauth_verify_delete">Verificar e excluir</string>
     <string name="external_share_app_chooser">Compartilhar PulsoVerde</string>
+    <string name="settings_restore_from_file">Importar arquivo JSON</string>
+    <string name="settings_restore_file_error">Não foi possível ler o arquivo JSON de backup.</string>
+    <string name="settings_online_privacy_policy">Política de privacidade online</string>
+    <string name="settings_delete_account_web">Exclusão de conta online</string>
+    <string name="legal_privacy_online_link">Ver política de privacidade completa online</string>
+    <string name="account_delete_web_link">Abrir guia de exclusão de conta online</string>
+    <string name="lux_cd_calibration_slider">Multiplicador de calibração do sensor</string>
+    <string name="prop_cd_comparison_slider">Divisão comparativa de propagação</string>
 </resources>

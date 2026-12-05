@@ -1,5 +1,6 @@
 package io.appfactory.verdantpulse.platform.tile
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -21,6 +22,8 @@ class QuickLuxTileService : TileService() {
         }
     }
 
+    // API 34+ uses PendingIntent above; legacy Intent overload is only invoked on API < 34.
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         super.onClick()
         val intent =

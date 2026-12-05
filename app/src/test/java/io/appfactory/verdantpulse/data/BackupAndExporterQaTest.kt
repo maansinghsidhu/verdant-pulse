@@ -12,7 +12,15 @@ import io.appfactory.verdantpulse.domain.engine.CareSheetBuilder
 import io.appfactory.verdantpulse.domain.engine.CareSheetRequest
 import io.appfactory.verdantpulse.domain.engine.EntitlementFeatureGate
 import io.appfactory.verdantpulse.domain.engine.ProFeature
+import io.appfactory.verdantpulse.domain.model.LightZone
+import io.appfactory.verdantpulse.domain.model.OwnedPlant
+import io.appfactory.verdantpulse.domain.model.PotMaterial
+import io.appfactory.verdantpulse.domain.model.PotSize
+import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
 import io.appfactory.verdantpulse.domain.model.Season
+import io.appfactory.verdantpulse.domain.model.SubstrateType
+import io.appfactory.verdantpulse.domain.model.VerdantPulseBackup
+import io.appfactory.verdantpulse.domain.model.WindowDirection
 import io.appfactory.verdantpulse.platform.AppTier
 import io.appfactory.verdantpulse.platform.LocalPreviewEntitlementRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +29,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -141,5 +151,156 @@ class BackupAndExporterQaTest {
         val jsonFileResult = exporter.exportJsonBackupFile(jsonRaw)
         assertTrue(jsonFileResult.isSuccess)
         assertTrue(jsonFileResult.getOrThrow().file.readText().contains("Conservatory Monstera"))
+    }
+
+    @Test
+    fun restoreBackupJson_rejectsUnsupportedSchemaVersionAndBlankIdsTransactionally() = runTest {
+        conservatoryRepo.ensureStarterDataIfNeeded()
+        assertEquals(3, conservatoryRepo.plants.first().size)
+
+        val futurePayload =
+            Json.encodeToString(
+                VerdantPulseBackup(
+                    schemaVersion = BackupRepository.CURRENT_SCHEMA_VERSION + 1,
+                    exportedAtEpochMillis = 1_750_000_000_000L,
+                    plants = emptyList(),
+                    rooms = emptyList(),
+                    careLogs = emptyList(),
+                    propagations = emptyList(),
+                    milestones = emptyList(),
+                ),
+            )
+        assertTrue(backupRepo.restoreBackupJson(futurePayload, replaceExisting = true).isFailure)
+        assertEquals(3, conservatoryRepo.plants.first().size)
+
+        val blankIdPayload =
+            Json.encodeToString(
+                VerdantPulseBackup(
+                    schemaVersion = 1,
+                    exportedAtEpochMillis = 1_750_000_000_000L,
+                    plants =
+                    listOf(
+                        OwnedPlant(
+                            id = "   ",
+                            nickname = "Bad Plant",
+                            speciesId = null,
+                            commonName = "Fern",
+                            botanicalName = "Nephrolepis",
+                            roomId = "room-1",
+                            roomName = "Sunroom",
+                            potMaterial = PotMaterial.TERRACOTTA,
+                            potSize = PotSize.MEDIUM,
+                            substrate = SubstrateType.ALL_PURPOSE_PEAT,
+                            baseWateringDays = 7,
+                            mistingEnabled = false,
+                            mistingIntervalDays = 2,
+                            idealLightZone = LightZone.MEDIUM,
+                            idealHumidityMin = 50,
+                            petSafe = true,
+                            dormancyAutoPause = false,
+                            fertilizerCycleDays = 28,
+                            npkRatioHint = "3-1-2",
+                            repotCycleMonths = 12,
+                            lastWateredEpochDay = 20_645L,
+                            lastMistedEpochDay = null,
+                            lastFertilizedEpochDay = null,
+                            lastRepottedEpochDay = 20_500L,
+                            snoozedUntilEpochDay = null,
+                            soilDrynessRule = "Top inch dry",
+                            customNotes = "",
+                            photoUri = null,
+                            createdAtEpochMillis = 1_750_000_000_000L,
+                        ),
+                    ),
+                    rooms =
+                    listOf(
+                        RoomMicroclimate(
+                            id = "room-1",
+                            name = "Sunroom",
+                            windowDirection = WindowDirection.SOUTH,
+                            measuredLux = 2_000f,
+                            measuredFootCandles = 185f,
+                            humidityPercent = 50,
+                            tempCelsius = 22f,
+                            lastMeasuredEpochMillis = 1_750_000_000_000L,
+                        ),
+                    ),
+                    careLogs = emptyList(),
+                    propagations = emptyList(),
+                    milestones = emptyList(),
+                ),
+            )
+        assertTrue(backupRepo.restoreBackupJson(blankIdPayload, replaceExisting = true).isFailure)
+        assertEquals(3, conservatoryRepo.plants.first().size)
+    }
+
+    @Test
+    fun restoreBackupJson_sanitizesOutOfBoundsRoomAndPlantMetrics() = runTest {
+        val raw =
+            """
+            {
+              "schemaVersion": 1,
+              "exportedAtEpochMillis": -10,
+              "rooms": [
+                {
+                  "id": "room-san",
+                  "name": "   ",
+                  "windowDirection": "EAST",
+                  "measuredLux": -500.0,
+                  "measuredFootCandles": -50.0,
+                  "humidityPercent": 200,
+                  "tempCelsius": 99.0,
+                  "lastMeasuredEpochMillis": -1
+                }
+              ],
+              "plants": [
+                {
+                  "id": "plant-san",
+                  "nickname": "   ",
+                  "speciesId": null,
+                  "commonName": "Fern",
+                  "botanicalName": "Nephrolepis",
+                  "roomId": "room-san",
+                  "roomName": "Sunroom",
+                  "potMaterial": "TERRACOTTA",
+                  "potSize": "MEDIUM",
+                  "substrate": "ALL_PURPOSE_PEAT",
+                  "baseWateringDays": 999,
+                  "mistingEnabled": false,
+                  "mistingIntervalDays": 0,
+                  "idealLightZone": "MEDIUM",
+                  "idealHumidityMin": 200,
+                  "petSafe": true,
+                  "dormancyAutoPause": false,
+                  "fertilizerCycleDays": 1,
+                  "npkRatioHint": "3-1-2",
+                  "repotCycleMonths": 1,
+                  "lastWateredEpochDay": 20645,
+                  "lastMistedEpochDay": null,
+                  "lastFertilizedEpochDay": null,
+                  "lastRepottedEpochDay": 20500,
+                  "snoozedUntilEpochDay": null,
+                  "soilDrynessRule": "Top inch dry",
+                  "customNotes": "",
+                  "photoUri": null,
+                  "createdAtEpochMillis": -5
+                }
+              ],
+              "careLogs": [],
+              "propagations": [],
+              "milestones": []
+            }
+            """.trimIndent()
+
+        val result = backupRepo.restoreBackupJson(raw, replaceExisting = true)
+        assertTrue(result.isSuccess)
+        val restored = result.getOrThrow()
+        assertEquals("Greenhouse Room", restored.rooms.first().name)
+        assertEquals(0f, restored.rooms.first().measuredLux, 0.001f)
+        assertEquals(99, restored.rooms.first().humidityPercent)
+        assertEquals(45f, restored.rooms.first().tempCelsius, 0.001f)
+        assertEquals("Houseplant", restored.plants.first().nickname)
+        assertEquals(45, restored.plants.first().baseWateringDays)
+        assertEquals(95, restored.plants.first().idealHumidityMin)
     }
 }

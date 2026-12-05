@@ -59,11 +59,13 @@ fun LuxMeterDial(
     modifier: Modifier = Modifier,
     preferredUnit: LightUnit = LightUnit.FOOT_CANDLES,
 ) {
+    val safeFc = if (footCandles.isFinite() && footCandles >= 0f) footCandles else 0f
+    val safeLux = if (lux.isFinite() && lux >= 0f) lux else 0f
     val normalized =
-        if (footCandles <= 0f) {
+        if (safeFc <= 0f) {
             0f
         } else {
-            (ln((footCandles + 1f).toDouble()) / ln(1600.0)).toFloat().coerceIn(0f, 1f)
+            (ln((safeFc + 1f).toDouble()) / ln(1600.0)).toFloat().coerceIn(0f, 1f)
         }
 
     val animatedProgress by animateFloatAsState(
@@ -93,8 +95,8 @@ fun LuxMeterDial(
         }
 
         LuxDialCenterReadout(
-            footCandles = footCandles,
-            lux = lux,
+            footCandles = safeFc,
+            lux = safeLux,
             zone = zone,
             zoneColor = zoneColor,
             isSimulated = isSimulated,
@@ -177,17 +179,19 @@ private fun LuxDialCenterReadout(
     isSimulated: Boolean,
     preferredUnit: LightUnit,
 ) {
+    val safeFcInt = if (footCandles.isFinite() && footCandles >= 0f) footCandles.roundToInt() else 0
+    val safeLuxInt = if (lux.isFinite() && lux >= 0f) lux.roundToInt() else 0
     val primaryText =
         if (preferredUnit == LightUnit.LUX) {
-            stringResource(R.string.lux_dial_lx_format, lux.roundToInt())
+            stringResource(R.string.lux_dial_lx_format, safeLuxInt)
         } else {
-            stringResource(R.string.lux_dial_fc_format, footCandles.roundToInt())
+            stringResource(R.string.lux_dial_fc_format, safeFcInt)
         }
     val secondaryText =
         if (preferredUnit == LightUnit.LUX) {
-            stringResource(R.string.lux_dial_fc_format, footCandles.roundToInt())
+            stringResource(R.string.lux_dial_fc_format, safeFcInt)
         } else {
-            stringResource(R.string.lux_dial_lux_format, lux.roundToInt())
+            stringResource(R.string.lux_dial_lux_format, safeLuxInt)
         }
 
     Column(

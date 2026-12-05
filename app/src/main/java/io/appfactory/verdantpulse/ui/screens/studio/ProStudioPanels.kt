@@ -408,12 +408,18 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
             style = MaterialTheme.typography.titleMedium,
         )
         rooms.forEach { room ->
+            val safeFc =
+                if (room.measuredFootCandles.isFinite() && room.measuredFootCandles >= 0f) {
+                    room.measuredFootCandles.roundToInt()
+                } else {
+                    0
+                }
             Text(
                 text =
                 stringResource(
                     R.string.studio_room_line_format,
                     room.name,
-                    room.measuredFootCandles.roundToInt(),
+                    safeFc,
                     room.humidityPercent,
                     stringResource(room.windowDirection.labelRes),
                 ),

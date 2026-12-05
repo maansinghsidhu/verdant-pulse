@@ -429,4 +429,12 @@
     <string name="account_reauth_google_delete">Verifikasi dengan Google &amp; Hapus</string>
     <string name="account_reauth_verify_delete">Verifikasi &amp; Hapus</string>
     <string name="external_share_app_chooser">Bagikan VerdantPulse</string>
+    <string name="settings_restore_from_file">Impor File JSON</string>
+    <string name="settings_restore_file_error">Tidak dapat membaca file cadangan JSON yang dipilih.</string>
+    <string name="settings_online_privacy_policy">Kebijakan Privasi Online</string>
+    <string name="settings_delete_account_web">Penghapusan Akun Online</string>
+    <string name="legal_privacy_online_link">Lihat Kebijakan Privasi Lengkap Online</string>
+    <string name="account_delete_web_link">Buka Panduan Hapus Akun Online</string>
+    <string name="lux_cd_calibration_slider">Pengali kalibrasi sensor</string>
+    <string name="prop_cd_comparison_slider">Slider perbandingan propagasi</string>
 </resources>

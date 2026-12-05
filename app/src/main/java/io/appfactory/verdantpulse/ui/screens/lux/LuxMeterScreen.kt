@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.model.PlantLightFit
@@ -106,12 +108,14 @@ private fun LuxDialSummaryCard(uiState: LuxMeterUiState) {
             isSimulated = uiState.isSimulated,
             preferredUnit = uiState.preferredLightUnit,
         )
+        val safeMinLux = if (uiState.minLux.isFinite() && uiState.minLux >= 0f) uiState.minLux.roundToInt() else 0
+        val safeMaxLux = if (uiState.maxLux.isFinite() && uiState.maxLux >= 0f) uiState.maxLux.roundToInt() else 0
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             Text(
-                text = stringResource(R.string.lux_min_format, uiState.minLux.roundToInt()),
+                text = stringResource(R.string.lux_min_format, safeMinLux),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -121,7 +125,7 @@ private fun LuxDialSummaryCard(uiState: LuxMeterUiState) {
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = stringResource(R.string.lux_peak_format, uiState.maxLux.roundToInt()),
+                text = stringResource(R.string.lux_peak_format, safeMaxLux),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -199,16 +203,20 @@ private fun LuxControlCard(
             )
         }
 
-        val calText = String.format(Locale.getDefault(), "%.2f", uiState.calibrationFactor)
+        val safeCalibration =
+            if (uiState.calibrationFactor.isFinite()) uiState.calibrationFactor.coerceIn(0.5f, 2.0f) else 1.0f
+        val calText = String.format(Locale.getDefault(), "%.2f", safeCalibration)
+        val calibrationSliderCd = stringResource(R.string.lux_cd_calibration_slider)
         Text(
             text = stringResource(R.string.lux_calibration_format, calText),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Slider(
-            value = uiState.calibrationFactor,
+            value = safeCalibration,
             onValueChange = onCalibrationChange,
             valueRange = 0.5f..2.0f,
+            modifier = Modifier.semantics { contentDescription = calibrationSliderCd },
         )
 
         if (uiState.rooms.isNotEmpty()) {

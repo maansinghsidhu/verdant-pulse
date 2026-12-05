@@ -429,4 +429,12 @@
     <string name="account_reauth_google_delete">Mit Google bestätigen &amp; löschen</string>
     <string name="account_reauth_verify_delete">Bestätigen &amp; löschen</string>
     <string name="external_share_app_chooser">GrünPuls teilen</string>
+    <string name="settings_restore_from_file">JSON-Datei importieren</string>
+    <string name="settings_restore_file_error">Die ausgewählte JSON-Sicherungsdatei konnte nicht gelesen werden.</string>
+    <string name="settings_online_privacy_policy">Online-Datenschutzerklärung</string>
+    <string name="settings_delete_account_web">Online-Kontolöschung</string>
+    <string name="legal_privacy_online_link">Vollständige Datenschutzerklärung online ansehen</string>
+    <string name="account_delete_web_link">Online-Anleitung zur Kontolöschung öffnen</string>
+    <string name="lux_cd_calibration_slider">Sensorkalibrierungsfaktor</string>
+    <string name="prop_cd_comparison_slider">Vergleichsregler für Stecklinge</string>
 </resources>

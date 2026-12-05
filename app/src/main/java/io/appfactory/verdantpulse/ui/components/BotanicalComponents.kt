@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -323,7 +326,8 @@ fun PropagationComparisonPlate(
     latest: GrowthMilestoneEntry,
     modifier: Modifier = Modifier,
 ) {
-    var split by remember { mutableFloatStateOf(0.52f) }
+    var split by rememberSaveable { mutableFloatStateOf(0.52f) }
+    val sliderCd = stringResource(R.string.prop_cd_comparison_slider)
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val leftBg = MaterialTheme.colorScheme.surfaceContainerHigh
     val rightBg = MaterialTheme.colorScheme.primaryContainer
@@ -332,36 +336,7 @@ fun PropagationComparisonPlate(
     val dividerColor = MaterialTheme.colorScheme.onSurface
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text =
-                stringResource(
-                    R.string.prop_compare_start_format,
-                    baseline.rootLengthMm,
-                    stringResource(baseline.stage.labelRes),
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text =
-                stringResource(
-                    R.string.prop_compare_latest_format,
-                    latest.rootLengthMm,
-                    stringResource(latest.stage.labelRes),
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        PropagationComparisonHeader(baseline = baseline, latest = latest)
 
         Canvas(
             modifier =
@@ -401,6 +376,41 @@ fun PropagationComparisonPlate(
             value = split,
             onValueChange = { split = it },
             valueRange = 0.1f..0.9f,
+            modifier = Modifier.semantics { contentDescription = sliderCd },
+        )
+    }
+}
+
+@Composable
+private fun PropagationComparisonHeader(baseline: GrowthMilestoneEntry, latest: GrowthMilestoneEntry) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text =
+            stringResource(
+                R.string.prop_compare_start_format,
+                baseline.rootLengthMm,
+                stringResource(baseline.stage.labelRes),
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text =
+            stringResource(
+                R.string.prop_compare_latest_format,
+                latest.rootLengthMm,
+                stringResource(latest.stage.labelRes),
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

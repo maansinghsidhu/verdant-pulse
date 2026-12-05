@@ -429,4 +429,12 @@
     <string name="account_reauth_google_delete">Verifica con Google ed elimina</string>
     <string name="account_reauth_verify_delete">Verifica ed elimina</string>
     <string name="external_share_app_chooser">Condividi PolsoVerde</string>
+    <string name="settings_restore_from_file">Importa file JSON</string>
+    <string name="settings_restore_file_error">Impossibile leggere il file JSON di backup selezionato.</string>
+    <string name="settings_online_privacy_policy">Informativa sulla privacy online</string>
+    <string name="settings_delete_account_web">Eliminazione account online</string>
+    <string name="legal_privacy_online_link">Visualizza l\'informativa sulla privacy online</string>
+    <string name="account_delete_web_link">Apri guida alla rimozione account online</string>
+    <string name="lux_cd_calibration_slider">Moltiplicatore di calibrazione del sensore</string>
+    <string name="prop_cd_comparison_slider">Cursore di confronto propagazione</string>
 </resources>

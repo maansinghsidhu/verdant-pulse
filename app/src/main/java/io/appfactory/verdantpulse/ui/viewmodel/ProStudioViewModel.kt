@@ -22,6 +22,7 @@ import io.appfactory.verdantpulse.domain.model.OwnedPlant
 import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
 import io.appfactory.verdantpulse.domain.model.Season
 import io.appfactory.verdantpulse.platform.AppTier
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -127,43 +128,44 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
         )
 
     fun unlockProPreview() {
-        viewModelScope.launch {
+        launchMutation("Unable to unlock Pro Preview.") {
             container.entitlementRepository.setPreviewTier(AppTier.PRO)
             feedback.value = "Pro Preview unlocked locally"
         }
     }
 
     fun createPropagation(request: CreatePropagationRequest) {
-        viewModelScope.launch {
+        launchMutation("Unable to start cutting project.") {
             val created = container.propagationRepository.createProject(request)
             feedback.value = "Started ${created.title}"
         }
     }
 
     fun addMilestone(request: AddMilestoneRequest) {
-        viewModelScope.launch {
+        launchMutation("Unable to log propagation milestone.") {
             container.propagationRepository.addMilestone(request)
             feedback.value = "Logged ${request.stage.label} (${request.rootLengthMm} mm)"
         }
     }
 
     fun markFertilized(plantId: String, plantName: String) {
-        viewModelScope.launch {
+        launchMutation("Unable to log feeding for $plantName.") {
             container.careActionRepository.markFertilized(plantId)
             feedback.value = "Logged NPK feeding for $plantName"
         }
     }
 
     fun markRepotted(plantId: String, plantName: String) {
-        viewModelScope.launch {
+        launchMutation("Unable to log repot for $plantName.") {
             container.careActionRepository.markRepotted(RepotPlantRequest(plantId = plantId))
             feedback.value = "Logged repot for $plantName"
         }
     }
 
     fun relocatePlantToRoom(plantId: String, targetRoom: RoomMicroclimate) {
-        viewModelScope.launch {
-            val plant = uiState.value.nutrientItems.firstOrNull { it.plant.id == plantId }?.plant ?: return@launch
+        launchMutation("Unable to move plant to ${targetRoom.name}.") {
+            val plant =
+                uiState.value.nutrientItems.firstOrNull { it.plant.id == plantId }?.plant ?: return@launchMutation
             container.conservatoryRepository.updatePlant(
                 plant.copy(roomId = targetRoom.id, roomName = targetRoom.name),
             )
@@ -172,7 +174,7 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun upsertRoom(request: UpsertRoomRequest) {
-        viewModelScope.launch {
+        launchMutation("Unable to save room ${request.name}.") {
             val room = container.roomRepository.upsertRoom(request)
             feedback.value = "Saved room ${room.name}"
         }
@@ -184,7 +186,7 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
 
     fun exportCareSheet(asPdf: Boolean) {
         val sheet = uiState.value.careSheetPreview ?: return
-        viewModelScope.launch {
+        launchMutation("Export failed: unable to save care sheet file.") {
             val result =
                 if (asPdf) {
                     container.careSheetExporter.exportCareSheetPdf(sheet)
@@ -198,6 +200,18 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
                 }.onFailure {
                     feedback.value = "Export failed: unable to save care sheet file."
                 }
+        }
+    }
+
+    private fun launchMutation(errorMessage: String, block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                feedback.value = errorMessage
+            }
         }
     }
 }

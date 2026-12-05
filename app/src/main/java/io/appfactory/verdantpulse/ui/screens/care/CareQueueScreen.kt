@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -352,7 +353,7 @@ private fun PlantCareActionsRow(
             OutlinedButton(
                 onClick = onSnooze,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                modifier = Modifier.testTag("btn_snooze_$plantId"),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_snooze_$plantId"),
             ) {
                 Icon(Icons.Outlined.Snooze, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
@@ -366,6 +367,7 @@ private fun PlantCareActionsRow(
                 TextButton(
                     onClick = onMist,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(
                         text =

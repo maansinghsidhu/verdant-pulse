@@ -12,6 +12,10 @@ object ExternalIntentHelper {
     const val PLAY_SUBSCRIPTIONS_URL = "https://play.google.com/store/account/subscriptions"
     const val GITHUB_REPO_URL = "https://github.com/maansinghsidhu/verdant-pulse"
     const val GITHUB_ISSUES_URL = "https://github.com/maansinghsidhu/verdant-pulse/issues"
+    const val STUDIO_PRIVACY_POLICY_URL =
+        "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#verdant-pulse"
+    const val STUDIO_DELETE_ACCOUNT_URL =
+        "https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#verdant-pulse"
 
     fun shareArtifact(context: Context, artifact: ExportedArtifact, title: String): Boolean {
         val uri =

@@ -2,6 +2,7 @@ package io.appfactory.verdantpulse.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -10,13 +11,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.platform.DistributionInfo
+import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 
 @Composable
-fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit) {
+fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit, onShowStatus: (String) -> Unit = {}) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(kind.titleRes), style = MaterialTheme.typography.headlineSmall) },
@@ -26,7 +30,7 @@ fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 when (kind) {
-                    LegalDialogKind.PRIVACY_POLICY -> PrivacyPolicyBody()
+                    LegalDialogKind.PRIVACY_POLICY -> PrivacyPolicyBody(onShowStatus = onShowStatus)
                     LegalDialogKind.TERMS_OF_SERVICE -> TermsOfServiceBody()
                     LegalDialogKind.OPEN_SOURCE_LICENSES -> OpenSourceLicensesBody()
                 }
@@ -41,7 +45,8 @@ fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun PrivacyPolicyBody() {
+private fun PrivacyPolicyBody(onShowStatus: (String) -> Unit) {
+    val context = LocalContext.current
     Text(
         text = stringResource(R.string.legal_privacy_h1),
         style = MaterialTheme.typography.titleSmall,
@@ -64,6 +69,16 @@ private fun PrivacyPolicyBody() {
         ),
         style = MaterialTheme.typography.bodySmall,
     )
+    TextButton(
+        onClick = {
+            if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.STUDIO_PRIVACY_POLICY_URL)) {
+                onShowStatus(context.getString(R.string.settings_error_no_browser))
+            }
+        },
+        modifier = Modifier.heightIn(min = 48.dp).testTag("btn_dialog_online_privacy"),
+    ) {
+        Text(stringResource(R.string.legal_privacy_online_link))
+    }
 }
 
 @Composable

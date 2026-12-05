@@ -15,7 +15,7 @@ class PlantEnumConverters {
     fun fromLightZone(value: LightZone): String = value.name
 
     @TypeConverter
-    fun toLightZone(raw: String): LightZone = LightZone.valueOf(raw)
+    fun toLightZone(raw: String): LightZone = runCatching { LightZone.valueOf(raw) }.getOrDefault(LightZone.MEDIUM)
 
     @TypeConverter
     fun fromLightZoneList(values: List<LightZone>): String = values.joinToString(",") { it.name }
@@ -31,19 +31,21 @@ class PlantEnumConverters {
     fun fromPotMaterial(value: PotMaterial): String = value.name
 
     @TypeConverter
-    fun toPotMaterial(raw: String): PotMaterial = PotMaterial.valueOf(raw)
+    fun toPotMaterial(raw: String): PotMaterial =
+        runCatching { PotMaterial.valueOf(raw) }.getOrDefault(PotMaterial.TERRACOTTA)
 
     @TypeConverter
     fun fromPotSize(value: PotSize): String = value.name
 
     @TypeConverter
-    fun toPotSize(raw: String): PotSize = PotSize.valueOf(raw)
+    fun toPotSize(raw: String): PotSize = runCatching { PotSize.valueOf(raw) }.getOrDefault(PotSize.MEDIUM)
 
     @TypeConverter
     fun fromSubstrateType(value: SubstrateType): String = value.name
 
     @TypeConverter
-    fun toSubstrateType(raw: String): SubstrateType = SubstrateType.valueOf(raw)
+    fun toSubstrateType(raw: String): SubstrateType =
+        runCatching { SubstrateType.valueOf(raw) }.getOrDefault(SubstrateType.ALL_PURPOSE_PEAT)
 }
 
 class ConservatoryEnumConverters {
@@ -51,23 +53,27 @@ class ConservatoryEnumConverters {
     fun fromWindowDirection(value: WindowDirection): String = value.name
 
     @TypeConverter
-    fun toWindowDirection(raw: String): WindowDirection = WindowDirection.valueOf(raw)
+    fun toWindowDirection(raw: String): WindowDirection =
+        runCatching { WindowDirection.valueOf(raw) }.getOrDefault(WindowDirection.EAST)
 
     @TypeConverter
     fun fromCareActionType(value: CareActionType): String = value.name
 
     @TypeConverter
-    fun toCareActionType(raw: String): CareActionType = CareActionType.valueOf(raw)
+    fun toCareActionType(raw: String): CareActionType =
+        runCatching { CareActionType.valueOf(raw) }.getOrDefault(CareActionType.WATERED)
 
     @TypeConverter
     fun fromPropagationMedium(value: PropagationMedium): String = value.name
 
     @TypeConverter
-    fun toPropagationMedium(raw: String): PropagationMedium = PropagationMedium.valueOf(raw)
+    fun toPropagationMedium(raw: String): PropagationMedium =
+        runCatching { PropagationMedium.valueOf(raw) }.getOrDefault(PropagationMedium.WATER)
 
     @TypeConverter
     fun fromPropagationStage(value: PropagationStage): String = value.name
 
     @TypeConverter
-    fun toPropagationStage(raw: String): PropagationStage = PropagationStage.valueOf(raw)
+    fun toPropagationStage(raw: String): PropagationStage =
+        runCatching { PropagationStage.valueOf(raw) }.getOrDefault(PropagationStage.CUTTING_TAKEN)
 }

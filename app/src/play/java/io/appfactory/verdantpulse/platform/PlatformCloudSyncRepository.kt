@@ -2,6 +2,7 @@ package io.appfactory.verdantpulse.platform
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -27,7 +28,10 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-private val Context.playCloudSyncStore: DataStore<Preferences> by preferencesDataStore(name = "play_cloud_sync")
+private val Context.playCloudSyncStore: DataStore<Preferences> by preferencesDataStore(
+    name = "play_cloud_sync",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /**
  * Isolated Cloud Sync repository for VerdantPulse.
@@ -53,19 +57,25 @@ class PlatformCloudSyncRepository(
         FirebaseFirestore.getInstance(FirebaseApp.getInstance(), PlayFirebaseEnv.configuredFirestoreDbId())
 
     private suspend fun restoreSyncMetadata() {
-        val prefs =
-            appContext.playCloudSyncStore.data
-                .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
-                .first()
-        val lastMs = prefs[SyncKeys.LAST_SYNCED_MS]
-        val count = prefs[SyncKeys.SYNCED_COUNT] ?: 0
-        if (lastMs != null && lastMs > 0L) {
-            _syncState.value =
-                CloudSyncState(
-                    status = CloudSyncStatus.SYNCED,
-                    lastSyncedAtMs = lastMs,
-                    syncedPlantCount = count,
-                )
+        try {
+            val prefs =
+                appContext.playCloudSyncStore.data
+                    .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+                    .first()
+            val lastMs = prefs[SyncKeys.LAST_SYNCED_MS]
+            val count = prefs[SyncKeys.SYNCED_COUNT] ?: 0
+            if (lastMs != null && lastMs > 0L) {
+                _syncState.value =
+                    CloudSyncState(
+                        status = CloudSyncStatus.SYNCED,
+                        lastSyncedAtMs = lastMs,
+                        syncedPlantCount = count,
+                    )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            _syncState.value = CloudSyncState()
         }
     }
 

@@ -429,4 +429,12 @@
     <string name="account_reauth_google_delete">Google로 확인 후 삭제</string>
     <string name="account_reauth_verify_delete">확인 후 삭제</string>
     <string name="external_share_app_chooser">버던트펄스 공유</string>
+    <string name="settings_restore_from_file">JSON 파일 가져오기</string>
+    <string name="settings_restore_file_error">선택한 JSON 백업 파일을 읽을 수 없습니다.</string>
+    <string name="settings_online_privacy_policy">온라인 개인정보 처리방침</string>
+    <string name="settings_delete_account_web">온라인 계정 삭제</string>
+    <string name="legal_privacy_online_link">온라인으로 전체 개인정보 처리방침 보기</string>
+    <string name="account_delete_web_link">온라인 계정 삭제 안내 열기</string>
+    <string name="lux_cd_calibration_slider">센서 보정 배율</string>
+    <string name="prop_cd_comparison_slider">번식 비교 슬라이더</string>
 </resources>

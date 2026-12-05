@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
@@ -24,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.platform.AuthProviderKind
 import io.appfactory.verdantpulse.platform.DeleteAccountResult
+import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 
 @Composable
 fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirmLogout: () -> Unit) {
@@ -68,7 +71,9 @@ fun DeleteAccountTwoStepDialog(
     isBusy: Boolean,
     onDismiss: () -> Unit,
     onConfirmPermanentDelete: () -> Unit,
+    onShowStatus: (String) -> Unit = {},
 ) {
+    val context = LocalContext.current
     var step by rememberSaveable { mutableIntStateOf(1) }
 
     AlertDialog(
@@ -95,6 +100,16 @@ fun DeleteAccountTwoStepDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
+                }
+                TextButton(
+                    onClick = {
+                        if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.STUDIO_DELETE_ACCOUNT_URL)) {
+                            onShowStatus(context.getString(R.string.settings_error_no_browser))
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_dialog_delete_account_web"),
+                ) {
+                    Text(stringResource(R.string.account_delete_web_link))
                 }
             }
         },

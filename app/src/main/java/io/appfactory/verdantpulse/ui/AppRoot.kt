@@ -63,6 +63,8 @@ import io.appfactory.verdantpulse.ui.viewmodel.VerdantViewModelFactory
 fun AppRoot(
     modifier: Modifier = Modifier,
     initialTabRoute: String = VerdantTab.CARE.route,
+    requestedTabRoute: String? = null,
+    onConsumeRequestedTab: () -> Unit = {},
     containerOverride: AppContainer? = null,
 ) {
     val context = LocalContext.current
@@ -111,7 +113,8 @@ fun AppRoot(
             VerdantNavHost(
                 navController = navController,
                 startDestination = startDestination,
-                requestedTabRoute = initialTabRoute,
+                requestedTabRoute = requestedTabRoute,
+                onConsumeRequestedTab = onConsumeRequestedTab,
                 conservatoryVm = conservatoryVm,
                 luxVm = luxVm,
                 studioVm = studioVm,
@@ -176,7 +179,8 @@ private fun VerdantBottomBar(navController: NavHostController, currentRoute: Str
 private fun VerdantNavHost(
     navController: NavHostController,
     startDestination: String,
-    requestedTabRoute: String,
+    requestedTabRoute: String?,
+    onConsumeRequestedTab: () -> Unit,
     conservatoryVm: ConservatoryViewModel,
     luxVm: LuxMeterViewModel,
     studioVm: ProStudioViewModel,
@@ -191,7 +195,8 @@ private fun VerdantNavHost(
         }
 
     LaunchedEffect(requestedTabRoute) {
-        val target = VerdantTab.entries.firstOrNull { it.route == requestedTabRoute }?.route
+        val route = requestedTabRoute ?: return@LaunchedEffect
+        val target = VerdantTab.entries.firstOrNull { it.route == route }?.route
         if (target != null && navController.currentDestination?.route != target) {
             navController.navigate(target) {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -199,6 +204,7 @@ private fun VerdantNavHost(
                 restoreState = true
             }
         }
+        onConsumeRequestedTab()
     }
 
     NavHost(

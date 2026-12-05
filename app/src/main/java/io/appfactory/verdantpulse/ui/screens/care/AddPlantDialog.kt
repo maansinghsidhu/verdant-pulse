@@ -4,9 +4,12 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -28,6 +31,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -64,7 +68,7 @@ fun AddPlantDialog(
 ) {
     var selectedSpeciesId by rememberSaveable(initialSpecies?.id) { mutableStateOf(initialSpecies?.id) }
     var nickname by rememberSaveable(initialSpecies?.id) { mutableStateOf(initialSpecies?.commonName.orEmpty()) }
-    var selectedRoomId by rememberSaveable(rooms) { mutableStateOf(rooms.firstOrNull()?.id) }
+    var selectedRoomId by rememberSaveable { mutableStateOf(rooms.firstOrNull()?.id) }
     var potMaterialName by rememberSaveable { mutableStateOf(PotMaterial.TERRACOTTA.name) }
     var potSizeName by rememberSaveable { mutableStateOf(PotSize.MEDIUM.name) }
     var substrateName by rememberSaveable(initialSpecies?.id) {
@@ -238,7 +242,15 @@ private fun AddPlantFormBody(
         PotSizeSelectorRow(potSize, onSelectPotSize)
         WateringDaysRow(baseDays, onBaseDaysChange)
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .toggleable(
+                    value = mistingEnabled,
+                    role = Role.Switch,
+                    onValueChange = onMistingChange,
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -247,7 +259,7 @@ private fun AddPlantFormBody(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
-            Switch(checked = mistingEnabled, onCheckedChange = onMistingChange)
+            Switch(checked = mistingEnabled, onCheckedChange = null)
         }
     }
 }
@@ -368,7 +380,11 @@ private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(
                 onClick = { onChange(baseDays - 1) },
-                modifier = Modifier.semantics { contentDescription = decreaseCd },
+                modifier =
+                Modifier
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = decreaseCd },
             ) {
                 Text("−")
             }
@@ -378,7 +394,11 @@ private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
             )
             TextButton(
                 onClick = { onChange(baseDays + 1) },
-                modifier = Modifier.semantics { contentDescription = increaseCd },
+                modifier =
+                Modifier
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = increaseCd },
             ) {
                 Text("+")
             }

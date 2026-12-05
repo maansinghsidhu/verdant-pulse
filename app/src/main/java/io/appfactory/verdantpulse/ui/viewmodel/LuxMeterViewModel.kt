@@ -11,12 +11,14 @@ import io.appfactory.verdantpulse.domain.model.OwnedPlant
 import io.appfactory.verdantpulse.domain.model.PlantLightFit
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
 import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 data class OwnedPlantLightMatch(val plant: OwnedPlant, val fit: PlantLightFit)
 
@@ -95,22 +97,36 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setSimulatedLux(lux: Float?) {
         accumulator.reset()
-        simulatedPreset.value = lux
-        container.luxSensorSource.setSimulatedLux(lux)
-        feedback.value = if (lux == null) "Live sensor mode active" else "Simulated ${lux.toInt()} lux"
+        val safeLux = lux?.takeIf { it.isFinite() && it >= 0f }
+        simulatedPreset.value = safeLux
+        container.luxSensorSource.setSimulatedLux(safeLux)
+        feedback.value = if (safeLux == null) "Live sensor mode active" else "Simulated ${safeLux.roundToInt()} lux"
     }
 
     fun setCalibrationFactor(factor: Float) {
         viewModelScope.launch {
-            container.userPreferencesRepository.setLuxCalibrationFactor(factor)
+            try {
+                container.userPreferencesRepository.setLuxCalibrationFactor(factor)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                feedback.value = "Unable to save calibration setting."
+            }
         }
     }
 
     fun saveReadingToRoom(roomId: String, roomName: String) {
-        val currentLux = uiState.value.lux
+        val rawLux = uiState.value.lux
+        val currentLux = if (rawLux.isFinite() && rawLux >= 0f) rawLux else 0f
         viewModelScope.launch {
-            container.roomRepository.updateRoomLux(roomId, currentLux)
-            feedback.value = "Saved ${currentLux.toInt()} lux to $roomName"
+            try {
+                container.roomRepository.updateRoomLux(roomId, currentLux)
+                feedback.value = "Saved ${currentLux.roundToInt()} lux to $roomName"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                feedback.value = "Unable to save reading to $roomName."
+            }
         }
     }
 

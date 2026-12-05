@@ -1,5 +1,7 @@
 package io.appfactory.verdantpulse.ui
 
+import android.app.Application
+import android.content.Intent
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
 import io.appfactory.verdantpulse.domain.model.LightZone
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
 import io.appfactory.verdantpulse.domain.model.SubstrateType
@@ -19,6 +22,7 @@ import io.appfactory.verdantpulse.platform.AccountState
 import io.appfactory.verdantpulse.platform.AppTier
 import io.appfactory.verdantpulse.platform.AuthProviderKind
 import io.appfactory.verdantpulse.platform.DistributionInfo
+import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 import io.appfactory.verdantpulse.ui.screens.care.CareQueueScreen
 import io.appfactory.verdantpulse.ui.screens.settings.AuthScreen
 import io.appfactory.verdantpulse.ui.screens.settings.SettingsScreen
@@ -29,11 +33,13 @@ import io.appfactory.verdantpulse.ui.theme.VerdantPulseTheme
 import io.appfactory.verdantpulse.ui.viewmodel.ConservatoryUiState
 import io.appfactory.verdantpulse.ui.viewmodel.ProStudioUiState
 import io.appfactory.verdantpulse.ui.viewmodel.SettingsUiState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 
 @RunWith(RobolectricTestRunner::class)
 class VerdantComposeUiFlowTest {
@@ -264,6 +270,74 @@ class VerdantComposeUiFlowTest {
         } else {
             composeRule.onNodeWithTag("btn_restore_purchases").assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun settingsScreen_studioHubPrivacyAndDeleteAccountLinksLaunchUrls() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val shadowApp = Shadows.shadowOf(app)
+        val signedInState =
+            SettingsUiState(
+                supportsCloudAccounts = true,
+                accountState =
+                AccountState.SignedIn(
+                    uid = "uid-clara",
+                    displayName = "Clara Botanist",
+                    email = "clara@verdant.org",
+                    provider = "Google",
+                    providerKind = AuthProviderKind.GOOGLE,
+                ),
+            )
+        composeRule.setContent {
+            VerdantPulseTheme {
+                SettingsScreen(
+                    uiState = signedInState,
+                    onOpenAuth = {},
+                    onOpenSubscription = {},
+                    onSyncNow = {},
+                    onSignOut = {},
+                    onRequestDeleteAccount = {},
+                    onReauthGoogleAndDelete = {},
+                    onReauthPasswordAndDelete = {},
+                    onDismissReauthForDelete = {},
+                    onToggleProPreview = {},
+                    onSelectThemeMode = {},
+                    onToggleDynamicColor = {},
+                    onSelectLightUnit = {},
+                    onToggleHaptics = {},
+                    onToggleSouthernHemisphere = {},
+                    onSelectSeasonOverride = {},
+                    onExportJson = {},
+                    onRestoreJson = {},
+                    onRestoreStarter = {},
+                    onClearExportCache = {},
+                    onShowStatus = {},
+                )
+            }
+        }
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(1)
+        composeRule.onNodeWithTag("btn_studio_delete_account_link").performScrollTo().performClick()
+        val deleteIntent = shadowApp.nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, deleteIntent.action)
+        assertEquals(ExternalIntentHelper.STUDIO_DELETE_ACCOUNT_URL, deleteIntent.dataString)
+
+        composeRule.onNodeWithTag("btn_delete_account").performScrollTo().performClick()
+        composeRule.onNodeWithTag("btn_dialog_delete_account_web").performClick()
+        val dialogDeleteIntent = shadowApp.nextStartedActivity
+        assertEquals(ExternalIntentHelper.STUDIO_DELETE_ACCOUNT_URL, dialogDeleteIntent.dataString)
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(4)
+        composeRule.onNodeWithTag("btn_studio_privacy_link").performScrollTo().performClick()
+        val privacyIntent = shadowApp.nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, privacyIntent.action)
+        assertEquals(ExternalIntentHelper.STUDIO_PRIVACY_POLICY_URL, privacyIntent.dataString)
+
+        composeRule.onNodeWithTag("btn_privacy_policy").performScrollTo().performClick()
+        composeRule.onNodeWithTag("btn_dialog_online_privacy").performClick()
+        val dialogPrivacyIntent = shadowApp.nextStartedActivity
+        assertEquals(ExternalIntentHelper.STUDIO_PRIVACY_POLICY_URL, dialogPrivacyIntent.dataString)
     }
 
     private fun sampleSpeciesList(): List<PlantSpecies> = listOf(

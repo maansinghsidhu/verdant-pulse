@@ -19,6 +19,7 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -148,24 +149,29 @@ private fun WidgetPlantItemRow(row: WidgetPlantRow) {
                 ),
             )
         }
-        Text(
-            text = context.getString(R.string.widget_action_water),
-            style =
-            TextStyle(
-                color = GlanceTheme.colors.onPrimary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-            ),
+        Box(
             modifier =
             GlanceModifier
                 .background(GlanceTheme.colors.primary)
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .height(48.dp)
+                .padding(horizontal = 14.dp)
                 .clickable(
                     actionRunCallback<MarkPlantWateredAction>(
                         actionParametersOf(PlantIdParamKey to row.id),
                     ),
                 ),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = context.getString(R.string.widget_action_water),
+                style =
+                TextStyle(
+                    color = GlanceTheme.colors.onPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
+        }
     }
 }
 

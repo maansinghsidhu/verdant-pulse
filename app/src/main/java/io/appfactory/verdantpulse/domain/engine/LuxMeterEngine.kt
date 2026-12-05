@@ -101,8 +101,9 @@ object LuxMeterEngine {
     }
 
     fun evaluateSpeciesFit(species: PlantSpecies, measuredFootCandles: Float): SpeciesLightEvaluation {
-        val fc = measuredFootCandles.roundToInt()
-        val zone = classifyLightZone(measuredFootCandles)
+        val safeFc = sanitize(measuredFootCandles)
+        val fc = safeFc.roundToInt()
+        val zone = classifyLightZone(safeFc)
         val idealLow = (species.idealFootCandles * 0.68f).roundToInt().coerceAtLeast(species.minFootCandles)
         val idealHigh = (species.idealFootCandles * 1.35f).roundToInt().coerceAtMost(species.maxFootCandles)
 
