@@ -44,6 +44,7 @@ android {
         }
         create("play") {
             dimension = "distribution"
+            applicationId = "com.verdantpulse"
             buildConfigField(
                 "String",
                 "FIREBASE_TENANT_ID",
