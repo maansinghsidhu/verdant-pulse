@@ -121,36 +121,12 @@ fun DeleteAccountTwoStepDialog(
             }
         },
         confirmButton = {
-            if (step == 1) {
-                Button(
-                    onClick = { step = 2 },
-                    colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
-                    modifier = Modifier.testTag("btn_delete_account_step1"),
-                ) {
-                    Text(stringResource(R.string.action_continue))
-                }
-            } else {
-                Button(
-                    onClick = onConfirmPermanentDelete,
-                    enabled = !isBusy,
-                    colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
-                    modifier = Modifier.testTag("btn_delete_account_confirm"),
-                ) {
-                    Text(
-                        stringResource(
-                            if (isBusy) R.string.account_deleting else R.string.account_permanently_delete,
-                        ),
-                    )
-                }
-            }
+            DeleteAccountConfirmButton(
+                step = step,
+                isBusy = isBusy,
+                onAdvanceStep = { step = 2 },
+                onConfirmPermanentDelete = onConfirmPermanentDelete,
+            )
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isBusy) {
@@ -158,6 +134,42 @@ fun DeleteAccountTwoStepDialog(
             }
         },
     )
+}
+
+@Composable
+private fun DeleteAccountConfirmButton(
+    step: Int,
+    isBusy: Boolean,
+    onAdvanceStep: () -> Unit,
+    onConfirmPermanentDelete: () -> Unit,
+) {
+    val errorColors =
+        ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.error,
+            contentColor = MaterialTheme.colorScheme.onError,
+        )
+    if (step == 1) {
+        Button(
+            onClick = onAdvanceStep,
+            colors = errorColors,
+            modifier = Modifier.testTag("btn_delete_account_step1"),
+        ) {
+            Text(stringResource(R.string.action_continue))
+        }
+    } else {
+        Button(
+            onClick = onConfirmPermanentDelete,
+            enabled = !isBusy,
+            colors = errorColors,
+            modifier = Modifier.testTag("btn_delete_account_confirm"),
+        ) {
+            Text(
+                stringResource(
+                    if (isBusy) R.string.account_deleting else R.string.account_permanently_delete,
+                ),
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
