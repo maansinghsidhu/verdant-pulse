@@ -354,6 +354,7 @@ private fun SettingsAboutItem(onLicenses: () -> Unit, onShowStatus: (String) -> 
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SettingsDialogsHost(
     uiState: SettingsUiState,
