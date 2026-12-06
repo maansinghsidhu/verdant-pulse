@@ -84,9 +84,7 @@ fun AddPlantDialog(
 
     val selectedSpecies =
         remember(selectedSpeciesId, speciesCatalog, initialSpecies) {
-            selectedSpeciesId?.let { id ->
-                speciesCatalog.firstOrNull { it.id == id } ?: initialSpecies?.takeIf { it.id == id }
-            }
+            findSelectedSpecies(selectedSpeciesId, speciesCatalog, initialSpecies)
         }
     val selectedRoom =
         remember(selectedRoomId, rooms) {
@@ -96,6 +94,58 @@ fun AddPlantDialog(
     val potSize = runCatching { PotSize.valueOf(potSizeName) }.getOrDefault(PotSize.MEDIUM)
     val substrate = runCatching { SubstrateType.valueOf(substrateName) }.getOrDefault(SubstrateType.ALL_PURPOSE_PEAT)
 
+    AddPlantAlertDialog(
+        onDismiss = onDismiss,
+        onSave = onSave,
+        nickname = nickname,
+        onNicknameChange = { nickname = it },
+        speciesCatalog = speciesCatalog,
+        selectedSpecies = selectedSpecies,
+        onSelectSpecies = { sp ->
+            selectedSpeciesId = sp.id
+            if (nickname.isBlank()) nickname = sp.commonName
+            baseDays = sp.baseWateringDays
+            substrateName = sp.recommendedSubstrate.name
+            mistingEnabled = sp.mistingBeneficial
+        },
+        rooms = rooms,
+        selectedRoom = selectedRoom,
+        onSelectRoom = { selectedRoomId = it.id },
+        potMaterial = potMaterial,
+        onSelectPotMaterial = { potMaterialName = it.name },
+        potSize = potSize,
+        onSelectPotSize = { potSizeName = it.name },
+        substrate = substrate,
+        baseDays = baseDays,
+        onBaseDaysChange = { baseDays = it.coerceIn(2, 45) },
+        mistingEnabled = mistingEnabled,
+        onMistingChange = { mistingEnabled = it },
+    )
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun AddPlantAlertDialog(
+    onDismiss: () -> Unit,
+    onSave: (AddPlantRequest) -> Unit,
+    nickname: String,
+    onNicknameChange: (String) -> Unit,
+    speciesCatalog: List<PlantSpecies>,
+    selectedSpecies: PlantSpecies?,
+    onSelectSpecies: (PlantSpecies) -> Unit,
+    rooms: List<RoomMicroclimate>,
+    selectedRoom: RoomMicroclimate,
+    onSelectRoom: (RoomMicroclimate) -> Unit,
+    potMaterial: PotMaterial,
+    onSelectPotMaterial: (PotMaterial) -> Unit,
+    potSize: PotSize,
+    onSelectPotSize: (PotSize) -> Unit,
+    substrate: SubstrateType,
+    baseDays: Int,
+    onBaseDaysChange: (Int) -> Unit,
+    mistingEnabled: Boolean,
+    onMistingChange: (Boolean) -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_add_plant"),
@@ -105,27 +155,21 @@ fun AddPlantDialog(
         text = {
             AddPlantFormBody(
                 nickname = nickname,
-                onNicknameChange = { nickname = it },
+                onNicknameChange = onNicknameChange,
                 speciesCatalog = speciesCatalog,
                 selectedSpecies = selectedSpecies,
-                onSelectSpecies = { sp ->
-                    selectedSpeciesId = sp.id
-                    if (nickname.isBlank()) nickname = sp.commonName
-                    baseDays = sp.baseWateringDays
-                    substrateName = sp.recommendedSubstrate.name
-                    mistingEnabled = sp.mistingBeneficial
-                },
+                onSelectSpecies = onSelectSpecies,
                 rooms = rooms,
                 selectedRoom = selectedRoom,
-                onSelectRoom = { selectedRoomId = it.id },
+                onSelectRoom = onSelectRoom,
                 potMaterial = potMaterial,
-                onSelectPotMaterial = { potMaterialName = it.name },
+                onSelectPotMaterial = onSelectPotMaterial,
                 potSize = potSize,
-                onSelectPotSize = { potSizeName = it.name },
+                onSelectPotSize = onSelectPotSize,
                 baseDays = baseDays,
-                onBaseDaysChange = { baseDays = it.coerceIn(2, 45) },
+                onBaseDaysChange = onBaseDaysChange,
                 mistingEnabled = mistingEnabled,
-                onMistingChange = { mistingEnabled = it },
+                onMistingChange = onMistingChange,
             )
         },
         confirmButton = {
@@ -141,12 +185,23 @@ fun AddPlantDialog(
                 onSave = onSave,
             )
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_add_plant")) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
+        dismissButton = { AddPlantCancelButton(onDismiss = onDismiss) },
     )
+}
+
+private fun findSelectedSpecies(
+    selectedSpeciesId: String?,
+    speciesCatalog: List<PlantSpecies>,
+    initialSpecies: PlantSpecies?,
+): PlantSpecies? = selectedSpeciesId?.let { id ->
+    speciesCatalog.firstOrNull { it.id == id } ?: initialSpecies?.takeIf { it.id == id }
+}
+
+@Composable
+private fun AddPlantCancelButton(onDismiss: () -> Unit) {
+    TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_add_plant")) {
+        Text(stringResource(R.string.action_cancel))
+    }
 }
 
 @Composable

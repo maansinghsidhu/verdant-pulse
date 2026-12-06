@@ -1016,23 +1016,37 @@ private fun DataAndPrivacyCard(
                 Text(stringResource(R.string.settings_clear_export_cache))
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("btn_privacy_policy")) {
-                Text(stringResource(R.string.settings_privacy_policy))
-            }
-            TextButton(
-                onClick = {
-                    if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.STUDIO_PRIVACY_POLICY_URL)) {
-                        onShowStatus(context.getString(R.string.settings_error_no_browser))
-                    }
-                },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_studio_privacy_link"),
-            ) {
-                Text(stringResource(R.string.settings_online_privacy_policy))
-            }
-            TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("btn_terms_of_service")) {
-                Text(stringResource(R.string.settings_terms_of_service))
-            }
+        DataAndPrivacyLegalLinks(
+            onOpenPrivacy = onOpenPrivacy,
+            onOpenOnlinePrivacy = {
+                if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.STUDIO_PRIVACY_POLICY_URL)) {
+                    onShowStatus(context.getString(R.string.settings_error_no_browser))
+                }
+            },
+            onOpenTerms = onOpenTerms,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DataAndPrivacyLegalLinks(
+    onOpenPrivacy: () -> Unit,
+    onOpenOnlinePrivacy: () -> Unit,
+    onOpenTerms: () -> Unit,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("btn_privacy_policy")) {
+            Text(stringResource(R.string.settings_privacy_policy))
+        }
+        TextButton(
+            onClick = onOpenOnlinePrivacy,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_studio_privacy_link"),
+        ) {
+            Text(stringResource(R.string.settings_online_privacy_policy))
+        }
+        TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("btn_terms_of_service")) {
+            Text(stringResource(R.string.settings_terms_of_service))
         }
     }
 }
