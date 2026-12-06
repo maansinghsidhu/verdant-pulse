@@ -50,6 +50,7 @@ import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.repository.AddPlantRequest
 import io.appfactory.verdantpulse.data.repository.PlantWithCadence
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
+import io.appfactory.verdantpulse.ui.components.BotanicalTextLocalizer
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.components.UrgencyPill
 import io.appfactory.verdantpulse.ui.components.WaterRippleButton
@@ -109,15 +110,16 @@ fun CareQueueScreen(
                 }
             } else {
                 items(items = uiState.careQueue, key = { it.plant.id }) { item ->
+                    val displayName = BotanicalTextLocalizer.plantNickname(item.plant.id, item.plant.nickname)
                     PlantCareCard(
                         item = item,
                         hapticsEnabled = uiState.preferences.hapticsEnabled,
-                        onWater = { onWaterPlant(item.plant.id, item.plant.nickname) },
-                        onMist = { onMistPlant(item.plant.id, item.plant.nickname) },
-                        onSnooze = { onSnoozePlant(item.plant.id, item.plant.nickname) },
+                        onWater = { onWaterPlant(item.plant.id, displayName) },
+                        onMist = { onMistPlant(item.plant.id, displayName) },
+                        onSnooze = { onSnoozePlant(item.plant.id, displayName) },
                         onDelete = {
                             pendingDeleteId = item.plant.id
-                            pendingDeleteName = item.plant.nickname
+                            pendingDeleteName = displayName
                         },
                     )
                 }
@@ -253,6 +255,9 @@ private fun PlantCareCard(
 ) {
     val plant = item.plant
     val cadence = item.cadence
+    val displayName = BotanicalTextLocalizer.plantNickname(plant.id, plant.nickname)
+    val displayRoom = BotanicalTextLocalizer.roomName(plant.roomId, plant.roomName)
+    val displaySoilRule = BotanicalTextLocalizer.soilDrynessRule(plant.soilDrynessRule)
 
     HerbariumCard(modifier = Modifier.testTag("plant_card_${plant.id}")) {
         Row(
@@ -262,14 +267,14 @@ private fun PlantCareCard(
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
-                    text = plant.nickname,
+                    text = displayName,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "${plant.botanicalName} · ${plant.roomName}",
+                    text = "${plant.botanicalName} · $displayRoom",
                     style = MaterialTheme.typography.bodySmall,
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -287,7 +292,7 @@ private fun PlantCareCard(
                 cadence.effectiveIntervalDays,
                 stringResource(plant.potSize.labelRes),
                 stringResource(plant.potMaterial.labelRes),
-                plant.soilDrynessRule,
+                displaySoilRule,
             ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -367,7 +372,7 @@ private fun PlantCareActionsRow(
                 TextButton(
                     onClick = onMist,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_mist_$plantId"),
                 ) {
                     Text(
                         text =
@@ -379,7 +384,7 @@ private fun PlantCareActionsRow(
                 }
             }
         }
-        IconButton(onClick = onDelete) {
+        IconButton(onClick = onDelete, modifier = Modifier.testTag("btn_delete_$plantId")) {
             Icon(
                 imageVector = Icons.Outlined.DeleteOutline,
                 contentDescription = stringResource(R.string.care_cd_remove_plant, plantNickname),
@@ -412,14 +417,14 @@ private fun EmptyConservatoryCard(onAddClick: () -> Unit, onRestoreClick: () -> 
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(onClick = onAddClick) {
+            Button(onClick = onAddClick, modifier = Modifier.testTag("btn_empty_add_plant")) {
                 Text(
                     text = stringResource(R.string.care_empty_add_first),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            OutlinedButton(onClick = onRestoreClick) {
+            OutlinedButton(onClick = onRestoreClick, modifier = Modifier.testTag("btn_empty_restore_sample")) {
                 Text(
                     text = stringResource(R.string.care_empty_restore_sample),
                     maxLines = 1,
@@ -454,12 +459,15 @@ private fun DeletePlantConfirmDialog(plantName: String, onDismiss: () -> Unit, o
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError,
                 ),
+                modifier = Modifier.testTag("btn_confirm_delete_plant"),
             ) {
                 Text(stringResource(R.string.action_remove))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_delete_plant")) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }

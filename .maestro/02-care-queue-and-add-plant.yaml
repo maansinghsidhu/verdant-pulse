@@ -1,0 +1,95 @@
+appId: io.appfactory.verdantpulse
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Close app"
+- extendedWaitUntil:
+    visible: "Conservatory Monstera"
+    timeout: 15000
+- takeScreenshot: "maestro-artifacts/buttons/01_care_initial_queue"
+
+- tapOn:
+    id: "btn_water_plant-calathea-2"
+- extendedWaitUntil:
+    visible: "Watered Velvet Orbifolia"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/02_care_watered"
+
+- tapOn:
+    id: "btn_snooze_plant-monstera-1"
+- extendedWaitUntil:
+    visible: "Snoozed Conservatory Monstera \\+2d"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/03_care_snoozed"
+
+- tapOn:
+    id: "btn_mist_plant-monstera-1"
+- extendedWaitUntil:
+    visible: "Misted Conservatory Monstera"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/04_care_misted"
+
+- tapOn:
+    id: "fab_add_plant"
+- extendedWaitUntil:
+    visible: "Add Houseplant"
+    timeout: 10000
+- tapOn:
+    id: "input_plant_nickname"
+- inputText: "Balcony Ficus"
+- hideKeyboard
+- tapOn:
+    id: "input_add_species_filter"
+- inputText: "Fiddle"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Fiddle Leaf Fig"
+    timeout: 10000
+- tapOn:
+    id: "chip_add_species_ficus-lyrata"
+- scrollUntilVisible:
+    element:
+      id: "btn_increase_watering_days"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_increase_watering_days"
+- scrollUntilVisible:
+    element:
+      id: "switch_misting_reminders"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "switch_misting_reminders"
+- takeScreenshot: "maestro-artifacts/buttons/05_care_add_plant_form"
+
+- tapOn:
+    id: "btn_save_plant"
+- extendedWaitUntil:
+    visible: "Added Balcony Ficus"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/06_care_plant_added"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_delete_plant-pothos-3"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_delete_plant-pothos-3"
+- extendedWaitUntil:
+    visible: "Remove Desk Neon Pothos\\?"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/07_care_delete_dialog"
+- tapOn:
+    id: "btn_confirm_delete_plant"
+- scrollUntilVisible:
+    element:
+      text: "Removed Desk Neon Pothos"
+    direction: UP
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/08_care_plant_deleted"

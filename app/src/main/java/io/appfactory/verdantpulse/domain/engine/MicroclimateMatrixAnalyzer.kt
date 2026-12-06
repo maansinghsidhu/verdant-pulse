@@ -16,6 +16,11 @@ data class PlantMicroclimateMatch(
     val summaryNote: String,
     val suggestedRoomId: String?,
     val suggestedRoomName: String?,
+    val isUnmeasuredRoom: Boolean = false,
+    val roomFootCandles: Int = 0,
+    val roomHumidityPercent: Int = 0,
+    val plantIdealHumidityMin: Int = 0,
+    val suggestedRoomFootCandles: Int? = null,
 )
 
 data class MicroclimateMatrixSummary(
@@ -92,6 +97,11 @@ object MicroclimateMatrixAnalyzer {
             summaryNote = formatStatusNote(status, room, plant, betterRoom),
             suggestedRoomId = betterRoom?.id,
             suggestedRoomName = betterRoom?.name,
+            isUnmeasuredRoom = false,
+            roomFootCandles = room.measuredFootCandles.roundToInt(),
+            roomHumidityPercent = room.humidityPercent,
+            plantIdealHumidityMin = plant.idealHumidityMin,
+            suggestedRoomFootCandles = betterRoom?.measuredFootCandles?.roundToInt(),
         )
     }
 
@@ -105,6 +115,8 @@ object MicroclimateMatrixAnalyzer {
             summaryNote = "Assign a measured room to track lux & humidity fit.",
             suggestedRoomId = allRooms.firstOrNull()?.id,
             suggestedRoomName = allRooms.firstOrNull()?.name,
+            isUnmeasuredRoom = true,
+            suggestedRoomFootCandles = allRooms.firstOrNull()?.measuredFootCandles?.roundToInt(),
         )
 
     private fun resolveLightFit(plant: OwnedPlant, footCandles: Float, species: PlantSpecies?): PlantLightFit =

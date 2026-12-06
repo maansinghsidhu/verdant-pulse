@@ -1,0 +1,244 @@
+appId: io.appfactory.verdantpulse
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Close app"
+- extendedWaitUntil:
+    visible: "VerdantPulse"
+    timeout: 15000
+
+- tapOn:
+    id: "nav_studio"
+- extendedWaitUntil:
+    visible: "Explore Pro Plans"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/21_studio_free_gate"
+
+- tapOn:
+    id: "btn_unlock_pro_preview"
+- extendedWaitUntil:
+    visible: "Free vs Pro Conservatory"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/22_subscription_from_gate"
+
+- scrollUntilVisible:
+    element:
+      id: "plan_card_monthly"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "plan_card_monthly"
+- takeScreenshot: "maestro-artifacts/buttons/23_subscription_monthly"
+
+- scrollUntilVisible:
+    element:
+      id: "plan_card_lifetime"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "plan_card_lifetime"
+- takeScreenshot: "maestro-artifacts/buttons/24_subscription_lifetime"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_sub_terms"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_sub_terms"
+- extendedWaitUntil:
+    visible: "Terms of Service"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/25_legal_terms_dialog"
+- tapOn:
+    id: "btn_legal_close"
+- tapOn:
+    id: "btn_sub_back"
+
+- tapOn:
+    id: "nav_settings"
+- extendedWaitUntil:
+    visible: "Settings & Herbarium"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "section_developer_preview"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "section_developer_preview"
+- scrollUntilVisible:
+    element:
+      id: "switch_pro_preview"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "switch_pro_preview"
+- scrollUntilVisible:
+    element:
+      text: "Pro Preview enabled"
+    direction: UP
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/26_settings_pro_preview_on"
+
+- tapOn:
+    id: "nav_studio"
+- extendedWaitUntil:
+    visible: "PRO ACTIVE"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Monstera Aerial Node #1"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/27_studio_propagation"
+
+- tapOn:
+    id: "input_prop_title"
+- inputText: "Hoya Cutting #1"
+- hideKeyboard
+- tapOn:
+    id: "input_prop_species"
+- inputText: "Hoya carnosa"
+- hideKeyboard
+- tapOn:
+    id: "chip_prop_medium_perlite"
+- tapOn:
+    id: "btn_create_propagation"
+- extendedWaitUntil:
+    visible: "Started Hoya Cutting #1"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/28_studio_prop_created"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_advance_prop_prop-seed-monstera"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_advance_prop_prop-seed-monstera"
+- scrollUntilVisible:
+    element:
+      id: "studio_feedback_banner"
+    direction: UP
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Logged Ready to Pot.*"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/29_studio_prop_advanced"
+
+- tapOn:
+    id: "studio_tab_npk"
+- extendedWaitUntil:
+    visible: "NPK & Repotting Planner.*"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/30_studio_npk"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_mark_fed_plant-pothos-3"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_mark_fed_plant-pothos-3"
+- scrollUntilVisible:
+    element:
+      id: "studio_feedback_banner"
+    direction: UP
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Logged NPK feeding for Desk Neon Pothos"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/31_studio_npk_fed"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_mark_repotted_plant-calathea-2"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_mark_repotted_plant-calathea-2"
+- scrollUntilVisible:
+    element:
+      id: "studio_feedback_banner"
+    direction: UP
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Logged repot for Velvet Orbifolia"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/32_studio_npk_repotted"
+
+- tapOn:
+    id: "studio_tab_matrix"
+- extendedWaitUntil:
+    visible: "Conservatory Harmony:.*"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/33_studio_matrix"
+
+- scrollUntilVisible:
+    element:
+      id: "btn_relocate_plant-calathea-2"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_relocate_plant-calathea-2"
+- scrollUntilVisible:
+    element:
+      id: "studio_feedback_banner"
+    direction: UP
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Moved Velvet Orbifolia to.*"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/34_studio_matrix_relocated"
+
+- scrollUntilVisible:
+    element:
+      id: "input_new_room_name"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "input_new_room_name"
+- inputText: "Sun Porch"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "btn_add_room"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "chip_window_dir_south"
+- tapOn:
+    id: "btn_add_room"
+- scrollUntilVisible:
+    element:
+      id: "studio_feedback_banner"
+    direction: UP
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Saved room Sun Porch"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/35_studio_matrix_room_added"
+
+- tapOn:
+    id: "studio_tab_caresheet"
+- extendedWaitUntil:
+    visible: "Plant-Sitter Care Sheet Studio"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/36_studio_caresheet"
+
+- tapOn:
+    id: "btn_export_pdf"
+- extendedWaitUntil:
+    visible: "Saved PDF.*"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/37_studio_caresheet_pdf"
+
+- tapOn:
+    id: "btn_export_png"
+- extendedWaitUntil:
+    visible: "Saved PNG Card.*"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/38_studio_caresheet_png"

@@ -42,14 +42,19 @@ import io.appfactory.verdantpulse.data.repository.AddMilestoneRequest
 import io.appfactory.verdantpulse.data.repository.CreatePropagationRequest
 import io.appfactory.verdantpulse.data.repository.PropagationWithProgress
 import io.appfactory.verdantpulse.data.repository.UpsertRoomRequest
+import io.appfactory.verdantpulse.domain.engine.FertilizerAdviceKind
+import io.appfactory.verdantpulse.domain.engine.FertilizerDilutionKind
 import io.appfactory.verdantpulse.domain.engine.MicroclimateMatrixSummary
 import io.appfactory.verdantpulse.domain.engine.PlantMicroclimateMatch
 import io.appfactory.verdantpulse.domain.engine.PlantSitterCareSheet
+import io.appfactory.verdantpulse.domain.engine.RepotAdviceKind
+import io.appfactory.verdantpulse.domain.model.MicroclimateStatus
 import io.appfactory.verdantpulse.domain.model.PropagationMedium
 import io.appfactory.verdantpulse.domain.model.PropagationStage
 import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
 import io.appfactory.verdantpulse.domain.model.Season
 import io.appfactory.verdantpulse.domain.model.WindowDirection
+import io.appfactory.verdantpulse.ui.components.BotanicalTextLocalizer
 import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.components.PropagationComparisonPlate
@@ -77,6 +82,7 @@ fun PropagationStudioPanel(
 private fun NewCuttingFormCard(onCreateProject: (CreatePropagationRequest) -> Unit) {
     var newTitle by rememberSaveable { mutableStateOf("") }
     var newSpecies by rememberSaveable { mutableStateOf("") }
+    var selectedMedium by rememberSaveable { mutableStateOf(PropagationMedium.SPHAGNUM_MOSS) }
     val defaultTitle = stringResource(R.string.studio_prop_default_title)
     val defaultSpecies = stringResource(R.string.studio_prop_default_species)
     HerbariumCard {
@@ -87,7 +93,7 @@ private fun NewCuttingFormCard(onCreateProject: (CreatePropagationRequest) -> Un
             label = { Text(stringResource(R.string.studio_prop_label_hint)) },
             placeholder = { Text(stringResource(R.string.studio_prop_label_placeholder)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_prop_title"),
         )
         OutlinedTextField(
             value = newSpecies,
@@ -95,15 +101,29 @@ private fun NewCuttingFormCard(onCreateProject: (CreatePropagationRequest) -> Un
             label = { Text(stringResource(R.string.studio_prop_species_hint)) },
             placeholder = { Text(stringResource(R.string.studio_prop_species_placeholder)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_prop_species"),
         )
+        Text(stringResource(R.string.studio_prop_medium_label), style = MaterialTheme.typography.labelMedium)
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            PropagationMedium.entries.forEach { medium ->
+                FilterChip(
+                    selected = selectedMedium == medium,
+                    onClick = { selectedMedium = medium },
+                    label = { Text(stringResource(medium.labelRes), maxLines = 1) },
+                    modifier = Modifier.testTag("chip_prop_medium_${medium.name.lowercase()}"),
+                )
+            }
+        }
         Button(
             onClick = {
                 onCreateProject(
                     CreatePropagationRequest(
                         title = newTitle.ifBlank { defaultTitle },
                         speciesName = newSpecies.ifBlank { defaultSpecies },
-                        medium = PropagationMedium.SPHAGNUM_MOSS,
+                        medium = selectedMedium,
                     ),
                 )
                 newTitle = ""
@@ -240,6 +260,42 @@ fun NpkAndRepotPanel(
     }
 }
 
+@Composable
+private fun localizedDilutionText(plan: io.appfactory.verdantpulse.domain.engine.FertilizerPlan): String {
+    val seasonLabel = stringResource(plan.season.labelRes)
+    return when (plan.dilutionKind) {
+        FertilizerDilutionKind.PAUSED_DORMANT -> stringResource(R.string.studio_npk_paused_dilution, seasonLabel)
+        FertilizerDilutionKind.SUMMER_STANDARD ->
+            stringResource(R.string.studio_npk_dilution_summer, plan.npkRatioHint)
+        FertilizerDilutionKind.SPRING_HALF -> stringResource(R.string.studio_npk_dilution_spring, plan.npkRatioHint)
+        FertilizerDilutionKind.AUTUMN_TAPER -> stringResource(R.string.studio_npk_dilution_autumn)
+        FertilizerDilutionKind.WINTER_GROW_LIGHT -> stringResource(R.string.studio_npk_dilution_winter)
+    }
+}
+
+@Composable
+private fun localizedFertilizerAdviceText(
+    plan: io.appfactory.verdantpulse.domain.engine.FertilizerPlan,
+    dilutionText: String,
+): String = when (plan.adviceKind) {
+    FertilizerAdviceKind.PAUSED_DORMANT -> stringResource(R.string.studio_npk_paused_advice)
+    FertilizerAdviceKind.OVERDUE_DAMP_SOIL -> stringResource(R.string.studio_npk_advice_overdue)
+    FertilizerAdviceKind.DUE_TODAY_SOAK ->
+        stringResource(R.string.studio_npk_advice_due_today, dilutionText.lowercase())
+    FertilizerAdviceKind.UPCOMING_DAYS ->
+        stringResource(R.string.studio_npk_advice_upcoming, plan.daysUntilDue ?: 0L)
+}
+
+@Composable
+private fun localizedRepotAdviceText(plan: io.appfactory.verdantpulse.domain.engine.RepotPlan): String =
+    when (plan.adviceKind) {
+        RepotAdviceKind.REPOT_DUE ->
+            stringResource(R.string.studio_repot_advice_due, stringResource(plan.substrate.labelRes))
+        RepotAdviceKind.CHECK_ROOTS -> stringResource(R.string.studio_repot_advice_check)
+        RepotAdviceKind.HEALTHY ->
+            stringResource(R.string.studio_repot_advice_healthy, plan.monthsSinceRepot, plan.recommendedRepotMonths)
+    }
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NpkAndRepotItemCard(
@@ -247,6 +303,11 @@ private fun NpkAndRepotItemCard(
     onMarkFertilized: (String, String) -> Unit,
     onMarkRepotted: (String, String) -> Unit,
 ) {
+    val displayName = BotanicalTextLocalizer.plantNickname(item.plant.id, item.plant.nickname)
+    val localizedDilution = localizedDilutionText(item.fertilizerPlan)
+    val localizedFertilizerAdvice = localizedFertilizerAdviceText(item.fertilizerPlan, localizedDilution)
+    val localizedRepotAdvice = localizedRepotAdviceText(item.repotPlan)
+
     HerbariumCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -254,7 +315,7 @@ private fun NpkAndRepotItemCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = item.plant.nickname,
+                text = displayName,
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -266,12 +327,12 @@ private fun NpkAndRepotItemCard(
             )
         }
         Text(
-            text = stringResource(R.string.studio_npk_ratio_format, item.fertilizerPlan.recommendedDilution),
+            text = stringResource(R.string.studio_npk_ratio_format, localizedDilution),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = item.fertilizerPlan.advice,
+            text = localizedFertilizerAdvice,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -280,7 +341,7 @@ private fun NpkAndRepotItemCard(
             stringResource(
                 R.string.studio_repot_advice_format,
                 stringResource(item.repotPlan.status.labelRes),
-                item.repotPlan.substrateAdvice,
+                localizedRepotAdvice,
             ),
             style = MaterialTheme.typography.bodySmall,
         )
@@ -289,12 +350,16 @@ private fun NpkAndRepotItemCard(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Button(
-                onClick = { onMarkFertilized(item.plant.id, item.plant.nickname) },
+                onClick = { onMarkFertilized(item.plant.id, displayName) },
                 enabled = !item.fertilizerPlan.isPausedForDormancy,
+                modifier = Modifier.testTag("btn_mark_fed_${item.plant.id}"),
             ) {
                 Text(stringResource(R.string.studio_mark_fed), maxLines = 1)
             }
-            OutlinedButton(onClick = { onMarkRepotted(item.plant.id, item.plant.nickname) }) {
+            OutlinedButton(
+                onClick = { onMarkRepotted(item.plant.id, displayName) },
+                modifier = Modifier.testTag("btn_mark_repotted_${item.plant.id}"),
+            ) {
                 Text(stringResource(R.string.studio_mark_repotted), maxLines = 1)
             }
         }
@@ -351,11 +416,67 @@ fun MicroclimateMatrixPanel(
 }
 
 @Composable
+private fun localizedMicroclimateNote(
+    match: PlantMicroclimateMatch,
+    displayRoomName: String,
+    suggestedRoom: RoomMicroclimate?,
+    displaySuggestedRoomName: String?,
+): String = when {
+    match.isUnmeasuredRoom -> stringResource(R.string.studio_matrix_note_unmeasured)
+    match.status == MicroclimateStatus.OPTIMAL ->
+        stringResource(
+            R.string.studio_matrix_note_optimal,
+            displayRoomName,
+            match.roomFootCandles,
+            match.roomHumidityPercent,
+        )
+    match.status == MicroclimateStatus.BORDERLINE ->
+        stringResource(R.string.studio_matrix_note_borderline)
+    else -> {
+        val problem =
+            when (match.status) {
+                MicroclimateStatus.MISMATCH_TOO_DARK ->
+                    stringResource(R.string.studio_matrix_problem_dark, match.roomFootCandles)
+                MicroclimateStatus.MISMATCH_TOO_BRIGHT ->
+                    stringResource(R.string.studio_matrix_problem_bright, match.roomFootCandles)
+                else ->
+                    stringResource(
+                        R.string.studio_matrix_problem_humidity,
+                        match.roomHumidityPercent,
+                        match.plantIdealHumidityMin,
+                    )
+            }
+        if (suggestedRoom != null && displaySuggestedRoomName != null) {
+            stringResource(
+                R.string.studio_matrix_move_hint,
+                problem,
+                displaySuggestedRoomName,
+                suggestedRoom.measuredFootCandles.roundToInt(),
+            )
+        } else {
+            stringResource(R.string.studio_matrix_adjust_hint, problem)
+        }
+    }
+}
+
+@Composable
 private fun MicroclimateMatchCard(
     match: PlantMicroclimateMatch,
     suggestedRoom: RoomMicroclimate?,
     onRelocatePlant: (String, RoomMicroclimate) -> Unit,
 ) {
+    val displayPlantName = BotanicalTextLocalizer.plantNickname(match.plantId, match.plantName)
+    val displayRoomName = BotanicalTextLocalizer.roomName(match.roomId, match.roomName)
+    val displaySuggestedRoomName =
+        suggestedRoom?.let { BotanicalTextLocalizer.roomName(it.id, it.name) }
+    val localizedNote =
+        localizedMicroclimateNote(
+            match = match,
+            displayRoomName = displayRoomName,
+            suggestedRoom = suggestedRoom,
+            displaySuggestedRoomName = displaySuggestedRoomName,
+        )
+
     HerbariumCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -363,7 +484,7 @@ private fun MicroclimateMatchCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = match.plantName,
+                text = displayPlantName,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -383,16 +504,20 @@ private fun MicroclimateMatchCard(
             }
         }
         Text(
-            text = match.summaryNote,
+            text = localizedNote,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (suggestedRoom != null) {
+        if (suggestedRoom != null && displaySuggestedRoomName != null) {
             OutlinedButton(
-                onClick = { onRelocatePlant(match.plantId, suggestedRoom) },
+                onClick = { onRelocatePlant(match.plantId, suggestedRoom.copy(name = displaySuggestedRoomName)) },
                 modifier = Modifier.testTag("btn_relocate_${match.plantId}"),
             ) {
-                Text(stringResource(R.string.studio_matrix_move_to_format, suggestedRoom.name))
+                Text(
+                    stringResource(R.string.studio_matrix_move_to_format, displaySuggestedRoomName),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -414,11 +539,12 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
                 } else {
                     0
                 }
+            val displayRoom = BotanicalTextLocalizer.roomName(room.id, room.name)
             Text(
                 text =
                 stringResource(
                     R.string.studio_room_line_format,
-                    room.name,
+                    displayRoom,
                     safeFc,
                     room.humidityPercent,
                     stringResource(room.windowDirection.labelRes),
@@ -432,7 +558,7 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
             label = { Text(stringResource(R.string.studio_room_add_label)) },
             placeholder = { Text(stringResource(R.string.studio_room_add_placeholder)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_new_room_name"),
         )
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -443,6 +569,7 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
                     selected = selectedDirection == dir,
                     onClick = { selectedDirection = dir },
                     label = { Text(stringResource(dir.labelRes), maxLines = 1) },
+                    modifier = Modifier.testTag("chip_window_dir_${dir.name.lowercase()}"),
                 )
             }
         }
@@ -460,6 +587,8 @@ private fun RoomsSummaryCard(rooms: List<RoomMicroclimate>, onUpsertRoom: (Upser
                     newRoomName = ""
                 }
             },
+            enabled = newRoomName.isNotBlank(),
+            modifier = Modifier.testTag("btn_add_room"),
         ) {
             Text(stringResource(R.string.studio_room_add_btn))
         }
@@ -495,13 +624,13 @@ fun CareSheetStudioPanel(
                 onValueChange = { onUpdateDraft(draft.copy(dateRange = it)) },
                 label = { Text(stringResource(R.string.studio_caresheet_travel_dates_label)) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("input_sitter_dates"),
             )
             OutlinedTextField(
                 value = draft.ownerNote,
                 onValueChange = { onUpdateDraft(draft.copy(ownerNote = it)) },
                 label = { Text(stringResource(R.string.studio_caresheet_instructions_label)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("input_sitter_notes"),
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -518,6 +647,7 @@ fun CareSheetStudioPanel(
                         onClick = {
                             ExternalIntentHelper.shareArtifact(context, lastArtifact, draft.title)
                         },
+                        modifier = Modifier.testTag("btn_share_caresheet"),
                     ) {
                         Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))

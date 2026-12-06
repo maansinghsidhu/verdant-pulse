@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.model.PlantLightFit
+import io.appfactory.verdantpulse.ui.components.BotanicalTextLocalizer
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.components.LuxMeterDial
 import io.appfactory.verdantpulse.ui.viewmodel.LuxMeterUiState
@@ -112,22 +113,28 @@ private fun LuxDialSummaryCard(uiState: LuxMeterUiState) {
         val safeMaxLux = if (uiState.maxLux.isFinite() && uiState.maxLux >= 0f) uiState.maxLux.roundToInt() else 0
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.lux_min_format, safeMinLux),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
             )
             Text(
                 text = stringResource(R.string.lux_range_format, uiState.zone.footCandleRangeLabel),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
             )
             Text(
                 text = stringResource(R.string.lux_peak_format, safeMaxLux),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
             )
         }
     }
@@ -135,6 +142,7 @@ private fun LuxDialSummaryCard(uiState: LuxMeterUiState) {
 
 @Composable
 private fun OwnedPlantLightMatchCard(match: OwnedPlantLightMatch) {
+    val displayName = BotanicalTextLocalizer.plantNickname(match.plant.id, match.plant.nickname)
     HerbariumCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -142,7 +150,7 @@ private fun OwnedPlantLightMatchCard(match: OwnedPlantLightMatch) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(match.plant.nickname, style = MaterialTheme.typography.titleMedium)
+                Text(displayName, style = MaterialTheme.typography.titleMedium)
                 Text(
                     text =
                     stringResource(
@@ -216,7 +224,10 @@ private fun LuxControlCard(
             value = safeCalibration,
             onValueChange = onCalibrationChange,
             valueRange = 0.5f..2.0f,
-            modifier = Modifier.semantics { contentDescription = calibrationSliderCd },
+            modifier =
+            Modifier
+                .semantics { contentDescription = calibrationSliderCd }
+                .testTag("slider_lux_calibration"),
         )
 
         if (uiState.rooms.isNotEmpty()) {
@@ -226,9 +237,10 @@ private fun LuxControlCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 uiState.rooms.forEach { room ->
+                    val displayRoom = BotanicalTextLocalizer.roomName(room.id, room.name)
                     AssistChip(
-                        onClick = { onSaveToRoom(room.id, room.name) },
-                        label = { Text(room.name) },
+                        onClick = { onSaveToRoom(room.id, displayRoom) },
+                        label = { Text(displayRoom) },
                         modifier = Modifier.testTag("btn_save_lux_${room.id}"),
                     )
                 }

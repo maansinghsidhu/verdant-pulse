@@ -28,7 +28,7 @@ class AppContainer(
     accountAuthRepositoryOverride: AccountAuthRepository? = null,
     cloudSyncRepositoryOverride: CloudSyncRepository? = null,
 ) {
-    private val appContext = context.applicationContext
+    val appContext: Context = context.applicationContext
 
     val database: VerdantPulseDatabase by lazy { VerdantPulseDatabase.getInstance(appContext) }
     val userPreferencesRepository: UserPreferencesRepository by lazy {

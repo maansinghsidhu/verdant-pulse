@@ -257,7 +257,8 @@ private fun ProUpgradeGateCard(onViewPlans: () -> Unit) {
             Text(
                 stringResource(R.string.studio_gate_cta),
                 modifier = Modifier.padding(start = 8.dp),
-                maxLines = 1,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

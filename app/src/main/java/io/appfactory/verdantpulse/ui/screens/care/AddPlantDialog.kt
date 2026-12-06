@@ -45,6 +45,7 @@ import io.appfactory.verdantpulse.domain.model.PotSize
 import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
 import io.appfactory.verdantpulse.domain.model.SubstrateType
 import io.appfactory.verdantpulse.domain.model.WindowDirection
+import io.appfactory.verdantpulse.ui.components.BotanicalTextLocalizer
 
 private fun defaultRoom(): RoomMicroclimate = RoomMicroclimate(
     id = "room-default",
@@ -141,7 +142,9 @@ fun AddPlantDialog(
             )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_add_plant")) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }
@@ -233,7 +236,7 @@ private fun AddPlantFormBody(
                 label = { Text(stringResource(R.string.add_plant_species_filter_label)) },
                 placeholder = { Text(stringResource(R.string.add_plant_species_filter_placeholder)) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("input_add_species_filter"),
             )
         }
         QuickSpeciesPickerRow(filteredSpecies, selectedSpecies, onSelectSpecies)
@@ -250,7 +253,8 @@ private fun AddPlantFormBody(
                     value = mistingEnabled,
                     role = Role.Switch,
                     onValueChange = onMistingChange,
-                ),
+                )
+                .testTag("switch_misting_reminders"),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -285,6 +289,7 @@ private fun QuickSpeciesPickerRow(
                     selected = selected?.id == sp.id,
                     onClick = { onSelect(sp) },
                     label = { Text(sp.commonName) },
+                    modifier = Modifier.testTag("chip_add_species_${sp.id}"),
                 )
             }
         }
@@ -305,10 +310,12 @@ private fun RoomSelectorRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             rooms.forEach { room ->
+                val displayRoom = BotanicalTextLocalizer.roomName(room.id, room.name)
                 FilterChip(
                     selected = selected.id == room.id,
                     onClick = { onSelect(room) },
-                    label = { Text(room.name) },
+                    label = { Text(displayRoom) },
+                    modifier = Modifier.testTag("chip_add_room_${room.id}"),
                 )
             }
         }
@@ -328,6 +335,7 @@ private fun PotMaterialSelectorRow(selected: PotMaterial, onSelect: (PotMaterial
                     selected = selected == mat,
                     onClick = { onSelect(mat) },
                     label = { Text(stringResource(mat.labelRes)) },
+                    modifier = Modifier.testTag("chip_add_pot_material_${mat.name.lowercase()}"),
                 )
             }
         }
@@ -355,6 +363,7 @@ private fun PotSizeSelectorRow(selected: PotSize, onSelect: (PotSize) -> Unit) {
                             ),
                         )
                     },
+                    modifier = Modifier.testTag("chip_add_pot_size_${size.name.lowercase()}"),
                 )
             }
         }
@@ -384,7 +393,8 @@ private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
                 Modifier
                     .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = decreaseCd },
+                    .semantics { contentDescription = decreaseCd }
+                    .testTag("btn_decrease_watering_days"),
             ) {
                 Text("−")
             }
@@ -398,7 +408,8 @@ private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
                 Modifier
                     .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = increaseCd },
+                    .semantics { contentDescription = increaseCd }
+                    .testTag("btn_increase_watering_days"),
             ) {
                 Text("+")
             }

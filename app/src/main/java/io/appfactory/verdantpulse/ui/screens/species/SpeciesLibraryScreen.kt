@@ -149,6 +149,7 @@ private fun SpeciesFilterHeader(
                     selected = selectedZone == zone,
                     onClick = { onSelectZone(zone) },
                     label = { Text(stringResource(zone.labelRes), maxLines = 1) },
+                    modifier = Modifier.testTag("chip_light_zone_${zone.name.lowercase()}"),
                 )
             }
         }
@@ -164,7 +165,7 @@ private fun SpeciesEmptyFilterCard(totalCount: Int, onClear: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        OutlinedButton(onClick = onClear) {
+        OutlinedButton(onClick = onClear, modifier = Modifier.testTag("btn_clear_species_filters")) {
             Text(stringResource(R.string.species_clear_filters))
         }
     }

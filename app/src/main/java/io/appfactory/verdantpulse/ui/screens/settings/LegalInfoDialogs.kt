@@ -37,7 +37,7 @@ fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit, onShowStat
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_legal_close")) {
                 Text(stringResource(R.string.action_close))
             }
         },

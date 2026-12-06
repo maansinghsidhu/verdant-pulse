@@ -99,7 +99,7 @@ fun AuthScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onContinueOffline) {
+                    IconButton(onClick = onContinueOffline, modifier = Modifier.testTag("btn_auth_back")) {
                         Icon(
                             Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
@@ -482,7 +482,7 @@ private fun FossOfflinePrivacyCard(onReturn: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(4.dp))
-        Button(onClick = onReturn, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onReturn, modifier = Modifier.fillMaxWidth().testTag("btn_foss_return")) {
             Text(stringResource(R.string.auth_foss_return))
         }
     }

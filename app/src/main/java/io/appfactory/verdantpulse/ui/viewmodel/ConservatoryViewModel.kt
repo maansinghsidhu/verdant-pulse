@@ -3,6 +3,7 @@ package io.appfactory.verdantpulse.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.verdantpulse.AppContainer
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.prefs.UserPreferences
 import io.appfactory.verdantpulse.data.repository.AddPlantRequest
 import io.appfactory.verdantpulse.data.repository.PlantWithCadence
@@ -36,6 +37,7 @@ data class ConservatoryUiState(
 )
 
 class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
+    private val appContext = container.appContext
     private val bannerMessage = MutableStateFlow<String?>(null)
 
     init {
@@ -45,7 +47,7 @@ class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
-                bannerMessage.value = "Unable to initialize offline conservatory data."
+                bannerMessage.value = appContext.getString(R.string.care_error_init)
             }
         }
     }
@@ -94,44 +96,44 @@ class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
         )
 
     fun markWatered(plantId: String, plantName: String) {
-        launchMutation("Unable to log watering for $plantName.") {
+        launchMutation(appContext.getString(R.string.care_error_water, plantName)) {
             container.careActionRepository.markWatered(plantId)
-            bannerMessage.value = "Watered $plantName"
+            bannerMessage.value = appContext.getString(R.string.care_banner_watered, plantName)
         }
     }
 
     fun markMisted(plantId: String, plantName: String) {
-        launchMutation("Unable to log misting for $plantName.") {
+        launchMutation(appContext.getString(R.string.care_error_mist, plantName)) {
             container.careActionRepository.markMisted(plantId)
-            bannerMessage.value = "Misted $plantName"
+            bannerMessage.value = appContext.getString(R.string.care_banner_misted, plantName)
         }
     }
 
     fun snoozePlant(plantId: String, plantName: String, days: Int = 2) {
-        launchMutation("Unable to snooze $plantName.") {
+        launchMutation(appContext.getString(R.string.care_error_snooze, plantName)) {
             container.careActionRepository.snoozePlant(plantId, days)
-            bannerMessage.value = "Snoozed $plantName +${days}d"
+            bannerMessage.value = appContext.getString(R.string.care_banner_snoozed, plantName, days)
         }
     }
 
     fun addPlant(request: AddPlantRequest) {
-        launchMutation("Unable to add houseplant.") {
+        launchMutation(appContext.getString(R.string.care_error_add)) {
             val saved = container.conservatoryRepository.addPlantFromSpecies(request)
-            bannerMessage.value = "Added ${saved.nickname}"
+            bannerMessage.value = appContext.getString(R.string.care_banner_added, saved.nickname)
         }
     }
 
     fun deletePlant(plantId: String, plantName: String) {
-        launchMutation("Unable to remove $plantName.") {
+        launchMutation(appContext.getString(R.string.care_error_remove, plantName)) {
             container.conservatoryRepository.deletePlant(plantId)
-            bannerMessage.value = "Removed $plantName"
+            bannerMessage.value = appContext.getString(R.string.care_banner_removed, plantName)
         }
     }
 
     fun restoreStarterSample() {
-        launchMutation("Unable to restore starter conservatory.") {
+        launchMutation(appContext.getString(R.string.care_error_restore)) {
             container.conservatoryRepository.restoreStarterSample()
-            bannerMessage.value = "Restored starter conservatory"
+            bannerMessage.value = appContext.getString(R.string.care_banner_restored)
         }
     }
 

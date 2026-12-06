@@ -408,12 +408,14 @@ private fun SettingsDialogsHost(
             },
             text = { Text(stringResource(R.string.settings_clear_cache_body)) },
             confirmButton = {
-                Button(onClick = onConfirmClearCache) {
+                Button(onClick = onConfirmClearCache, modifier = Modifier.testTag("btn_clear_cache_confirm")) {
                     Text(stringResource(R.string.settings_clear_cache_confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDismissClearCache) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = onDismissClearCache, modifier = Modifier.testTag("btn_clear_cache_cancel")) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             },
         )
     }
@@ -504,7 +506,8 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
                                         AppLocaleManager.setApplicationLocale(activity, tag)
                                     }
                                 },
-                            ),
+                            )
+                            .testTag("lang_option_${tag.ifEmpty { "system" }}"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = selected, onClick = null)
@@ -515,7 +518,10 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_language_cancel"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
@@ -579,7 +585,10 @@ private fun AccountAndSyncCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = onExportJson) {
+            OutlinedButton(
+                onClick = onExportJson,
+                modifier = Modifier.testTag("btn_export_local_backup"),
+            ) {
                 Text(stringResource(R.string.settings_export_local_backup))
             }
         } else {
@@ -596,7 +605,7 @@ private fun AccountAndSyncCard(
                     ) {
                         Text(
                             stringResource(R.string.settings_sign_in_create_account),
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -815,7 +824,7 @@ private fun MembershipSummaryCard(tier: AppTier, onOpenSubscription: () -> Unit)
         ) {
             Text(
                 stringResource(R.string.settings_manage_plan_btn),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -864,6 +873,7 @@ private fun AppPreferencesCard(
                     selected = uiState.preferences.preferredLightUnit == unit,
                     onClick = { onSelectLightUnit(unit) },
                     label = { Text(stringResource(unit.labelRes), maxLines = 1) },
+                    modifier = Modifier.testTag("chip_light_unit_${unit.name.lowercase()}"),
                 )
             }
         }
@@ -888,12 +898,14 @@ private fun AppPreferencesCard(
                 selected = uiState.preferences.seasonOverride == null,
                 onClick = { onSelectSeasonOverride(null) },
                 label = { Text(stringResource(R.string.settings_season_auto)) },
+                modifier = Modifier.testTag("chip_season_auto"),
             )
             Season.entries.forEach { season ->
                 FilterChip(
                     selected = uiState.preferences.seasonOverride == season,
                     onClick = { onSelectSeasonOverride(season) },
                     label = { Text(stringResource(season.labelRes)) },
+                    modifier = Modifier.testTag("chip_season_${season.name.lowercase()}"),
                 )
             }
         }
@@ -959,13 +971,16 @@ private fun DataAndPrivacyCard(
                 Text(stringResource(R.string.settings_export_json))
             }
             if (lastExportedArtifact != null) {
-                OutlinedButton(onClick = { onShareExport(lastExportedArtifact) }) {
+                OutlinedButton(
+                    onClick = { onShareExport(lastExportedArtifact) },
+                    modifier = Modifier.testTag("btn_share_backup_file"),
+                ) {
                     Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.settings_share_file))
                 }
             }
-            OutlinedButton(onClick = onRestoreStarter) {
+            OutlinedButton(onClick = onRestoreStarter, modifier = Modifier.testTag("btn_restore_sample")) {
                 Text(stringResource(R.string.settings_restore_sample))
             }
         }
@@ -981,19 +996,23 @@ private fun DataAndPrivacyCard(
             onValueChange = onRestoreInputChange,
             label = { Text(stringResource(R.string.settings_paste_json_label)) },
             maxLines = 4,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_restore_json"),
         )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = onRestoreJson, enabled = restoreInput.isNotBlank()) {
+            OutlinedButton(
+                onClick = onRestoreJson,
+                enabled = restoreInput.isNotBlank(),
+                modifier = Modifier.testTag("btn_restore_pasted_json"),
+            ) {
                 Text(stringResource(R.string.settings_restore_pasted_json))
             }
             OutlinedButton(onClick = onRestoreFromFile, modifier = Modifier.testTag("btn_import_json_file")) {
                 Text(stringResource(R.string.settings_restore_from_file))
             }
-            TextButton(onClick = onClearCacheClick) {
+            TextButton(onClick = onClearCacheClick, modifier = Modifier.testTag("btn_clear_export_cache")) {
                 Text(stringResource(R.string.settings_clear_export_cache))
             }
         }
@@ -1039,10 +1058,18 @@ private fun AboutAndGrowthCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onRate) { Text(stringResource(R.string.settings_rate_app)) }
-            TextButton(onClick = onShare) { Text(stringResource(R.string.settings_share_app)) }
-            TextButton(onClick = onFeedback) { Text(stringResource(R.string.settings_send_feedback)) }
-            TextButton(onClick = onLicenses) { Text(stringResource(R.string.settings_open_source_licenses)) }
+            TextButton(onClick = onRate, modifier = Modifier.testTag("btn_rate_app")) {
+                Text(stringResource(R.string.settings_rate_app))
+            }
+            TextButton(onClick = onShare, modifier = Modifier.testTag("btn_share_app")) {
+                Text(stringResource(R.string.settings_share_app))
+            }
+            TextButton(onClick = onFeedback, modifier = Modifier.testTag("btn_send_feedback")) {
+                Text(stringResource(R.string.settings_send_feedback))
+            }
+            TextButton(onClick = onLicenses, modifier = Modifier.testTag("btn_open_source_licenses")) {
+                Text(stringResource(R.string.settings_open_source_licenses))
+            }
         }
     }
 }

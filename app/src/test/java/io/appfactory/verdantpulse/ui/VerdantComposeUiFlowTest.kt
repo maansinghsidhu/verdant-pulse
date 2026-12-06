@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Intent
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -15,8 +17,13 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
+import io.appfactory.verdantpulse.data.repository.PlantWithCadence
+import io.appfactory.verdantpulse.data.seed.StarterConservatoryData
+import io.appfactory.verdantpulse.domain.engine.EvapotranspirationCalculator
+import io.appfactory.verdantpulse.domain.engine.MicroclimateMatrixAnalyzer
 import io.appfactory.verdantpulse.domain.model.LightZone
 import io.appfactory.verdantpulse.domain.model.PlantSpecies
+import io.appfactory.verdantpulse.domain.model.Season
 import io.appfactory.verdantpulse.domain.model.SubstrateType
 import io.appfactory.verdantpulse.platform.AccountState
 import io.appfactory.verdantpulse.platform.AppTier
@@ -338,6 +345,97 @@ class VerdantComposeUiFlowTest {
         composeRule.onNodeWithTag("btn_dialog_online_privacy").performClick()
         val dialogPrivacyIntent = shadowApp.nextStartedActivity
         assertEquals(ExternalIntentHelper.STUDIO_PRIVACY_POLICY_URL, dialogPrivacyIntent.dataString)
+    }
+
+    @Test
+    fun careQueueScreen_invokesWaterSnoozeMistAndDeleteConfirmCallbacks() {
+        val rooms = StarterConservatoryData.starterRooms(1_750_000_000_000L)
+        val plants = StarterConservatoryData.starterPlants(20_650L, 1_750_000_000_000L)
+        val queue =
+            plants.map { p ->
+                val room = rooms.firstOrNull { it.id == p.roomId }
+                PlantWithCadence(
+                    plant = p,
+                    cadence = EvapotranspirationCalculator.computeWateringCadence(p, Season.SPRING, room, 20_650L),
+                    room = room,
+                )
+            }
+        var wateredId = ""
+        var snoozedId = ""
+        var mistedId = ""
+        var deletedId = ""
+
+        composeRule.setContent {
+            VerdantPulseTheme {
+                CareQueueScreen(
+                    uiState =
+                    ConservatoryUiState(
+                        isLoading = false,
+                        careQueue = queue,
+                        dueCount = 1,
+                        rooms = rooms,
+                    ),
+                    preselectedSpecies = null,
+                    onClearPreselectedSpecies = {},
+                    onWaterPlant = { id, _ -> wateredId = id },
+                    onMistPlant = { id, _ -> mistedId = id },
+                    onSnoozePlant = { id, _ -> snoozedId = id },
+                    onAddPlant = {},
+                    onDeletePlant = { id, _ -> deletedId = id },
+                    onRestoreStarter = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("btn_water_plant-monstera-1").performScrollTo().performClick()
+        assertEquals("plant-monstera-1", wateredId)
+
+        composeRule.onNodeWithTag("btn_snooze_plant-monstera-1").performScrollTo().performClick()
+        assertEquals("plant-monstera-1", snoozedId)
+
+        composeRule.onNodeWithTag("btn_mist_plant-monstera-1").performScrollTo().performClick()
+        assertEquals("plant-monstera-1", mistedId)
+
+        composeRule.onNodeWithTag("btn_delete_plant-monstera-1").performScrollTo().performClick()
+        composeRule.onNodeWithTag("btn_confirm_delete_plant").performClick()
+        assertEquals("plant-monstera-1", deletedId)
+    }
+
+    @Test
+    fun proStudioScreen_matrixAddRoomDisabledWhenBlankAndEnabledWhenTyped() {
+        val rooms = StarterConservatoryData.starterRooms(1_750_000_000_000L)
+        val plants = StarterConservatoryData.starterPlants(20_650L, 1_750_000_000_000L)
+        val matrix = MicroclimateMatrixAnalyzer.analyzeMatrix(plants, rooms, emptyMap())
+        var createdRoomName = ""
+
+        composeRule.setContent {
+            VerdantPulseTheme {
+                ProStudioScreen(
+                    uiState =
+                    ProStudioUiState(
+                        tier = AppTier.PRO,
+                        matrixSummary = matrix,
+                        rooms = rooms,
+                    ),
+                    onViewPlans = {},
+                    onCreatePropagation = {},
+                    onAddMilestone = {},
+                    onMarkFertilized = { _, _ -> },
+                    onMarkRepotted = { _, _ -> },
+                    onRelocatePlant = { _, _ -> },
+                    onUpsertRoom = { createdRoomName = it.name },
+                    onUpdateDraft = {},
+                    onExportPdf = {},
+                    onExportPng = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("studio_tab_matrix").performClick()
+        composeRule.onNodeWithTag("btn_add_room").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag("input_new_room_name").performScrollTo().performTextInput("Sun Porch")
+        composeRule.onNodeWithTag("btn_add_room").performScrollTo().assertIsEnabled().performClick()
+        assertEquals("Sun Porch", createdRoomName)
     }
 
     private fun sampleSpeciesList(): List<PlantSpecies> = listOf(
