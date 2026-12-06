@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -55,14 +57,25 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
             Triple(plants, species, rooms)
         }
 
+    private val calibrationFlow =
+        container.userPreferencesRepository.preferences
+            .map { it.luxCalibrationFactor }
+            .distinctUntilChanged()
+
+    // Only sensor readings and calibration changes feed the rolling accumulator;
+    // UI feedback/room/plant emissions must never re-record stale readings.
+    private val smoothedReadingFlow =
+        combine(container.luxSensorSource.readings, calibrationFlow) { reading, calibration ->
+            accumulator.record(reading.rawLux, calibration) to reading
+        }
+
     val uiState: StateFlow<LuxMeterUiState> =
         combine(
-            container.luxSensorSource.readings,
+            smoothedReadingFlow,
             container.userPreferencesRepository.preferences,
             contextDataFlow,
             combine(feedback, simulatedPreset) { msg, preset -> msg to preset },
-        ) { reading, prefs, (plants, species, rooms), (message, preset) ->
-            val snapshot = accumulator.record(reading.rawLux, prefs.luxCalibrationFactor)
+        ) { (snapshot, reading), prefs, (plants, species, rooms), (message, preset) ->
             val ownedMatches =
                 plants.map { plant ->
                     OwnedPlantLightMatch(
@@ -100,8 +113,8 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
     fun setSimulatedLux(lux: Float?) {
         accumulator.reset()
         val safeLux = lux?.takeIf { it.isFinite() && it >= 0f }
-        simulatedPreset.value = safeLux
         container.luxSensorSource.setSimulatedLux(safeLux)
+        simulatedPreset.value = safeLux
         feedback.value =
             if (safeLux == null) {
                 appContext.getString(R.string.lux_feedback_live)

@@ -10,4 +10,4 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "VerdantPulse"
     timeout: 15000
-- takeScreenshot: "maestro-artifacts/buttons/00_smoke_launch"
+- takeScreenshot: "00_smoke_launch"

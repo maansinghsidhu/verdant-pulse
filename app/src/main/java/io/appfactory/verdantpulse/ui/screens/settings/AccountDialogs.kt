@@ -24,10 +24,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -38,10 +41,12 @@ import io.appfactory.verdantpulse.platform.AuthProviderKind
 import io.appfactory.verdantpulse.platform.DeleteAccountResult
 import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirmLogout: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_logout_confirm"),
         title = {
             Text(stringResource(R.string.account_logout_title), style = MaterialTheme.typography.headlineSmall)
         },
@@ -65,6 +70,7 @@ fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirmLogout: () -> Unit) {
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DeleteAccountTwoStepDialog(
     email: String,
@@ -78,6 +84,7 @@ fun DeleteAccountTwoStepDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_delete_account"),
         title = {
             Text(
                 text =
@@ -153,6 +160,7 @@ fun DeleteAccountTwoStepDialog(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ReauthForDeleteDialog(
     pending: DeleteAccountResult.RequiresRecentLogin,
@@ -168,6 +176,7 @@ fun ReauthForDeleteDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_reauth_delete"),
         title = {
             Text(stringResource(R.string.account_reauth_title), style = MaterialTheme.typography.headlineSmall)
         },

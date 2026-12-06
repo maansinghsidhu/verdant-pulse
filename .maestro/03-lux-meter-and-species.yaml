@@ -21,35 +21,35 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "Low Light.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/09_lux_low"
+- takeScreenshot: "09_lux_low"
 
 - tapOn:
     id: "sim_lux_medium"
 - extendedWaitUntil:
     visible: "Medium Indirect.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/10_lux_medium"
+- takeScreenshot: "10_lux_medium"
 
 - tapOn:
     id: "sim_lux_bright"
 - extendedWaitUntil:
     visible: "Bright Indirect.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/11_lux_bright"
+- takeScreenshot: "11_lux_bright"
 
 - tapOn:
     id: "sim_lux_direct"
 - extendedWaitUntil:
     visible: "Direct Sun.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/12_lux_direct"
+- takeScreenshot: "12_lux_direct"
 
 - tapOn:
     id: "sim_lux_live"
 - extendedWaitUntil:
     visible: "Live sensor mode active"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/13_lux_live"
+- takeScreenshot: "13_lux_live"
 
 - scrollUntilVisible:
     element:
@@ -61,25 +61,25 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "Saved .* lux to South Living Window"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/14_lux_saved_room"
+- takeScreenshot: "14_lux_saved_room"
 
 - tapOn:
     id: "nav_species"
 - extendedWaitUntil:
     visible: "Herbarium Library"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/15_species_initial"
+- takeScreenshot: "15_species_initial"
 
 - tapOn:
     id: "chip_pet_safe"
 - extendedWaitUntil:
     visible: "Orbifolia Prayer Plant"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/16_species_pet_safe"
+- takeScreenshot: "16_species_pet_safe"
 
 - tapOn:
     id: "chip_light_zone_low"
-- takeScreenshot: "maestro-artifacts/buttons/17_species_zone_filter"
+- takeScreenshot: "17_species_zone_filter"
 
 - tapOn:
     id: "input_species_search"
@@ -88,14 +88,14 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "No matching species cards"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/18_species_empty"
+- takeScreenshot: "18_species_empty"
 
 - tapOn:
     id: "btn_clear_species_filters"
 - extendedWaitUntil:
     visible: "207 of 207 offline houseplant care cards"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/19_species_cleared"
+- takeScreenshot: "19_species_cleared"
 
 - tapOn:
     id: "input_species_search"
@@ -109,6 +109,6 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "Add Houseplant"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/20_species_add_prefilled"
+- takeScreenshot: "20_species_add_prefilled"
 - tapOn:
     id: "btn_cancel_add_plant"

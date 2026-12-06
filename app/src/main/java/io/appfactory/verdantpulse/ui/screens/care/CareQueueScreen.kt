@@ -40,9 +40,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -435,10 +438,12 @@ private fun EmptyConservatoryCard(onAddClick: () -> Unit, onRestoreClick: () -> 
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun DeletePlantConfirmDialog(plantName: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_delete_plant"),
         title = {
             Text(
                 text = stringResource(R.string.care_delete_dialog_title, plantName),

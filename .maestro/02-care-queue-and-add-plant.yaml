@@ -10,28 +10,28 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "Conservatory Monstera"
     timeout: 15000
-- takeScreenshot: "maestro-artifacts/buttons/01_care_initial_queue"
+- takeScreenshot: "01_care_initial_queue"
 
 - tapOn:
     id: "btn_water_plant-calathea-2"
 - extendedWaitUntil:
     visible: "Watered Velvet Orbifolia"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/02_care_watered"
+- takeScreenshot: "02_care_watered"
 
 - tapOn:
     id: "btn_snooze_plant-monstera-1"
 - extendedWaitUntil:
     visible: "Snoozed Conservatory Monstera \\+2d"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/03_care_snoozed"
+- takeScreenshot: "03_care_snoozed"
 
 - tapOn:
     id: "btn_mist_plant-monstera-1"
 - extendedWaitUntil:
     visible: "Misted Conservatory Monstera"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/04_care_misted"
+- takeScreenshot: "04_care_misted"
 
 - tapOn:
     id: "fab_add_plant"
@@ -65,14 +65,14 @@ appId: io.appfactory.verdantpulse
     timeout: 10000
 - tapOn:
     id: "switch_misting_reminders"
-- takeScreenshot: "maestro-artifacts/buttons/05_care_add_plant_form"
+- takeScreenshot: "05_care_add_plant_form"
 
 - tapOn:
     id: "btn_save_plant"
 - extendedWaitUntil:
     visible: "Added Balcony Ficus"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/06_care_plant_added"
+- takeScreenshot: "06_care_plant_added"
 
 - scrollUntilVisible:
     element:
@@ -84,7 +84,7 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "Remove Desk Neon Pothos\\?"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/07_care_delete_dialog"
+- takeScreenshot: "07_care_delete_dialog"
 - tapOn:
     id: "btn_confirm_delete_plant"
 - scrollUntilVisible:
@@ -92,4 +92,4 @@ appId: io.appfactory.verdantpulse
       text: "Removed Desk Neon Pothos"
     direction: UP
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/08_care_plant_deleted"
+- takeScreenshot: "08_care_plant_deleted"

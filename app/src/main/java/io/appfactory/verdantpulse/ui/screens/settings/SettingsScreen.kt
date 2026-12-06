@@ -59,11 +59,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.BuildConfig
@@ -400,6 +403,7 @@ private fun SettingsDialogsHost(
     if (showClearCacheDialog) {
         AlertDialog(
             onDismissRequest = onDismissClearCache,
+            modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_clear_cache"),
             title = {
                 Text(
                     stringResource(R.string.settings_clear_cache_title),
@@ -472,6 +476,7 @@ private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun LanguagePickerDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -482,6 +487,7 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_language_picker"),
         title = {
             Text(
                 stringResource(R.string.settings_language_dialog_title),

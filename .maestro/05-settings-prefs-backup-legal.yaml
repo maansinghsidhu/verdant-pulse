@@ -16,7 +16,7 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "Settings & Herbarium"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/39_settings_top"
+- takeScreenshot: "39_settings_top"
 
 - scrollUntilVisible:
     element:
@@ -28,7 +28,7 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "Choose App Language"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/40_settings_language_picker"
+- takeScreenshot: "40_settings_language_picker"
 - tapOn:
     id: "btn_language_cancel"
 
@@ -39,10 +39,10 @@ appId: io.appfactory.verdantpulse
     timeout: 10000
 - tapOn:
     id: "chip_theme_dark"
-- takeScreenshot: "maestro-artifacts/buttons/41_settings_dark_theme"
+- takeScreenshot: "41_settings_dark_theme"
 - tapOn:
     id: "chip_theme_light"
-- takeScreenshot: "maestro-artifacts/buttons/42_settings_light_theme"
+- takeScreenshot: "42_settings_light_theme"
 
 - scrollUntilVisible:
     element:
@@ -56,7 +56,7 @@ appId: io.appfactory.verdantpulse
       text: "Season override: Summer"
     direction: UP
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/43_settings_season_summer"
+- takeScreenshot: "43_settings_season_summer"
 
 - scrollUntilVisible:
     element:
@@ -70,7 +70,7 @@ appId: io.appfactory.verdantpulse
       text: "Exported JSON backup.*"
     direction: UP
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/44_settings_json_exported"
+- takeScreenshot: "44_settings_json_exported"
 
 - scrollUntilVisible:
     element:
@@ -89,7 +89,7 @@ appId: io.appfactory.verdantpulse
       text: "Cleared .* cached export file.*"
     direction: UP
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/45_settings_cache_cleared"
+- takeScreenshot: "45_settings_cache_cleared"
 
 - scrollUntilVisible:
     element:
@@ -101,7 +101,7 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "100% Offline-First Plant Care"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/46_settings_privacy_dialog"
+- takeScreenshot: "46_settings_privacy_dialog"
 - tapOn:
     id: "btn_legal_close"
 
@@ -115,7 +115,7 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "Open-Source Licenses"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/47_settings_licenses_dialog"
+- takeScreenshot: "47_settings_licenses_dialog"
 - tapOn:
     id: "btn_legal_close"
 
@@ -129,4 +129,4 @@ appId: io.appfactory.verdantpulse
 - extendedWaitUntil:
     visible: "Free vs Pro Conservatory"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/48_settings_subscription_view"
+- takeScreenshot: "48_settings_subscription_view"

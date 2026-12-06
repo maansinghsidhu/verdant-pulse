@@ -22,7 +22,7 @@
     <string name="nav_lux">Lux</string>
     <string name="nav_species">Arten</string>
     <string name="nav_studio">Studio</string>
-    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_settings">Optionen</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="action_close">Schließen</string>
     <string name="action_back">Zurück</string>

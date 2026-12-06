@@ -32,19 +32,36 @@ adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
 
 MAESTRO_EXIT=0
+MAESTRO_EXTRA_ARGS=""
+if maestro test --help 2>&1 | grep -q -- "--test-output-dir"; then
+  mkdir -p maestro-artifacts/raw
+  MAESTRO_EXTRA_ARGS="--test-output-dir maestro-artifacts/raw"
+fi
 if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \))" ]; then
+  # shellcheck disable=SC2086
   maestro test .maestro/ \
     --format junit \
     --output maestro-artifacts/maestro-report.xml \
-    --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
+    --debug-output maestro-artifacts/debug \
+    $MAESTRO_EXTRA_ARGS || MAESTRO_EXIT=$?
 else
   echo "ERROR: No .maestro/*.yaml flows found!"
   MAESTRO_EXIT=1
 fi
 
-# Collect any loose PNGs written outside maestro-artifacts/buttons/
-find . -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; || true
-find .maestro -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; || true
+# Collect all takeScreenshot PNGs from Maestro output directories, CWD, and ~/.maestro
+for search_dir in maestro-artifacts/raw maestro-artifacts/debug "$HOME/.maestro" .maestro .; do
+  if [ -d "$search_dir" ]; then
+    find "$search_dir" -type f -name '*.png' \
+      -not -path './maestro-artifacts/buttons/*' \
+      -not -path './maestro-artifacts/i18n/*' \
+      -not -name '*_contact_sheet.png' \
+      -not -name 'final-screen.png' \
+      -exec cp -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
+  fi
+done
+find . -maxdepth 1 -name '*.png' -exec rm -f {} \; || true
+find .maestro -maxdepth 1 -name '*.png' -exec rm -f {} \; || true
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
 adb shell pkill -INT screenrecord || true
