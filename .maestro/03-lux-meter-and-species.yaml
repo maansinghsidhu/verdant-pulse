@@ -73,7 +73,7 @@ appId: io.appfactory.verdantpulse
 - tapOn:
     id: "chip_pet_safe"
 - extendedWaitUntil:
-    visible: "Orbifolia Prayer Plant"
+    visible: "African Violet"
     timeout: 10000
 - takeScreenshot: "16_species_pet_safe"
 
