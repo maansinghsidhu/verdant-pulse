@@ -2,6 +2,27 @@ package io.appfactory.verdantpulse.domain.engine
 
 import io.appfactory.verdantpulse.domain.model.OwnedPlant
 
+data class CareSheetLabels(
+    val defaultTitle: String = "VerdantPulse Plant-Sitter Guide",
+    val generatedDayFormat: (Long) -> String = { day -> "Generated Day $day" },
+    val datesLabel: String = "Dates",
+    val ownerNoteLabel: String = "Owner Note",
+    val warningFormat: (Int) -> String = { count ->
+        "WARNING: $count toxic species flagged below — keep out of pet reach."
+    },
+    val waterLabel: String = "Water",
+    val mistLabel: String = "Mist",
+    val noteLabel: String = "Note",
+    val petSafe: String = "Pet-safe",
+    val petCaution: String = "Keep away from pets",
+    val waterEveryFormat: (Int) -> String = { days -> "Every $days days" },
+    val waterNowFormat: (Int) -> String = { days -> "Water immediately (every ${days}d)" },
+    val waterTomorrowFormat: (Int) -> String = { days -> "Water tomorrow (every ${days}d)" },
+    val waterInDaysFormat: (Long, Int) -> String = { due, days -> "In $due days (every ${days}d)" },
+    val mistTodayFormat: (Int) -> String = { days -> "Mist today, then every ${days}d" },
+    val mistEveryFormat: (Int) -> String = { days -> "Every $days days" },
+)
+
 data class CareSheetRequest(
     val sitterTitle: String,
     val dateRangeLabel: String,
@@ -9,6 +30,7 @@ data class CareSheetRequest(
     val plants: List<OwnedPlant>,
     val cadenceByPlantId: Map<String, WateringCadencePlan>,
     val todayEpochDay: Long,
+    val labels: CareSheetLabels = CareSheetLabels(),
 )
 
 data class SitterPlantInstruction(
@@ -30,26 +52,32 @@ data class PlantSitterCareSheet(
     val roomsInOrder: List<String>,
     val instructionsByRoom: Map<String, List<SitterPlantInstruction>>,
     val petCautionCount: Int,
+    val datesLabel: String = "Dates",
+    val ownerNoteLabel: String = "Owner Note",
+    val warningBanner: String? = null,
+    val waterLabel: String = "Water",
+    val mistLabel: String = "Mist",
+    val noteLabel: String = "Note",
 ) {
     fun toMarkdown(): String = buildString {
         appendLine("# $title")
-        appendLine("**Dates**: $dateRangeLabel")
+        appendLine("**$datesLabel**: $dateRangeLabel")
         if (ownerNote.isNotBlank()) {
-            appendLine("**Owner Note**: $ownerNote")
+            appendLine("**$ownerNoteLabel**: $ownerNote")
         }
         appendLine()
-        if (petCautionCount > 0) {
-            appendLine("WARNING: $petCautionCount toxic species flagged below — keep out of pet reach.")
+        if (petCautionCount > 0 && !warningBanner.isNullOrBlank()) {
+            appendLine(warningBanner)
             appendLine()
         }
         roomsInOrder.forEach { room ->
             appendLine("## $room")
             instructionsByRoom[room].orEmpty().forEach { item ->
                 appendLine("- **${item.nickname}** (*${item.botanicalName}*) · ${item.petSafetyBadge}")
-                appendLine("  - Water: ${item.waterInstruction} (${item.soilCheckRule})")
-                item.mistInstruction?.let { appendLine("  - Mist: $it") }
+                appendLine("  - $waterLabel: ${item.waterInstruction} (${item.soilCheckRule})")
+                item.mistInstruction?.let { appendLine("  - $mistLabel: $it") }
                 if (item.specialNotes.isNotBlank()) {
-                    appendLine("  - Note: ${item.specialNotes}")
+                    appendLine("  - $noteLabel: ${item.specialNotes}")
                 }
             }
             appendLine()
@@ -59,38 +87,50 @@ data class PlantSitterCareSheet(
 
 object CareSheetBuilder {
     fun build(request: CareSheetRequest): PlantSitterCareSheet {
+        val labels = request.labels
         val instructions =
             request.plants
                 .sortedWith(compareBy<OwnedPlant> { it.roomName }.thenBy { it.nickname })
                 .map { plant ->
-                    toInstruction(plant, request.cadenceByPlantId[plant.id])
+                    toInstruction(plant, request.cadenceByPlantId[plant.id], labels)
                 }
 
         val grouped = instructions.groupBy { it.roomName }
+        val cautionCount = request.plants.count { !it.petSafe }
         return PlantSitterCareSheet(
-            title = request.sitterTitle.ifBlank { "VerdantPulse Plant-Sitter Guide" },
-            dateRangeLabel = request.dateRangeLabel.ifBlank { "Generated Day ${request.todayEpochDay}" },
+            title = request.sitterTitle.ifBlank { labels.defaultTitle },
+            dateRangeLabel = request.dateRangeLabel.ifBlank { labels.generatedDayFormat(request.todayEpochDay) },
             ownerNote = request.ownerNote.trim(),
             roomsInOrder = grouped.keys.sorted(),
             instructionsByRoom = grouped,
-            petCautionCount = request.plants.count { !it.petSafe },
+            petCautionCount = cautionCount,
+            datesLabel = labels.datesLabel,
+            ownerNoteLabel = labels.ownerNoteLabel,
+            warningBanner = if (cautionCount > 0) labels.warningFormat(cautionCount) else null,
+            waterLabel = labels.waterLabel,
+            mistLabel = labels.mistLabel,
+            noteLabel = labels.noteLabel,
         )
     }
 
-    private fun toInstruction(plant: OwnedPlant, plan: WateringCadencePlan?): SitterPlantInstruction {
+    private fun toInstruction(
+        plant: OwnedPlant,
+        plan: WateringCadencePlan?,
+        labels: CareSheetLabels,
+    ): SitterPlantInstruction {
         val waterText =
             when {
-                plan == null -> "Every ${plant.baseWateringDays} days"
-                plan.daysUntilDue <= 0L -> "Water immediately (every ${plan.effectiveIntervalDays}d)"
-                plan.daysUntilDue == 1L -> "Water tomorrow (every ${plan.effectiveIntervalDays}d)"
-                else -> "In ${plan.daysUntilDue} days (every ${plan.effectiveIntervalDays}d)"
+                plan == null -> labels.waterEveryFormat(plant.baseWateringDays)
+                plan.daysUntilDue <= 0L -> labels.waterNowFormat(plan.effectiveIntervalDays)
+                plan.daysUntilDue == 1L -> labels.waterTomorrowFormat(plan.effectiveIntervalDays)
+                else -> labels.waterInDaysFormat(plan.daysUntilDue, plan.effectiveIntervalDays)
             }
         val mistText =
             if (plant.mistingEnabled) {
                 if (plan?.mistingDueToday == true) {
-                    "Mist today, then every ${plant.mistingIntervalDays}d"
+                    labels.mistTodayFormat(plant.mistingIntervalDays)
                 } else {
-                    "Every ${plant.mistingIntervalDays} days"
+                    labels.mistEveryFormat(plant.mistingIntervalDays)
                 }
             } else {
                 null
@@ -103,7 +143,7 @@ object CareSheetBuilder {
             waterInstruction = waterText,
             soilCheckRule = plant.soilDrynessRule,
             mistInstruction = mistText,
-            petSafetyBadge = if (plant.petSafe) "Pet-safe" else "Keep away from pets",
+            petSafetyBadge = if (plant.petSafe) labels.petSafe else labels.petCaution,
             specialNotes = plant.customNotes,
         )
     }

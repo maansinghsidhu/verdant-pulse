@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -376,7 +377,10 @@ fun PropagationComparisonPlate(
             value = split,
             onValueChange = { split = it },
             valueRange = 0.1f..0.9f,
-            modifier = Modifier.semantics { contentDescription = sliderCd },
+            modifier =
+            Modifier
+                .semantics { contentDescription = sliderCd }
+                .testTag("slider_prop_compare"),
         )
     }
 }

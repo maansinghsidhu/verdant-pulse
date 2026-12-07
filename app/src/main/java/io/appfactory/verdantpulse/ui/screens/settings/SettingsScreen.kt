@@ -59,11 +59,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.BuildConfig
@@ -351,6 +354,7 @@ private fun SettingsAboutItem(onLicenses: () -> Unit, onShowStatus: (String) -> 
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SettingsDialogsHost(
     uiState: SettingsUiState,
@@ -400,6 +404,7 @@ private fun SettingsDialogsHost(
     if (showClearCacheDialog) {
         AlertDialog(
             onDismissRequest = onDismissClearCache,
+            modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_clear_cache"),
             title = {
                 Text(
                     stringResource(R.string.settings_clear_cache_title),
@@ -408,12 +413,14 @@ private fun SettingsDialogsHost(
             },
             text = { Text(stringResource(R.string.settings_clear_cache_body)) },
             confirmButton = {
-                Button(onClick = onConfirmClearCache) {
+                Button(onClick = onConfirmClearCache, modifier = Modifier.testTag("btn_clear_cache_confirm")) {
                     Text(stringResource(R.string.settings_clear_cache_confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDismissClearCache) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = onDismissClearCache, modifier = Modifier.testTag("btn_clear_cache_cancel")) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             },
         )
     }
@@ -470,6 +477,7 @@ private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun LanguagePickerDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -480,6 +488,7 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_language_picker"),
         title = {
             Text(
                 stringResource(R.string.settings_language_dialog_title),
@@ -504,7 +513,8 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
                                         AppLocaleManager.setApplicationLocale(activity, tag)
                                     }
                                 },
-                            ),
+                            )
+                            .testTag("lang_option_${tag.ifEmpty { "system" }}"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = selected, onClick = null)
@@ -515,7 +525,10 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_language_cancel"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
@@ -579,7 +592,10 @@ private fun AccountAndSyncCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = onExportJson) {
+            OutlinedButton(
+                onClick = onExportJson,
+                modifier = Modifier.testTag("btn_export_local_backup"),
+            ) {
                 Text(stringResource(R.string.settings_export_local_backup))
             }
         } else {
@@ -596,7 +612,7 @@ private fun AccountAndSyncCard(
                     ) {
                         Text(
                             stringResource(R.string.settings_sign_in_create_account),
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -815,7 +831,7 @@ private fun MembershipSummaryCard(tier: AppTier, onOpenSubscription: () -> Unit)
         ) {
             Text(
                 stringResource(R.string.settings_manage_plan_btn),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -864,6 +880,7 @@ private fun AppPreferencesCard(
                     selected = uiState.preferences.preferredLightUnit == unit,
                     onClick = { onSelectLightUnit(unit) },
                     label = { Text(stringResource(unit.labelRes), maxLines = 1) },
+                    modifier = Modifier.testTag("chip_light_unit_${unit.name.lowercase()}"),
                 )
             }
         }
@@ -888,12 +905,14 @@ private fun AppPreferencesCard(
                 selected = uiState.preferences.seasonOverride == null,
                 onClick = { onSelectSeasonOverride(null) },
                 label = { Text(stringResource(R.string.settings_season_auto)) },
+                modifier = Modifier.testTag("chip_season_auto"),
             )
             Season.entries.forEach { season ->
                 FilterChip(
                     selected = uiState.preferences.seasonOverride == season,
                     onClick = { onSelectSeasonOverride(season) },
                     label = { Text(stringResource(season.labelRes)) },
+                    modifier = Modifier.testTag("chip_season_${season.name.lowercase()}"),
                 )
             }
         }
@@ -959,13 +978,16 @@ private fun DataAndPrivacyCard(
                 Text(stringResource(R.string.settings_export_json))
             }
             if (lastExportedArtifact != null) {
-                OutlinedButton(onClick = { onShareExport(lastExportedArtifact) }) {
+                OutlinedButton(
+                    onClick = { onShareExport(lastExportedArtifact) },
+                    modifier = Modifier.testTag("btn_share_backup_file"),
+                ) {
                     Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.settings_share_file))
                 }
             }
-            OutlinedButton(onClick = onRestoreStarter) {
+            OutlinedButton(onClick = onRestoreStarter, modifier = Modifier.testTag("btn_restore_sample")) {
                 Text(stringResource(R.string.settings_restore_sample))
             }
         }
@@ -981,39 +1003,57 @@ private fun DataAndPrivacyCard(
             onValueChange = onRestoreInputChange,
             label = { Text(stringResource(R.string.settings_paste_json_label)) },
             maxLines = 4,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_restore_json"),
         )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = onRestoreJson, enabled = restoreInput.isNotBlank()) {
+            OutlinedButton(
+                onClick = onRestoreJson,
+                enabled = restoreInput.isNotBlank(),
+                modifier = Modifier.testTag("btn_restore_pasted_json"),
+            ) {
                 Text(stringResource(R.string.settings_restore_pasted_json))
             }
             OutlinedButton(onClick = onRestoreFromFile, modifier = Modifier.testTag("btn_import_json_file")) {
                 Text(stringResource(R.string.settings_restore_from_file))
             }
-            TextButton(onClick = onClearCacheClick) {
+            TextButton(onClick = onClearCacheClick, modifier = Modifier.testTag("btn_clear_export_cache")) {
                 Text(stringResource(R.string.settings_clear_export_cache))
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("btn_privacy_policy")) {
-                Text(stringResource(R.string.settings_privacy_policy))
-            }
-            TextButton(
-                onClick = {
-                    if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.STUDIO_PRIVACY_POLICY_URL)) {
-                        onShowStatus(context.getString(R.string.settings_error_no_browser))
-                    }
-                },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_studio_privacy_link"),
-            ) {
-                Text(stringResource(R.string.settings_online_privacy_policy))
-            }
-            TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("btn_terms_of_service")) {
-                Text(stringResource(R.string.settings_terms_of_service))
-            }
+        DataAndPrivacyLegalLinks(
+            onOpenPrivacy = onOpenPrivacy,
+            onOpenOnlinePrivacy = {
+                if (!ExternalIntentHelper.openUrl(context, ExternalIntentHelper.STUDIO_PRIVACY_POLICY_URL)) {
+                    onShowStatus(context.getString(R.string.settings_error_no_browser))
+                }
+            },
+            onOpenTerms = onOpenTerms,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DataAndPrivacyLegalLinks(
+    onOpenPrivacy: () -> Unit,
+    onOpenOnlinePrivacy: () -> Unit,
+    onOpenTerms: () -> Unit,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("btn_privacy_policy")) {
+            Text(stringResource(R.string.settings_privacy_policy))
+        }
+        TextButton(
+            onClick = onOpenOnlinePrivacy,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_studio_privacy_link"),
+        ) {
+            Text(stringResource(R.string.settings_online_privacy_policy))
+        }
+        TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("btn_terms_of_service")) {
+            Text(stringResource(R.string.settings_terms_of_service))
         }
     }
 }
@@ -1039,10 +1079,18 @@ private fun AboutAndGrowthCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onRate) { Text(stringResource(R.string.settings_rate_app)) }
-            TextButton(onClick = onShare) { Text(stringResource(R.string.settings_share_app)) }
-            TextButton(onClick = onFeedback) { Text(stringResource(R.string.settings_send_feedback)) }
-            TextButton(onClick = onLicenses) { Text(stringResource(R.string.settings_open_source_licenses)) }
+            TextButton(onClick = onRate, modifier = Modifier.testTag("btn_rate_app")) {
+                Text(stringResource(R.string.settings_rate_app))
+            }
+            TextButton(onClick = onShare, modifier = Modifier.testTag("btn_share_app")) {
+                Text(stringResource(R.string.settings_share_app))
+            }
+            TextButton(onClick = onFeedback, modifier = Modifier.testTag("btn_send_feedback")) {
+                Text(stringResource(R.string.settings_send_feedback))
+            }
+            TextButton(onClick = onLicenses, modifier = Modifier.testTag("btn_open_source_licenses")) {
+                Text(stringResource(R.string.settings_open_source_licenses))
+            }
         }
     }
 }

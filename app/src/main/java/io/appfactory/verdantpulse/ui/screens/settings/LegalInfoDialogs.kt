@@ -10,19 +10,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.platform.DistributionInfo
 import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit, onShowStatus: (String) -> Unit = {}) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_legal_document"),
         title = { Text(stringResource(kind.titleRes), style = MaterialTheme.typography.headlineSmall) },
         text = {
             Column(
@@ -37,7 +42,7 @@ fun LegalDocumentDialog(kind: LegalDialogKind, onDismiss: () -> Unit, onShowStat
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_legal_close")) {
                 Text(stringResource(R.string.action_close))
             }
         },

@@ -6,6 +6,27 @@ import io.appfactory.verdantpulse.domain.model.RepotHealthStatus
 import io.appfactory.verdantpulse.domain.model.Season
 import kotlin.math.roundToInt
 
+enum class FertilizerDilutionKind {
+    PAUSED_DORMANT,
+    SUMMER_STANDARD,
+    SPRING_HALF,
+    AUTUMN_TAPER,
+    WINTER_GROW_LIGHT,
+}
+
+enum class FertilizerAdviceKind {
+    OVERDUE_DAMP_SOIL,
+    DUE_TODAY_SOAK,
+    UPCOMING_DAYS,
+    PAUSED_DORMANT,
+}
+
+enum class RepotAdviceKind {
+    REPOT_DUE,
+    CHECK_ROOTS,
+    HEALTHY,
+}
+
 data class FertilizerPlan(
     val plantId: String,
     val isPausedForDormancy: Boolean,
@@ -14,6 +35,10 @@ data class FertilizerPlan(
     val daysUntilDue: Long?,
     val recommendedDilution: String,
     val advice: String,
+    val dilutionKind: FertilizerDilutionKind = FertilizerDilutionKind.SPRING_HALF,
+    val adviceKind: FertilizerAdviceKind = FertilizerAdviceKind.UPCOMING_DAYS,
+    val npkRatioHint: String = "",
+    val season: Season = Season.SPRING,
 )
 
 data class RepotPlan(
@@ -23,6 +48,9 @@ data class RepotPlan(
     val recommendedRepotMonths: Int,
     val recommendedNextPotSize: String?,
     val substrateAdvice: String,
+    val adviceKind: RepotAdviceKind = RepotAdviceKind.HEALTHY,
+    val substrate: io.appfactory.verdantpulse.domain.model.SubstrateType =
+        io.appfactory.verdantpulse.domain.model.SubstrateType.ALL_PURPOSE_PEAT,
 )
 
 object FertilizerAndRepotPlanner {
@@ -38,6 +66,10 @@ object FertilizerAndRepotPlanner {
                 daysUntilDue = null,
                 recommendedDilution = "Paused (${season.label} Rest)",
                 advice = "Dormancy auto-pause active to protect roots from winter fertilizer salt buildup.",
+                dilutionKind = FertilizerDilutionKind.PAUSED_DORMANT,
+                adviceKind = FertilizerAdviceKind.PAUSED_DORMANT,
+                npkRatioHint = plant.npkRatioHint,
+                season = season,
             )
         }
 
@@ -48,6 +80,19 @@ object FertilizerAndRepotPlanner {
         val daysUntil = nextFeed - todayEpochDay
         val urgency = urgencyForDays(daysUntil)
         val dilution = dilutionForSeason(season, plant.npkRatioHint)
+        val dilutionKind =
+            when (season) {
+                Season.SUMMER -> FertilizerDilutionKind.SUMMER_STANDARD
+                Season.SPRING -> FertilizerDilutionKind.SPRING_HALF
+                Season.AUTUMN -> FertilizerDilutionKind.AUTUMN_TAPER
+                Season.WINTER -> FertilizerDilutionKind.WINTER_GROW_LIGHT
+            }
+        val adviceKind =
+            when (urgency) {
+                CareUrgency.OVERDUE -> FertilizerAdviceKind.OVERDUE_DAMP_SOIL
+                CareUrgency.DUE_TODAY -> FertilizerAdviceKind.DUE_TODAY_SOAK
+                else -> FertilizerAdviceKind.UPCOMING_DAYS
+            }
 
         return FertilizerPlan(
             plantId = plant.id,
@@ -57,6 +102,10 @@ object FertilizerAndRepotPlanner {
             daysUntilDue = daysUntil,
             recommendedDilution = dilution,
             advice = adviceForUrgency(urgency, dilution, daysUntil),
+            dilutionKind = dilutionKind,
+            adviceKind = adviceKind,
+            npkRatioHint = plant.npkRatioHint,
+            season = season,
         )
     }
 
@@ -108,6 +157,13 @@ object FertilizerAndRepotPlanner {
                     "Root zone healthy ($monthsElapsed of ${plant.repotCycleMonths} months elapsed)."
             }
 
+        val adviceKind =
+            when (status) {
+                RepotHealthStatus.REPOT_DUE -> RepotAdviceKind.REPOT_DUE
+                RepotHealthStatus.CHECK_ROOTS -> RepotAdviceKind.CHECK_ROOTS
+                RepotHealthStatus.HEALTHY -> RepotAdviceKind.HEALTHY
+            }
+
         return RepotPlan(
             plantId = plant.id,
             status = status,
@@ -115,6 +171,8 @@ object FertilizerAndRepotPlanner {
             recommendedRepotMonths = plant.repotCycleMonths,
             recommendedNextPotSize = plant.potSize.nextSizeLabel,
             substrateAdvice = advice,
+            adviceKind = adviceKind,
+            substrate = plant.substrate,
         )
     }
 }

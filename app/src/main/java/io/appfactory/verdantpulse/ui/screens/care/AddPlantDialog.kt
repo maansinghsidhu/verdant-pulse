@@ -45,6 +45,7 @@ import io.appfactory.verdantpulse.domain.model.PotSize
 import io.appfactory.verdantpulse.domain.model.RoomMicroclimate
 import io.appfactory.verdantpulse.domain.model.SubstrateType
 import io.appfactory.verdantpulse.domain.model.WindowDirection
+import io.appfactory.verdantpulse.ui.components.BotanicalTextLocalizer
 
 private fun defaultRoom(): RoomMicroclimate = RoomMicroclimate(
     id = "room-default",
@@ -83,9 +84,7 @@ fun AddPlantDialog(
 
     val selectedSpecies =
         remember(selectedSpeciesId, speciesCatalog, initialSpecies) {
-            selectedSpeciesId?.let { id ->
-                speciesCatalog.firstOrNull { it.id == id } ?: initialSpecies?.takeIf { it.id == id }
-            }
+            findSelectedSpecies(selectedSpeciesId, speciesCatalog, initialSpecies)
         }
     val selectedRoom =
         remember(selectedRoomId, rooms) {
@@ -95,6 +94,58 @@ fun AddPlantDialog(
     val potSize = runCatching { PotSize.valueOf(potSizeName) }.getOrDefault(PotSize.MEDIUM)
     val substrate = runCatching { SubstrateType.valueOf(substrateName) }.getOrDefault(SubstrateType.ALL_PURPOSE_PEAT)
 
+    AddPlantAlertDialog(
+        onDismiss = onDismiss,
+        onSave = onSave,
+        nickname = nickname,
+        onNicknameChange = { nickname = it },
+        speciesCatalog = speciesCatalog,
+        selectedSpecies = selectedSpecies,
+        onSelectSpecies = { sp ->
+            selectedSpeciesId = sp.id
+            if (nickname.isBlank()) nickname = sp.commonName
+            baseDays = sp.baseWateringDays
+            substrateName = sp.recommendedSubstrate.name
+            mistingEnabled = sp.mistingBeneficial
+        },
+        rooms = rooms,
+        selectedRoom = selectedRoom,
+        onSelectRoom = { selectedRoomId = it.id },
+        potMaterial = potMaterial,
+        onSelectPotMaterial = { potMaterialName = it.name },
+        potSize = potSize,
+        onSelectPotSize = { potSizeName = it.name },
+        substrate = substrate,
+        baseDays = baseDays,
+        onBaseDaysChange = { baseDays = it.coerceIn(2, 45) },
+        mistingEnabled = mistingEnabled,
+        onMistingChange = { mistingEnabled = it },
+    )
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun AddPlantAlertDialog(
+    onDismiss: () -> Unit,
+    onSave: (AddPlantRequest) -> Unit,
+    nickname: String,
+    onNicknameChange: (String) -> Unit,
+    speciesCatalog: List<PlantSpecies>,
+    selectedSpecies: PlantSpecies?,
+    onSelectSpecies: (PlantSpecies) -> Unit,
+    rooms: List<RoomMicroclimate>,
+    selectedRoom: RoomMicroclimate,
+    onSelectRoom: (RoomMicroclimate) -> Unit,
+    potMaterial: PotMaterial,
+    onSelectPotMaterial: (PotMaterial) -> Unit,
+    potSize: PotSize,
+    onSelectPotSize: (PotSize) -> Unit,
+    substrate: SubstrateType,
+    baseDays: Int,
+    onBaseDaysChange: (Int) -> Unit,
+    mistingEnabled: Boolean,
+    onMistingChange: (Boolean) -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_add_plant"),
@@ -104,27 +155,21 @@ fun AddPlantDialog(
         text = {
             AddPlantFormBody(
                 nickname = nickname,
-                onNicknameChange = { nickname = it },
+                onNicknameChange = onNicknameChange,
                 speciesCatalog = speciesCatalog,
                 selectedSpecies = selectedSpecies,
-                onSelectSpecies = { sp ->
-                    selectedSpeciesId = sp.id
-                    if (nickname.isBlank()) nickname = sp.commonName
-                    baseDays = sp.baseWateringDays
-                    substrateName = sp.recommendedSubstrate.name
-                    mistingEnabled = sp.mistingBeneficial
-                },
+                onSelectSpecies = onSelectSpecies,
                 rooms = rooms,
                 selectedRoom = selectedRoom,
-                onSelectRoom = { selectedRoomId = it.id },
+                onSelectRoom = onSelectRoom,
                 potMaterial = potMaterial,
-                onSelectPotMaterial = { potMaterialName = it.name },
+                onSelectPotMaterial = onSelectPotMaterial,
                 potSize = potSize,
-                onSelectPotSize = { potSizeName = it.name },
+                onSelectPotSize = onSelectPotSize,
                 baseDays = baseDays,
-                onBaseDaysChange = { baseDays = it.coerceIn(2, 45) },
+                onBaseDaysChange = onBaseDaysChange,
                 mistingEnabled = mistingEnabled,
-                onMistingChange = { mistingEnabled = it },
+                onMistingChange = onMistingChange,
             )
         },
         confirmButton = {
@@ -140,10 +185,23 @@ fun AddPlantDialog(
                 onSave = onSave,
             )
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
+        dismissButton = { AddPlantCancelButton(onDismiss = onDismiss) },
     )
+}
+
+private fun findSelectedSpecies(
+    selectedSpeciesId: String?,
+    speciesCatalog: List<PlantSpecies>,
+    initialSpecies: PlantSpecies?,
+): PlantSpecies? = selectedSpeciesId?.let { id ->
+    speciesCatalog.firstOrNull { it.id == id } ?: initialSpecies?.takeIf { it.id == id }
+}
+
+@Composable
+private fun AddPlantCancelButton(onDismiss: () -> Unit) {
+    TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_cancel_add_plant")) {
+        Text(stringResource(R.string.action_cancel))
+    }
 }
 
 @Composable
@@ -233,7 +291,7 @@ private fun AddPlantFormBody(
                 label = { Text(stringResource(R.string.add_plant_species_filter_label)) },
                 placeholder = { Text(stringResource(R.string.add_plant_species_filter_placeholder)) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("input_add_species_filter"),
             )
         }
         QuickSpeciesPickerRow(filteredSpecies, selectedSpecies, onSelectSpecies)
@@ -250,7 +308,8 @@ private fun AddPlantFormBody(
                     value = mistingEnabled,
                     role = Role.Switch,
                     onValueChange = onMistingChange,
-                ),
+                )
+                .testTag("switch_misting_reminders"),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -285,6 +344,7 @@ private fun QuickSpeciesPickerRow(
                     selected = selected?.id == sp.id,
                     onClick = { onSelect(sp) },
                     label = { Text(sp.commonName) },
+                    modifier = Modifier.testTag("chip_add_species_${sp.id}"),
                 )
             }
         }
@@ -305,10 +365,12 @@ private fun RoomSelectorRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             rooms.forEach { room ->
+                val displayRoom = BotanicalTextLocalizer.roomName(room.id, room.name)
                 FilterChip(
                     selected = selected.id == room.id,
                     onClick = { onSelect(room) },
-                    label = { Text(room.name) },
+                    label = { Text(displayRoom) },
+                    modifier = Modifier.testTag("chip_add_room_${room.id}"),
                 )
             }
         }
@@ -328,6 +390,7 @@ private fun PotMaterialSelectorRow(selected: PotMaterial, onSelect: (PotMaterial
                     selected = selected == mat,
                     onClick = { onSelect(mat) },
                     label = { Text(stringResource(mat.labelRes)) },
+                    modifier = Modifier.testTag("chip_add_pot_material_${mat.name.lowercase()}"),
                 )
             }
         }
@@ -355,6 +418,7 @@ private fun PotSizeSelectorRow(selected: PotSize, onSelect: (PotSize) -> Unit) {
                             ),
                         )
                     },
+                    modifier = Modifier.testTag("chip_add_pot_size_${size.name.lowercase()}"),
                 )
             }
         }
@@ -384,7 +448,8 @@ private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
                 Modifier
                     .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = decreaseCd },
+                    .semantics { contentDescription = decreaseCd }
+                    .testTag("btn_decrease_watering_days"),
             ) {
                 Text("−")
             }
@@ -398,7 +463,8 @@ private fun WateringDaysRow(baseDays: Int, onChange: (Int) -> Unit) {
                 Modifier
                     .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = increaseCd },
+                    .semantics { contentDescription = increaseCd }
+                    .testTag("btn_increase_watering_days"),
             ) {
                 Text("+")
             }

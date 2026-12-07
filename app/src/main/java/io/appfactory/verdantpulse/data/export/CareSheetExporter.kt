@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.engine.PlantSitterCareSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,7 +44,12 @@ class CareSheetExporter(private val context: Context) {
                 ExportedArtifact(
                     file = outFile,
                     mimeType = "application/pdf",
-                    summary = "Saved PDF (${outFile.length() / 1024} KB) · ${sheet.roomsInOrder.size} rooms",
+                    summary =
+                    context.getString(
+                        R.string.export_saved_pdf_format,
+                        outFile.length() / 1024,
+                        sheet.roomsInOrder.size,
+                    ),
                 )
             }
         }
@@ -69,7 +75,7 @@ class CareSheetExporter(private val context: Context) {
             ExportedArtifact(
                 file = outFile,
                 mimeType = "image/png",
-                summary = "Saved PNG Card (${outFile.length() / 1024} KB)",
+                summary = context.getString(R.string.export_saved_png_format, outFile.length() / 1024),
             )
         }
     }
@@ -85,7 +91,7 @@ class CareSheetExporter(private val context: Context) {
             ExportedArtifact(
                 file = outFile,
                 mimeType = "application/json",
-                summary = "Exported JSON backup (${outFile.length()} bytes)",
+                summary = context.getString(R.string.export_saved_json_format, outFile.length()),
             )
         }
     }
@@ -136,7 +142,7 @@ class CareSheetExporter(private val context: Context) {
                     color = Color.parseColor("#17221B")
                     textSize = 11f * scale
                 }
-            canvas.drawText("Note: ${sheet.ownerNote.take(88)}", 34f * scale, y + 4f * scale, notePaint)
+            canvas.drawText("${sheet.noteLabel}: ${sheet.ownerNote.take(88)}", 34f * scale, y + 4f * scale, notePaint)
             y += 38f * scale
         }
 
@@ -185,7 +191,7 @@ class CareSheetExporter(private val context: Context) {
                 canvas.drawText("${item.nickname} (${item.botanicalName})", 32f * scale, y, plantPaint)
                 y += 14f * scale
                 canvas.drawText(
-                    "Water: ${item.waterInstruction} · ${item.soilCheckRule}",
+                    "${sheet.waterLabel}: ${item.waterInstruction} · ${item.soilCheckRule}",
                     32f * scale,
                     y,
                     detailPaint,
@@ -194,7 +200,7 @@ class CareSheetExporter(private val context: Context) {
                 val extra =
                     buildString {
                         append(item.petSafetyBadge)
-                        item.mistInstruction?.let { append(" · Mist: $it") }
+                        item.mistInstruction?.let { append(" · ${sheet.mistLabel}: $it") }
                     }
                 canvas.drawText(extra, 32f * scale, y, detailPaint)
                 y += 18f * scale

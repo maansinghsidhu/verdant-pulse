@@ -12,6 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
@@ -40,28 +41,60 @@ class LocalizationTest {
 
     @Test
     fun arabicLocaleEnablesRtlLayoutDirectionAndLoadsTranslatedStrings() {
-        val enContext = AppLocaleManager.createLocalizedContext(appContext, "en")
-        val arContext = AppLocaleManager.createLocalizedContext(appContext, "ar")
+        val previousDefault = Locale.getDefault()
+        try {
+            val enContext = AppLocaleManager.createLocalizedContext(appContext, "en")
+            val arContext = AppLocaleManager.createLocalizedContext(appContext, "ar")
 
-        assertEquals(View.LAYOUT_DIRECTION_RTL, arContext.resources.configuration.layoutDirection)
-        val enSettings = enContext.getString(R.string.nav_settings)
-        val arSettings = arContext.getString(R.string.nav_settings)
-        assertTrue(arSettings.isNotBlank())
-        assertNotEquals(enSettings, arSettings)
+            assertEquals(View.LAYOUT_DIRECTION_RTL, arContext.resources.configuration.layoutDirection)
+            val enSettings = enContext.getString(R.string.nav_settings)
+            val arSettings = arContext.getString(R.string.nav_settings)
+            assertTrue(arSettings.isNotBlank())
+            assertNotEquals(enSettings, arSettings)
+        } finally {
+            Locale.setDefault(previousDefault)
+        }
     }
 
     @Test
     fun allTwelveTargetLocalesResolveCoreStringsWithoutFormatErrors() {
-        val enSettings = AppLocaleManager.createLocalizedContext(appContext, "en").getString(R.string.nav_settings)
-        for (locale in AppLocaleManager.supportedLocales.filter { it.languageTag != "en" }) {
-            val localized = AppLocaleManager.createLocalizedContext(appContext, locale.languageTag)
-            val appName = localized.getString(R.string.app_name)
-            val settingsTitle = localized.getString(R.string.nav_settings)
-            val langTitle = localized.getString(R.string.settings_language_title)
-            assertFalse("Blank app_name for ${locale.languageTag}", appName.isBlank())
-            assertFalse("Blank nav_settings for ${locale.languageTag}", settingsTitle.isBlank())
-            assertFalse("Blank settings_language_title for ${locale.languageTag}", langTitle.isBlank())
-            assertNotEquals("Untranslated nav_settings for ${locale.languageTag}", enSettings, settingsTitle)
+        val previousDefault = Locale.getDefault()
+        try {
+            val enContext = AppLocaleManager.createLocalizedContext(appContext, "en")
+            val enSettings = enContext.getString(R.string.nav_settings)
+            val enStarterPlant = enContext.getString(R.string.starter_plant_monstera)
+            for (locale in AppLocaleManager.supportedLocales.filter { it.languageTag != "en" }) {
+                val localized = AppLocaleManager.createLocalizedContext(appContext, locale.languageTag)
+                val appName = localized.getString(R.string.app_name)
+                val settingsTitle = localized.getString(R.string.nav_settings)
+                val langTitle = localized.getString(R.string.settings_language_title)
+                val wateredBanner = localized.getString(R.string.care_banner_watered, "Monstera")
+                val pdfSummary = localized.getString(R.string.export_saved_pdf_format, 24L, 4)
+                val expectedSize = String.format(Locale.forLanguageTag(locale.languageTag), "%d", 24L)
+                val expectedRooms = String.format(Locale.forLanguageTag(locale.languageTag), "%d", 4)
+                val starterPlant = localized.getString(R.string.starter_plant_monstera)
+                val starterRoom = localized.getString(R.string.starter_room_sunroom)
+                assertFalse("Blank app_name for ${locale.languageTag}", appName.isBlank())
+                assertFalse("Blank nav_settings for ${locale.languageTag}", settingsTitle.isBlank())
+                assertFalse("Blank settings_language_title for ${locale.languageTag}", langTitle.isBlank())
+                assertTrue(
+                    "Missing plant arg in care_banner_watered for ${locale.languageTag}",
+                    wateredBanner.contains("Monstera"),
+                )
+                assertTrue(
+                    "Missing size or rooms in export_saved_pdf_format for ${locale.languageTag}: $pdfSummary",
+                    pdfSummary.contains(expectedSize) && pdfSummary.contains(expectedRooms),
+                )
+                assertNotEquals("Untranslated nav_settings for ${locale.languageTag}", enSettings, settingsTitle)
+                assertNotEquals(
+                    "Untranslated starter_plant_monstera for ${locale.languageTag}",
+                    enStarterPlant,
+                    starterPlant,
+                )
+                assertFalse("Blank starter_room_sunroom for ${locale.languageTag}", starterRoom.isBlank())
+            }
+        } finally {
+            Locale.setDefault(previousDefault)
         }
     }
 }

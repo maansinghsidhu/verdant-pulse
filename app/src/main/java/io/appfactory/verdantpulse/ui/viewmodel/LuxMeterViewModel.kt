@@ -3,6 +3,7 @@ package io.appfactory.verdantpulse.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.verdantpulse.AppContainer
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.prefs.LightUnit
 import io.appfactory.verdantpulse.domain.engine.LuxMeterEngine
 import io.appfactory.verdantpulse.domain.engine.LuxMeterSampleAccumulator
@@ -16,6 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -40,6 +43,7 @@ data class LuxMeterUiState(
 )
 
 class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
+    private val appContext = container.appContext
     private val accumulator = LuxMeterSampleAccumulator(windowSize = 5)
     private val feedback = MutableStateFlow<String?>(null)
     private val simulatedPreset = MutableStateFlow<Float?>(null)
@@ -53,14 +57,25 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
             Triple(plants, species, rooms)
         }
 
+    private val calibrationFlow =
+        container.userPreferencesRepository.preferences
+            .map { it.luxCalibrationFactor }
+            .distinctUntilChanged()
+
+    // Only sensor readings and calibration changes feed the rolling accumulator;
+    // UI feedback/room/plant emissions must never re-record stale readings.
+    private val smoothedReadingFlow =
+        combine(container.luxSensorSource.readings, calibrationFlow) { reading, calibration ->
+            accumulator.record(reading.rawLux, calibration) to reading
+        }
+
     val uiState: StateFlow<LuxMeterUiState> =
         combine(
-            container.luxSensorSource.readings,
+            smoothedReadingFlow,
             container.userPreferencesRepository.preferences,
             contextDataFlow,
             combine(feedback, simulatedPreset) { msg, preset -> msg to preset },
-        ) { reading, prefs, (plants, species, rooms), (message, preset) ->
-            val snapshot = accumulator.record(reading.rawLux, prefs.luxCalibrationFactor)
+        ) { (snapshot, reading), prefs, (plants, species, rooms), (message, preset) ->
             val ownedMatches =
                 plants.map { plant ->
                     OwnedPlantLightMatch(
@@ -98,9 +113,14 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
     fun setSimulatedLux(lux: Float?) {
         accumulator.reset()
         val safeLux = lux?.takeIf { it.isFinite() && it >= 0f }
-        simulatedPreset.value = safeLux
         container.luxSensorSource.setSimulatedLux(safeLux)
-        feedback.value = if (safeLux == null) "Live sensor mode active" else "Simulated ${safeLux.roundToInt()} lux"
+        simulatedPreset.value = safeLux
+        feedback.value =
+            if (safeLux == null) {
+                appContext.getString(R.string.lux_feedback_live)
+            } else {
+                appContext.getString(R.string.lux_feedback_simulated, safeLux.roundToInt())
+            }
     }
 
     fun setCalibrationFactor(factor: Float) {
@@ -110,7 +130,7 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
-                feedback.value = "Unable to save calibration setting."
+                feedback.value = appContext.getString(R.string.lux_error_calibration)
             }
         }
     }
@@ -121,11 +141,12 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 container.roomRepository.updateRoomLux(roomId, currentLux)
-                feedback.value = "Saved ${currentLux.roundToInt()} lux to $roomName"
+                feedback.value =
+                    appContext.getString(R.string.lux_feedback_saved_room, currentLux.roundToInt(), roomName)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
-                feedback.value = "Unable to save reading to $roomName."
+                feedback.value = appContext.getString(R.string.lux_error_save_room, roomName)
             }
         }
     }

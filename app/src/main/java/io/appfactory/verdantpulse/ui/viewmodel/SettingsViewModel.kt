@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.verdantpulse.AppContainer
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.export.ExportedArtifact
 import io.appfactory.verdantpulse.data.prefs.LightUnit
 import io.appfactory.verdantpulse.data.prefs.ThemeMode
@@ -53,6 +54,7 @@ private data class SettingsMetaState(
 )
 
 class SettingsViewModel(private val container: AppContainer) : ViewModel() {
+    private val appContext = container.appContext
     private val meta = MutableStateFlow(SettingsMetaState())
 
     private val platformBundle =
@@ -98,74 +100,85 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         )
 
     fun setProPreviewEnabled(enabled: Boolean) {
-        launchMutation("Unable to update Pro Preview.") {
+        launchMutation(appContext.getString(R.string.settings_error_pro_preview)) {
             val target = if (enabled) AppTier.PRO else AppTier.FREE
             container.entitlementRepository.setPreviewTier(target)
             meta.value =
                 meta.value.copy(
-                    status = if (enabled) "Pro Preview enabled" else "Switched to Free plan",
+                    status =
+                    appContext.getString(
+                        if (enabled) R.string.settings_status_pro_enabled else R.string.settings_status_pro_disabled,
+                    ),
                 )
         }
     }
 
     fun restorePurchases() {
-        launchMutation("Unable to refresh purchases.") {
+        launchMutation(appContext.getString(R.string.settings_error_purchases)) {
             container.entitlementRepository.refreshEntitlements()
             val activeTier = container.entitlementRepository.tier.value
             val message =
                 if (activeTier == AppTier.PRO) {
-                    "Pro Conservatory access is active."
+                    appContext.getString(R.string.settings_status_pro_active)
                 } else if (container.entitlementRepository.isBillingLive) {
-                    "No active Play Store Pro purchases were found for this account."
+                    appContext.getString(R.string.settings_status_no_purchases)
                 } else {
-                    "Store purchases will restore automatically once Google Play Billing is active."
+                    appContext.getString(R.string.settings_status_billing_inactive)
                 }
             meta.value = meta.value.copy(status = message)
         }
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        launchMutation("Unable to save theme setting.") {
+        launchMutation(appContext.getString(R.string.settings_error_theme)) {
             container.userPreferencesRepository.setThemeMode(mode)
         }
     }
 
     fun setDynamicColor(enabled: Boolean) {
-        launchMutation("Unable to save dynamic color setting.") {
+        launchMutation(appContext.getString(R.string.settings_error_dynamic_color)) {
             container.userPreferencesRepository.setDynamicColorEnabled(enabled)
         }
     }
 
     fun setSouthernHemisphere(enabled: Boolean) {
-        launchMutation("Unable to save hemisphere setting.") {
+        launchMutation(appContext.getString(R.string.settings_error_hemisphere)) {
             container.userPreferencesRepository.setSouthernHemisphere(enabled)
         }
     }
 
     fun setSeasonOverride(season: Season?) {
-        launchMutation("Unable to save season setting.") {
+        launchMutation(appContext.getString(R.string.settings_error_season)) {
             container.userPreferencesRepository.setSeasonOverride(season)
             meta.value =
                 meta.value.copy(
-                    status = season?.let { "Season override: ${it.label}" } ?: "Season set to Auto",
+                    status =
+                    if (season != null) {
+                        appContext.getString(
+                            R.string.settings_status_season_override,
+                            appContext.getString(season.labelRes),
+                        )
+                    } else {
+                        appContext.getString(R.string.settings_status_season_auto)
+                    },
                 )
         }
     }
 
     fun setPreferredLightUnit(unit: LightUnit) {
-        launchMutation("Unable to save light unit setting.") {
+        launchMutation(appContext.getString(R.string.settings_error_light_unit)) {
             container.userPreferencesRepository.setPreferredLightUnit(unit)
         }
     }
 
     fun setHapticsEnabled(enabled: Boolean) {
-        launchMutation("Unable to save haptics setting.") {
+        launchMutation(appContext.getString(R.string.settings_error_haptics)) {
             container.userPreferencesRepository.setHapticsEnabled(enabled)
         }
     }
 
     fun exportBackupJson() {
-        launchMutation("Unable to export backup JSON.") {
+        launchMutation(appContext.getString(R.string.settings_error_export_json)) {
             val json = container.backupRepository.exportBackupJson()
             container.careSheetExporter
                 .exportJsonBackupFile(json)
@@ -180,41 +193,46 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     meta.value =
                         meta.value.copy(
                             lastJson = json,
-                            status = "Prepared JSON backup (${json.length} chars)",
+                            status = appContext.getString(R.string.settings_status_prepared_json, json.length),
                         )
                 }
         }
     }
 
     fun restoreBackupJson(rawJson: String) {
-        launchMutation("Restore failed: please paste a valid VerdantPulse JSON backup.") {
+        launchMutation(appContext.getString(R.string.settings_error_restore_json)) {
             container.backupRepository
                 .restoreBackupJson(rawJson, replaceExisting = true)
                 .onSuccess { backup ->
                     meta.value =
                         meta.value.copy(
-                            status = "Restored ${backup.plants.size} plants & ${backup.rooms.size} rooms",
+                            status =
+                            appContext.getString(
+                                R.string.settings_status_restored_backup,
+                                backup.plants.size,
+                                backup.rooms.size,
+                            ),
                         )
                 }.onFailure {
                     meta.value =
                         meta.value.copy(
-                            status = "Restore failed: please paste a valid VerdantPulse JSON backup.",
+                            status = appContext.getString(R.string.settings_error_restore_json),
                         )
                 }
         }
     }
 
     fun clearExportCache() {
-        launchMutation("Unable to clear export cache.") {
+        launchMutation(appContext.getString(R.string.settings_error_clear_cache)) {
             val removed = container.careSheetExporter.clearExportCache()
             meta.value =
                 meta.value.copy(
                     lastArtifact = null,
                     status =
                     if (removed == 0) {
-                        "Export cache is already clean."
+                        appContext.getString(R.string.settings_status_cache_clean)
                     } else {
-                        "Cleared $removed cached export file(s)."
+                        appContext.getString(R.string.settings_status_cache_cleared, removed)
                     },
                 )
         }
@@ -229,14 +247,14 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     meta.value =
                         meta.value.copy(
                             authBusy = false,
-                            status = "Signed in as ${signedIn.displayName}",
+                            status = appContext.getString(R.string.settings_status_signed_in, signedIn.displayName),
                         )
                     onSuccess?.invoke()
                 }.onFailure { err ->
                     meta.value =
                         meta.value.copy(
                             authBusy = false,
-                            authError = err.message ?: "Google sign-in couldn't complete.",
+                            authError = err.message ?: appContext.getString(R.string.settings_error_google_signin),
                         )
                 }
         }
@@ -251,14 +269,15 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     meta.value =
                         meta.value.copy(
                             authBusy = false,
-                            status = "Welcome back, ${signedIn.displayName}",
+                            status =
+                            appContext.getString(R.string.settings_status_welcome_back, signedIn.displayName),
                         )
                     onSuccess?.invoke()
                 }.onFailure { err ->
                     meta.value =
                         meta.value.copy(
                             authBusy = false,
-                            authError = err.message ?: "Sign-in failed. Please try again.",
+                            authError = err.message ?: appContext.getString(R.string.settings_error_email_signin),
                         )
                 }
         }
@@ -273,14 +292,15 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     meta.value =
                         meta.value.copy(
                             authBusy = false,
-                            status = "Created account for ${signedIn.displayName}",
+                            status =
+                            appContext.getString(R.string.settings_status_account_created, signedIn.displayName),
                         )
                     onSuccess?.invoke()
                 }.onFailure { err ->
                     meta.value =
                         meta.value.copy(
                             authBusy = false,
-                            authError = err.message ?: "Couldn't create account.",
+                            authError = err.message ?: appContext.getString(R.string.settings_error_create_account),
                         )
                 }
         }
@@ -295,13 +315,13 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     meta.value =
                         meta.value.copy(
                             authBusy = false,
-                            resetMessage = "Password reset email sent to ${email.trim()}.",
+                            resetMessage = appContext.getString(R.string.settings_status_reset_sent, email.trim()),
                         )
                 }.onFailure { err ->
                     meta.value =
                         meta.value.copy(
                             authBusy = false,
-                            authError = err.message ?: "Couldn't send password reset email.",
+                            authError = err.message ?: appContext.getString(R.string.settings_error_reset),
                         )
                 }
         }
@@ -313,21 +333,27 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             container.cloudSyncRepository
                 .syncNow(account.uid, account.isPreviewSession)
                 .onSuccess { syncState ->
-                    meta.value = meta.value.copy(status = syncState.message ?: "Cloud sync complete")
+                    meta.value =
+                        meta.value.copy(
+                            status = syncState.message ?: appContext.getString(R.string.settings_status_sync_complete),
+                        )
                 }.onFailure { err ->
-                    meta.value = meta.value.copy(status = err.message ?: "Cloud sync failed")
+                    meta.value =
+                        meta.value.copy(
+                            status = err.message ?: appContext.getString(R.string.settings_error_sync_failed),
+                        )
                 }
         }
     }
 
     fun signOut() {
-        launchMutation("Unable to sign out right now.") {
+        launchMutation(appContext.getString(R.string.settings_error_signout)) {
             container.accountAuthRepository.signOut()
             container.cloudSyncRepository.clearLocalSyncMetadata()
             meta.value =
                 meta.value.copy(
                     pendingReauth = null,
-                    status = "Signed out. Local conservatory data stays safe on this device.",
+                    status = appContext.getString(R.string.settings_status_signed_out),
                 )
         }
     }
@@ -345,7 +371,11 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
-                meta.value = meta.value.copy(deleteBusy = false, status = "Unable to delete cloud account right now.")
+                meta.value =
+                    meta.value.copy(
+                        deleteBusy = false,
+                        status = appContext.getString(R.string.settings_error_delete_account),
+                    )
             }
         }
     }
@@ -359,7 +389,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     meta.value =
                         meta.value.copy(
                             deleteBusy = false,
-                            authError = reauth.exceptionOrNull()?.message ?: "Google verification failed.",
+                            authError =
+                            reauth.exceptionOrNull()?.message
+                                ?: appContext.getString(R.string.settings_error_reauth_google),
                         )
                 } else {
                     val account = container.accountAuthRepository.accountState.value as? AccountState.SignedIn
@@ -375,7 +407,11 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
-                meta.value = meta.value.copy(deleteBusy = false, authError = "Google verification failed.")
+                meta.value =
+                    meta.value.copy(
+                        deleteBusy = false,
+                        authError = appContext.getString(R.string.settings_error_reauth_google),
+                    )
             }
         }
     }
@@ -389,7 +425,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     meta.value =
                         meta.value.copy(
                             deleteBusy = false,
-                            authError = reauth.exceptionOrNull()?.message ?: "Password verification failed.",
+                            authError =
+                            reauth.exceptionOrNull()?.message
+                                ?: appContext.getString(R.string.settings_error_reauth_password),
                         )
                 } else {
                     val account = container.accountAuthRepository.accountState.value as? AccountState.SignedIn
@@ -405,7 +443,11 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
-                meta.value = meta.value.copy(deleteBusy = false, authError = "Password verification failed.")
+                meta.value =
+                    meta.value.copy(
+                        deleteBusy = false,
+                        authError = appContext.getString(R.string.settings_error_reauth_password),
+                    )
             }
         }
     }
@@ -419,7 +461,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                         deleteBusy = false,
                         pendingReauth = null,
                         authError = null,
-                        status = "Cloud account deleted. Returned to offline mode.",
+                        status = appContext.getString(R.string.settings_status_account_deleted),
                     )
             }
             is DeleteAccountResult.RequiresRecentLogin -> {

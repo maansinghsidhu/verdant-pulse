@@ -3,6 +3,7 @@ package io.appfactory.verdantpulse.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.verdantpulse.AppContainer
+import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.data.export.ExportedArtifact
 import io.appfactory.verdantpulse.data.repository.AddMilestoneRequest
 import io.appfactory.verdantpulse.data.repository.CreatePropagationRequest
@@ -10,6 +11,7 @@ import io.appfactory.verdantpulse.data.repository.PropagationWithProgress
 import io.appfactory.verdantpulse.data.repository.RepotPlantRequest
 import io.appfactory.verdantpulse.data.repository.UpsertRoomRequest
 import io.appfactory.verdantpulse.domain.engine.CareSheetBuilder
+import io.appfactory.verdantpulse.domain.engine.CareSheetLabels
 import io.appfactory.verdantpulse.domain.engine.CareSheetRequest
 import io.appfactory.verdantpulse.domain.engine.EvapotranspirationCalculator
 import io.appfactory.verdantpulse.domain.engine.FertilizerAndRepotPlanner
@@ -53,9 +55,37 @@ data class ProStudioUiState(
 )
 
 class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
-    private val draft = MutableStateFlow(CareSheetDraft())
+    private val appContext = container.appContext
+    private val draft =
+        MutableStateFlow(
+            CareSheetDraft(
+                title = appContext.getString(R.string.studio_default_sitter_title),
+                dateRange = appContext.getString(R.string.studio_default_sitter_dates),
+                ownerNote = appContext.getString(R.string.studio_default_sitter_note),
+            ),
+        )
     private val lastArtifact = MutableStateFlow<ExportedArtifact?>(null)
     private val feedback = MutableStateFlow<String?>(null)
+
+    private val careSheetLabels: CareSheetLabels
+        get() = CareSheetLabels(
+            defaultTitle = appContext.getString(R.string.studio_default_sitter_title),
+            generatedDayFormat = { day -> appContext.getString(R.string.caresheet_generated_day, day) },
+            datesLabel = appContext.getString(R.string.caresheet_label_dates),
+            ownerNoteLabel = appContext.getString(R.string.caresheet_label_owner_note),
+            warningFormat = { count -> appContext.getString(R.string.caresheet_label_warning, count) },
+            waterLabel = appContext.getString(R.string.caresheet_label_water),
+            mistLabel = appContext.getString(R.string.caresheet_label_mist),
+            noteLabel = appContext.getString(R.string.caresheet_label_note),
+            petSafe = appContext.getString(R.string.caresheet_pet_safe),
+            petCaution = appContext.getString(R.string.caresheet_pet_caution),
+            waterEveryFormat = { days -> appContext.getString(R.string.caresheet_water_every, days) },
+            waterNowFormat = { days -> appContext.getString(R.string.caresheet_water_now, days) },
+            waterTomorrowFormat = { days -> appContext.getString(R.string.caresheet_water_tomorrow, days) },
+            waterInDaysFormat = { due, days -> appContext.getString(R.string.caresheet_water_in_days, due, days) },
+            mistTodayFormat = { days -> appContext.getString(R.string.caresheet_mist_today, days) },
+            mistEveryFormat = { days -> appContext.getString(R.string.caresheet_mist_every, days) },
+        )
 
     private val repoBundleFlow =
         combine(
@@ -106,6 +136,7 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
                         plants = repo.plants,
                         cadenceByPlantId = cadenceMap,
                         todayEpochDay = today,
+                        labels = careSheetLabels,
                     ),
                 )
 
@@ -128,55 +159,57 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
         )
 
     fun unlockProPreview() {
-        launchMutation("Unable to unlock Pro Preview.") {
+        launchMutation(appContext.getString(R.string.studio_error_pro_unlock)) {
             container.entitlementRepository.setPreviewTier(AppTier.PRO)
-            feedback.value = "Pro Preview unlocked locally"
+            feedback.value = appContext.getString(R.string.studio_feedback_pro_unlocked)
         }
     }
 
     fun createPropagation(request: CreatePropagationRequest) {
-        launchMutation("Unable to start cutting project.") {
+        launchMutation(appContext.getString(R.string.studio_error_prop_start)) {
             val created = container.propagationRepository.createProject(request)
-            feedback.value = "Started ${created.title}"
+            feedback.value = appContext.getString(R.string.studio_feedback_prop_started, created.title)
         }
     }
 
     fun addMilestone(request: AddMilestoneRequest) {
-        launchMutation("Unable to log propagation milestone.") {
+        launchMutation(appContext.getString(R.string.studio_error_milestone)) {
             container.propagationRepository.addMilestone(request)
-            feedback.value = "Logged ${request.stage.label} (${request.rootLengthMm} mm)"
+            val stageLabel = appContext.getString(request.stage.labelRes)
+            feedback.value =
+                appContext.getString(R.string.studio_feedback_milestone_logged, stageLabel, request.rootLengthMm)
         }
     }
 
     fun markFertilized(plantId: String, plantName: String) {
-        launchMutation("Unable to log feeding for $plantName.") {
+        launchMutation(appContext.getString(R.string.studio_error_fed, plantName)) {
             container.careActionRepository.markFertilized(plantId)
-            feedback.value = "Logged NPK feeding for $plantName"
+            feedback.value = appContext.getString(R.string.studio_feedback_fed, plantName)
         }
     }
 
     fun markRepotted(plantId: String, plantName: String) {
-        launchMutation("Unable to log repot for $plantName.") {
+        launchMutation(appContext.getString(R.string.studio_error_repotted, plantName)) {
             container.careActionRepository.markRepotted(RepotPlantRequest(plantId = plantId))
-            feedback.value = "Logged repot for $plantName"
+            feedback.value = appContext.getString(R.string.studio_feedback_repotted, plantName)
         }
     }
 
     fun relocatePlantToRoom(plantId: String, targetRoom: RoomMicroclimate) {
-        launchMutation("Unable to move plant to ${targetRoom.name}.") {
+        launchMutation(appContext.getString(R.string.studio_error_moved, targetRoom.name)) {
             val plant =
                 uiState.value.nutrientItems.firstOrNull { it.plant.id == plantId }?.plant ?: return@launchMutation
             container.conservatoryRepository.updatePlant(
                 plant.copy(roomId = targetRoom.id, roomName = targetRoom.name),
             )
-            feedback.value = "Moved ${plant.nickname} to ${targetRoom.name}"
+            feedback.value = appContext.getString(R.string.studio_feedback_moved, plant.nickname, targetRoom.name)
         }
     }
 
     fun upsertRoom(request: UpsertRoomRequest) {
-        launchMutation("Unable to save room ${request.name}.") {
+        launchMutation(appContext.getString(R.string.studio_error_room_save, request.name)) {
             val room = container.roomRepository.upsertRoom(request)
-            feedback.value = "Saved room ${room.name}"
+            feedback.value = appContext.getString(R.string.studio_feedback_room_saved, room.name)
         }
     }
 
@@ -186,7 +219,7 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
 
     fun exportCareSheet(asPdf: Boolean) {
         val sheet = uiState.value.careSheetPreview ?: return
-        launchMutation("Export failed: unable to save care sheet file.") {
+        launchMutation(appContext.getString(R.string.studio_error_export)) {
             val result =
                 if (asPdf) {
                     container.careSheetExporter.exportCareSheetPdf(sheet)
@@ -198,7 +231,7 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
                     lastArtifact.value = artifact
                     feedback.value = artifact.summary
                 }.onFailure {
-                    feedback.value = "Export failed: unable to save care sheet file."
+                    feedback.value = appContext.getString(R.string.studio_error_export)
                 }
         }
     }

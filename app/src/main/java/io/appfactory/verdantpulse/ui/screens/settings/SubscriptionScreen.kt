@@ -73,7 +73,7 @@ fun SubscriptionScreen(
                     Text(stringResource(R.string.sub_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack, modifier = Modifier.testTag("btn_sub_back")) {
                         Icon(
                             Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
@@ -403,7 +403,7 @@ private fun SubscriptionActionsCard(
                         else ->
                             stringResource(R.string.sub_cta_preview_format, selectedTitle, selectedPrice)
                     },
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -422,14 +422,14 @@ private fun SubscriptionActionsCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (!DistributionInfo.IS_FOSS) {
-                TextButton(onClick = onManageSubscriptions) {
+                TextButton(onClick = onManageSubscriptions, modifier = Modifier.testTag("btn_sub_manage")) {
                     Text(stringResource(R.string.sub_manage_subscription))
                 }
             }
-            TextButton(onClick = onOpenTerms) {
+            TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("btn_sub_terms")) {
                 Text(stringResource(R.string.sub_terms))
             }
-            TextButton(onClick = onOpenPrivacy) {
+            TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("btn_sub_privacy")) {
                 Text(stringResource(R.string.sub_privacy))
             }
         }

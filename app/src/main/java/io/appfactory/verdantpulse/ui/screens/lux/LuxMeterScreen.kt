@@ -1,8 +1,9 @@
 package io.appfactory.verdantpulse.ui.screens.lux
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.appfactory.verdantpulse.R
 import io.appfactory.verdantpulse.domain.model.PlantLightFit
+import io.appfactory.verdantpulse.ui.components.BotanicalTextLocalizer
 import io.appfactory.verdantpulse.ui.components.HerbariumCard
 import io.appfactory.verdantpulse.ui.components.LuxMeterDial
 import io.appfactory.verdantpulse.ui.viewmodel.LuxMeterUiState
@@ -112,22 +113,28 @@ private fun LuxDialSummaryCard(uiState: LuxMeterUiState) {
         val safeMaxLux = if (uiState.maxLux.isFinite() && uiState.maxLux >= 0f) uiState.maxLux.roundToInt() else 0
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.lux_min_format, safeMinLux),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
             )
             Text(
                 text = stringResource(R.string.lux_range_format, uiState.zone.footCandleRangeLabel),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
             )
             Text(
                 text = stringResource(R.string.lux_peak_format, safeMaxLux),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
             )
         }
     }
@@ -135,6 +142,7 @@ private fun LuxDialSummaryCard(uiState: LuxMeterUiState) {
 
 @Composable
 private fun OwnedPlantLightMatchCard(match: OwnedPlantLightMatch) {
+    val displayName = BotanicalTextLocalizer.plantNickname(match.plant.id, match.plant.nickname)
     HerbariumCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -142,7 +150,7 @@ private fun OwnedPlantLightMatchCard(match: OwnedPlantLightMatch) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(match.plant.nickname, style = MaterialTheme.typography.titleMedium)
+                Text(displayName, style = MaterialTheme.typography.titleMedium)
                 Text(
                     text =
                     stringResource(
@@ -167,41 +175,15 @@ private fun LuxControlCard(
 ) {
     HerbariumCard {
         Text(stringResource(R.string.lux_controls_title), style = MaterialTheme.typography.titleMedium)
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(
-                selected = !uiState.isSimulated,
-                onClick = { onSimulateLux(null) },
-                label = { Text(stringResource(R.string.lux_preset_live), maxLines = 1) },
-                modifier = Modifier.testTag("sim_lux_live"),
-            )
-            FilterChip(
-                selected = uiState.isSimulated && uiState.simulatedPresetLux == 480f,
-                onClick = { onSimulateLux(480f) },
-                label = { Text(stringResource(R.string.lux_preset_low), maxLines = 1) },
-                modifier = Modifier.testTag("sim_lux_low"),
-            )
-            FilterChip(
-                selected = uiState.isSimulated && uiState.simulatedPresetLux == 1_950f,
-                onClick = { onSimulateLux(1_950f) },
-                label = { Text(stringResource(R.string.lux_preset_medium), maxLines = 1) },
-                modifier = Modifier.testTag("sim_lux_medium"),
-            )
-            FilterChip(
-                selected = uiState.isSimulated && uiState.simulatedPresetLux == 4_520f,
-                onClick = { onSimulateLux(4_520f) },
-                label = { Text(stringResource(R.string.lux_preset_bright), maxLines = 1) },
-                modifier = Modifier.testTag("sim_lux_bright"),
-            )
-            FilterChip(
-                selected = uiState.isSimulated && uiState.simulatedPresetLux == 11_840f,
-                onClick = { onSimulateLux(11_840f) },
-                label = { Text(stringResource(R.string.lux_preset_direct), maxLines = 1) },
-                modifier = Modifier.testTag("sim_lux_direct"),
+        uiState.feedbackMessage?.let { msg ->
+            Text(
+                text = msg,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("lux_feedback_message"),
             )
         }
+        LuxPresetChipsRow(uiState = uiState, onSimulateLux = onSimulateLux)
 
         val safeCalibration =
             if (uiState.calibrationFactor.isFinite()) uiState.calibrationFactor.coerceIn(0.5f, 2.0f) else 1.0f
@@ -216,30 +198,74 @@ private fun LuxControlCard(
             value = safeCalibration,
             onValueChange = onCalibrationChange,
             valueRange = 0.5f..2.0f,
-            modifier = Modifier.semantics { contentDescription = calibrationSliderCd },
+            modifier =
+            Modifier
+                .semantics { contentDescription = calibrationSliderCd }
+                .testTag("slider_lux_calibration"),
         )
 
-        if (uiState.rooms.isNotEmpty()) {
-            Text(stringResource(R.string.lux_save_to_room_label), style = MaterialTheme.typography.labelMedium)
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                uiState.rooms.forEach { room ->
-                    AssistChip(
-                        onClick = { onSaveToRoom(room.id, room.name) },
-                        label = { Text(room.name) },
-                        modifier = Modifier.testTag("btn_save_lux_${room.id}"),
-                    )
-                }
-            }
-        }
+        LuxSaveToRoomRow(rooms = uiState.rooms, onSaveToRoom = onSaveToRoom)
+    }
+}
 
-        uiState.feedbackMessage?.let { msg ->
-            Text(
-                text = msg,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LuxPresetChipsRow(uiState: LuxMeterUiState, onSimulateLux: (Float?) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        FilterChip(
+            selected = !uiState.isSimulated,
+            onClick = { onSimulateLux(null) },
+            label = { Text(stringResource(R.string.lux_preset_live), maxLines = 1) },
+            modifier = Modifier.testTag("sim_lux_live"),
+        )
+        FilterChip(
+            selected = uiState.isSimulated && uiState.simulatedPresetLux == 480f,
+            onClick = { onSimulateLux(480f) },
+            label = { Text(stringResource(R.string.lux_preset_low), maxLines = 1) },
+            modifier = Modifier.testTag("sim_lux_low"),
+        )
+        FilterChip(
+            selected = uiState.isSimulated && uiState.simulatedPresetLux == 1_950f,
+            onClick = { onSimulateLux(1_950f) },
+            label = { Text(stringResource(R.string.lux_preset_medium), maxLines = 1) },
+            modifier = Modifier.testTag("sim_lux_medium"),
+        )
+        FilterChip(
+            selected = uiState.isSimulated && uiState.simulatedPresetLux == 4_520f,
+            onClick = { onSimulateLux(4_520f) },
+            label = { Text(stringResource(R.string.lux_preset_bright), maxLines = 1) },
+            modifier = Modifier.testTag("sim_lux_bright"),
+        )
+        FilterChip(
+            selected = uiState.isSimulated && uiState.simulatedPresetLux == 11_840f,
+            onClick = { onSimulateLux(11_840f) },
+            label = { Text(stringResource(R.string.lux_preset_direct), maxLines = 1) },
+            modifier = Modifier.testTag("sim_lux_direct"),
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LuxSaveToRoomRow(
+    rooms: List<io.appfactory.verdantpulse.domain.model.RoomMicroclimate>,
+    onSaveToRoom: (String, String) -> Unit,
+) {
+    if (rooms.isEmpty()) return
+    Text(stringResource(R.string.lux_save_to_room_label), style = MaterialTheme.typography.labelMedium)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        rooms.forEach { room ->
+            val displayRoom = BotanicalTextLocalizer.roomName(room.id, room.name)
+            AssistChip(
+                onClick = { onSaveToRoom(room.id, displayRoom) },
+                label = { Text(displayRoom) },
+                modifier = Modifier.testTag("btn_save_lux_${room.id}"),
             )
         }
     }

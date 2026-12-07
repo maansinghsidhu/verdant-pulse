@@ -7,13 +7,16 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import io.appfactory.verdantpulse.domain.engine.LuxSensorReading
 import io.appfactory.verdantpulse.domain.engine.LuxSensorSource
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * Ambient light sensor source backed by Android `Sensor.TYPE_LIGHT`.
@@ -58,15 +61,28 @@ class AndroidLuxSensorSource(context: Context) : LuxSensorSource {
             }
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override val readings: Flow<LuxSensorReading> =
-        combine(hardwareOrFallbackFlow, simulatedLux) { liveLux, overrideLux ->
-            val effectiveLux = overrideLux ?: liveLux
-            LuxSensorReading(
-                rawLux = effectiveLux.coerceAtLeast(0f),
-                isSimulated = overrideLux != null || !hasHardwareSensor,
-                hasHardwareSensor = hasHardwareSensor,
-                timestampMillis = System.currentTimeMillis(),
-            )
+        simulatedLux.flatMapLatest { overrideLux ->
+            if (overrideLux != null) {
+                flowOf(
+                    LuxSensorReading(
+                        rawLux = overrideLux.coerceAtLeast(0f),
+                        isSimulated = true,
+                        hasHardwareSensor = hasHardwareSensor,
+                        timestampMillis = System.currentTimeMillis(),
+                    ),
+                )
+            } else {
+                hardwareOrFallbackFlow.map { liveLux ->
+                    LuxSensorReading(
+                        rawLux = liveLux.coerceAtLeast(0f),
+                        isSimulated = !hasHardwareSensor,
+                        hasHardwareSensor = hasHardwareSensor,
+                        timestampMillis = System.currentTimeMillis(),
+                    )
+                }
+            }
         }
 
     override fun setSimulatedLux(lux: Float?) {
