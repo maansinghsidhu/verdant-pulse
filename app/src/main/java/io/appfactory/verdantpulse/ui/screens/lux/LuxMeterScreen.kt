@@ -175,6 +175,14 @@ private fun LuxControlCard(
 ) {
     HerbariumCard {
         Text(stringResource(R.string.lux_controls_title), style = MaterialTheme.typography.titleMedium)
+        uiState.feedbackMessage?.let { msg ->
+            Text(
+                text = msg,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("lux_feedback_message"),
+            )
+        }
         LuxPresetChipsRow(uiState = uiState, onSimulateLux = onSimulateLux)
 
         val safeCalibration =
@@ -197,14 +205,6 @@ private fun LuxControlCard(
         )
 
         LuxSaveToRoomRow(rooms = uiState.rooms, onSaveToRoom = onSaveToRoom)
-
-        uiState.feedbackMessage?.let { msg ->
-            Text(
-                text = msg,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
     }
 }
 
