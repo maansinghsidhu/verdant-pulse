@@ -50,18 +50,13 @@ else
 fi
 
 # Collect all takeScreenshot PNGs from Maestro output directories, CWD, and ~/.maestro
-for search_dir in maestro-artifacts/raw maestro-artifacts/debug "$HOME/.maestro" .maestro .; do
+for search_dir in maestro-artifacts/raw maestro-artifacts/debug "$HOME/.maestro"; do
   if [ -d "$search_dir" ]; then
-    find "$search_dir" -type f -name '*.png' \
-      -not -path './maestro-artifacts/buttons/*' \
-      -not -path './maestro-artifacts/i18n/*' \
-      -not -name '*_contact_sheet.png' \
-      -not -name 'final-screen.png' \
-      -exec cp -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
+    find "$search_dir" -type f -name '*.png' -exec cp -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
   fi
 done
-find . -maxdepth 1 -name '*.png' -exec rm -f {} \; || true
-find .maestro -maxdepth 1 -name '*.png' -exec rm -f {} \; || true
+find . -maxdepth 1 -type f -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
+find .maestro -maxdepth 1 -type f -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
 adb shell pkill -INT screenrecord || true

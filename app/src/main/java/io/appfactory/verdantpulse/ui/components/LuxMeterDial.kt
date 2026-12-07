@@ -196,7 +196,7 @@ private fun LuxDialCenterReadout(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(top = 84.dp),
+        modifier = Modifier.padding(top = 136.dp),
     ) {
         Text(
             text = primaryText,

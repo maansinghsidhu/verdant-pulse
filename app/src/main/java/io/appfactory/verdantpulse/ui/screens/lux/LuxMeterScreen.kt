@@ -1,8 +1,9 @@
 package io.appfactory.verdantpulse.ui.screens.lux
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -208,11 +208,12 @@ private fun LuxControlCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LuxPresetChipsRow(uiState: LuxMeterUiState, onSimulateLux: (Float?) -> Unit) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         FilterChip(
             selected = !uiState.isSimulated,
@@ -247,6 +248,7 @@ private fun LuxPresetChipsRow(uiState: LuxMeterUiState, onSimulateLux: (Float?) 
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LuxSaveToRoomRow(
     rooms: List<io.appfactory.verdantpulse.domain.model.RoomMicroclimate>,
@@ -254,9 +256,9 @@ private fun LuxSaveToRoomRow(
 ) {
     if (rooms.isEmpty()) return
     Text(stringResource(R.string.lux_save_to_room_label), style = MaterialTheme.typography.labelMedium)
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         rooms.forEach { room ->
             val displayRoom = BotanicalTextLocalizer.roomName(room.id, room.name)
