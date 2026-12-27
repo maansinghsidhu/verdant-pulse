@@ -41,6 +41,7 @@ data class AddPlantRequest(
     val customNotes: String = "",
 )
 
+@Suppress("LongParameterList")
 class ConservatoryRepository(
     private val plantDao: OwnedPlantDao,
     private val roomDao: RoomMicroclimateDao,

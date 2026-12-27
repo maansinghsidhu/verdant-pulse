@@ -611,7 +611,6 @@ fun CareSheetStudioPanel(
     onExportPdf: () -> Unit,
     onExportPng: () -> Unit,
 ) {
-    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HerbariumCard {
             Text(stringResource(R.string.studio_caresheet_title), style = MaterialTheme.typography.titleLarge)
@@ -620,10 +619,7 @@ fun CareSheetStudioPanel(
                 onValueChange = { onUpdateDraft(draft.copy(title = it)) },
                 label = { Text(stringResource(R.string.studio_caresheet_guide_title_label)) },
                 singleLine = true,
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .testTag("input_sitter_title"),
+                modifier = Modifier.fillMaxWidth().testTag("input_sitter_title"),
             )
             OutlinedTextField(
                 value = draft.dateRange,
@@ -638,47 +634,12 @@ fun CareSheetStudioPanel(
                 label = { Text(stringResource(R.string.studio_caresheet_instructions_label)) },
                 modifier = Modifier.fillMaxWidth().testTag("input_sitter_notes"),
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Button(
-                    onClick = onExportPdf,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_pdf"),
-                ) {
-                    Text(
-                        stringResource(R.string.studio_caresheet_export_pdf),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                OutlinedButton(
-                    onClick = onExportPng,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_png"),
-                ) {
-                    Text(
-                        stringResource(R.string.studio_caresheet_export_png),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (lastArtifact != null) {
-                    OutlinedButton(
-                        onClick = {
-                            ExternalIntentHelper.shareArtifact(context, lastArtifact, draft.title)
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("btn_share_caresheet"),
-                    ) {
-                        Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            stringResource(R.string.action_share),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
+            CareSheetActionsRow(
+                draftTitle = draft.title,
+                lastArtifact = lastArtifact,
+                onExportPdf = onExportPdf,
+                onExportPng = onExportPng,
+            )
             lastArtifact?.summary?.let { summary ->
                 Text(
                     text = summary,
@@ -699,6 +660,56 @@ fun CareSheetStudioPanel(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("care_sheet_markdown_preview"),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CareSheetActionsRow(
+    draftTitle: String,
+    lastArtifact: ExportedArtifact?,
+    onExportPdf: () -> Unit,
+    onExportPng: () -> Unit,
+) {
+    val context = LocalContext.current
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Button(
+            onClick = onExportPdf,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_pdf"),
+        ) {
+            Text(
+                stringResource(R.string.studio_caresheet_export_pdf),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        OutlinedButton(
+            onClick = onExportPng,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_png"),
+        ) {
+            Text(
+                stringResource(R.string.studio_caresheet_export_png),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (lastArtifact != null) {
+            OutlinedButton(
+                onClick = { ExternalIntentHelper.shareArtifact(context, lastArtifact, draftTitle) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_share_caresheet"),
+            ) {
+                Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    stringResource(R.string.action_share),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
