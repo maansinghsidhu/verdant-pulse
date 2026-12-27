@@ -158,8 +158,7 @@ object MicroclimateMatrixAnalyzer {
         "$problem — adjust window distance or add local pebble tray / grow light."
     }
 
-    private fun safeFootCandlesInt(value: Float): Int =
-        if (value.isFinite() && value >= 0f) value.roundToInt() else 0
+    private fun safeFootCandlesInt(value: Float): Int = if (value.isFinite() && value >= 0f) value.roundToInt() else 0
 
     private fun findBetterRoom(
         plant: OwnedPlant,
