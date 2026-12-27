@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -252,7 +253,7 @@ fun WaterRippleButton(
                 pulsing = true
                 onClick()
             },
-            modifier = modifier,
+            modifier = modifier.heightIn(min = 48.dp),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
             colors =
             ButtonDefaults.buttonColors(
@@ -268,7 +269,7 @@ fun WaterRippleButton(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 6.dp),
             )
@@ -389,7 +390,7 @@ fun PropagationComparisonPlate(
 private fun PropagationComparisonHeader(baseline: GrowthMilestoneEntry, latest: GrowthMilestoneEntry) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             text =
@@ -400,7 +401,7 @@ private fun PropagationComparisonHeader(baseline: GrowthMilestoneEntry, latest: 
             ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -413,7 +414,7 @@ private fun PropagationComparisonHeader(baseline: GrowthMilestoneEntry, latest: 
             ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

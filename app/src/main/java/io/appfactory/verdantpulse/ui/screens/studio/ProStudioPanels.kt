@@ -145,7 +145,7 @@ private fun PropagationProjectCard(item: PropagationWithProgress, onAddMilestone
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(item.project.title, style = MaterialTheme.typography.titleLarge)
                 Text(
                     text =
@@ -447,11 +447,17 @@ private fun localizedMicroclimateNote(
                     )
             }
         if (suggestedRoom != null && displaySuggestedRoomName != null) {
+            val safeSuggestedFc =
+                if (suggestedRoom.measuredFootCandles.isFinite() && suggestedRoom.measuredFootCandles >= 0f) {
+                    suggestedRoom.measuredFootCandles.roundToInt()
+                } else {
+                    0
+                }
             stringResource(
                 R.string.studio_matrix_move_hint,
                 problem,
                 displaySuggestedRoomName,
-                suggestedRoom.measuredFootCandles.roundToInt(),
+                safeSuggestedFc,
             )
         } else {
             stringResource(R.string.studio_matrix_adjust_hint, problem)
@@ -636,22 +642,40 @@ fun CareSheetStudioPanel(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Button(onClick = onExportPdf, modifier = Modifier.testTag("btn_export_pdf")) {
-                    Text(stringResource(R.string.studio_caresheet_export_pdf), maxLines = 1)
+                Button(
+                    onClick = onExportPdf,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_pdf"),
+                ) {
+                    Text(
+                        stringResource(R.string.studio_caresheet_export_pdf),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                OutlinedButton(onClick = onExportPng, modifier = Modifier.testTag("btn_export_png")) {
-                    Text(stringResource(R.string.studio_caresheet_export_png), maxLines = 1)
+                OutlinedButton(
+                    onClick = onExportPng,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_png"),
+                ) {
+                    Text(
+                        stringResource(R.string.studio_caresheet_export_png),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 if (lastArtifact != null) {
                     OutlinedButton(
                         onClick = {
                             ExternalIntentHelper.shareArtifact(context, lastArtifact, draft.title)
                         },
-                        modifier = Modifier.testTag("btn_share_caresheet"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("btn_share_caresheet"),
                     ) {
                         Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.action_share), maxLines = 1)
+                        Text(
+                            stringResource(R.string.action_share),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }

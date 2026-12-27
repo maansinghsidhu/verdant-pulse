@@ -28,6 +28,7 @@ import io.appfactory.verdantpulse.domain.model.SubstrateType
 import io.appfactory.verdantpulse.platform.AccountState
 import io.appfactory.verdantpulse.platform.AppTier
 import io.appfactory.verdantpulse.platform.AuthProviderKind
+import io.appfactory.verdantpulse.platform.BillingPlanOption
 import io.appfactory.verdantpulse.platform.DistributionInfo
 import io.appfactory.verdantpulse.ui.components.ExternalIntentHelper
 import io.appfactory.verdantpulse.ui.screens.care.CareQueueScreen
@@ -436,6 +437,24 @@ class VerdantComposeUiFlowTest {
         composeRule.onNodeWithTag("input_new_room_name").performScrollTo().performTextInput("Sun Porch")
         composeRule.onNodeWithTag("btn_add_room").performScrollTo().assertIsEnabled().performClick()
         assertEquals("Sun Porch", createdRoomName)
+    }
+
+    @Test
+    fun billingPlanOption_andMicroclimateAnalyzer_handlePlayIdsAndNonFiniteInput() {
+        assertEquals("verdantpulse_pro_monthly", BillingPlanOption.MONTHLY.id)
+        assertEquals("verdantpulse_pro_yearly", BillingPlanOption.YEARLY.id)
+        assertEquals("verdantpulse_pro_lifetime", BillingPlanOption.LIFETIME.id)
+        assertTrue(BillingPlanOption.MONTHLY.isSubscription)
+        assertTrue(BillingPlanOption.YEARLY.isSubscription)
+        assertEquals(false, BillingPlanOption.LIFETIME.isSubscription)
+
+        val rooms = StarterConservatoryData.starterRooms(1_750_000_000_000L).mapIndexed { index, room ->
+            if (index == 0) room.copy(measuredFootCandles = Float.NaN) else room
+        }
+        val plants = StarterConservatoryData.starterPlants(20_650L, 1_750_000_000_000L)
+        val matrix = MicroclimateMatrixAnalyzer.analyzeMatrix(plants, rooms, emptyMap())
+        assertEquals(plants.size, matrix.plantMatches.size)
+        assertTrue(matrix.overallHarmonyPercent in 0..100)
     }
 
     private fun sampleSpeciesList(): List<PlantSpecies> = listOf(

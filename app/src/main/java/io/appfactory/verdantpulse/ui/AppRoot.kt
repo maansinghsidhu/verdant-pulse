@@ -31,6 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -81,6 +84,18 @@ fun AppRoot(
     val settingsVm: SettingsViewModel = viewModel(factory = factory)
 
     val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, settingsState.isBillingLive) {
+        if (!settingsState.isBillingLive) return@DisposableEffect onDispose {}
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    settingsVm.refreshBilling()
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val startDestination =
         VerdantTab.entries.firstOrNull { it.route == initialTabRoute }?.route ?: VerdantTab.CARE.route
     val navController = rememberNavController()
@@ -329,10 +344,16 @@ private fun NavGraphBuilder.addSettingsAndAccountRoutes(
     }
     composable(VerdantRoutes.SUBSCRIPTION) {
         val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
+        LaunchedEffect(settingsState.isBillingLive) {
+            if (settingsState.isBillingLive) {
+                settingsVm.refreshBilling()
+            }
+        }
         SubscriptionScreen(
             uiState = settingsState,
             onBack = { navController.popBackStack() },
-            onUpgradeSelected = { settingsVm.setProPreviewEnabled(true) },
+            onSelectPlan = settingsVm::selectBillingPlan,
+            onUpgradePlan = settingsVm::upgradePlan,
             onRestorePurchases = settingsVm::restorePurchases,
             onShowMessage = settingsVm::showStatus,
         )

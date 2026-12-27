@@ -16,6 +16,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -104,6 +105,9 @@ class LuxMeterViewModel(private val container: AppContainer) : ViewModel() {
                 rooms = rooms,
                 feedbackMessage = message,
             )
+        }.catch { err ->
+            if (err is CancellationException) throw err
+            emit(LuxMeterUiState(hasHardwareSensor = container.luxSensorSource.hasHardwareSensor))
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),

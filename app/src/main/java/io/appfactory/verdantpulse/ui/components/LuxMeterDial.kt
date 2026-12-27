@@ -82,7 +82,7 @@ fun LuxMeterDial(
 
     Box(
         modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.TopCenter,
     ) {
         Canvas(modifier = Modifier.size(250.dp)) {
             drawLuxDialArcs(trackBg = trackBg)
@@ -196,13 +196,13 @@ private fun LuxDialCenterReadout(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(top = 136.dp),
+        modifier = Modifier.padding(top = 136.dp, start = 16.dp, end = 16.dp),
     ) {
         Text(
             text = primaryText,
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.testTag("lux_fc_readout"),
         )
@@ -210,7 +210,7 @@ private fun LuxDialCenterReadout(
             text = secondaryText,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -228,7 +228,7 @@ private fun LuxDialCenterReadout(
                 },
                 style = MaterialTheme.typography.labelLarge,
                 color = zoneColor,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier =
                 Modifier

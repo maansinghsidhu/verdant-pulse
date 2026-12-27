@@ -48,6 +48,7 @@ class ConservatoryRepository(
     private val preferencesRepository: UserPreferencesRepository,
     private val clockEpochDay: () -> Long = { LocalDate.now().toEpochDay() },
     private val clockMillis: () -> Long = { System.currentTimeMillis() },
+    private val runInTransaction: suspend (suspend () -> Unit) -> Unit = { block -> block() },
 ) {
     val plants: Flow<List<OwnedPlant>> =
         plantDao.observeAll().map { entities -> entities.map { it.toDomain() } }
@@ -72,12 +73,14 @@ class ConservatoryRepository(
     private suspend fun seedConservatory() {
         val today = clockEpochDay()
         val now = clockMillis()
-        if (roomDao.count() == 0) {
-            roomDao.upsertAll(StarterConservatoryData.starterRooms(now).map { it.toEntity() })
-        }
-        if (plantDao.count() == 0) {
-            plantDao.upsertAll(StarterConservatoryData.starterPlants(today, now).map { it.toEntity() })
-            careLogDao.insertAll(StarterConservatoryData.starterCareLogs(today, now).map { it.toEntity() })
+        runInTransaction {
+            if (roomDao.count() == 0) {
+                roomDao.upsertAll(StarterConservatoryData.starterRooms(now).map { it.toEntity() })
+            }
+            if (plantDao.count() == 0) {
+                plantDao.upsertAll(StarterConservatoryData.starterPlants(today, now).map { it.toEntity() })
+                careLogDao.insertAll(StarterConservatoryData.starterCareLogs(today, now).map { it.toEntity() })
+            }
         }
         preferencesRepository.markStarterSeeded(true)
     }
@@ -151,7 +154,10 @@ class ConservatoryRepository(
 
     suspend fun deletePlant(plantId: String) {
         withContext(Dispatchers.IO) {
-            plantDao.deleteById(plantId)
+            runInTransaction {
+                careLogDao.deleteForPlant(plantId)
+                plantDao.deleteById(plantId)
+            }
         }
     }
 }

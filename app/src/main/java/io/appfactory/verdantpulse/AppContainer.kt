@@ -1,6 +1,7 @@
 package io.appfactory.verdantpulse
 
 import android.content.Context
+import androidx.room.withTransaction
 import io.appfactory.verdantpulse.data.export.CareSheetExporter
 import io.appfactory.verdantpulse.data.local.VerdantPulseDatabase
 import io.appfactory.verdantpulse.data.prefs.UserPreferencesRepository
@@ -16,9 +17,9 @@ import io.appfactory.verdantpulse.platform.AccountAuthFactory
 import io.appfactory.verdantpulse.platform.AccountAuthRepository
 import io.appfactory.verdantpulse.platform.CloudSyncFactory
 import io.appfactory.verdantpulse.platform.CloudSyncRepository
+import io.appfactory.verdantpulse.platform.EntitlementFactory
 import io.appfactory.verdantpulse.platform.EntitlementRepository
 import io.appfactory.verdantpulse.platform.InAppReviewHelper
-import io.appfactory.verdantpulse.platform.LocalPreviewEntitlementRepository
 import io.appfactory.verdantpulse.platform.PlatformInAppReviewHelper
 
 class AppContainer(
@@ -35,7 +36,7 @@ class AppContainer(
         userPreferencesRepositoryOverride ?: UserPreferencesRepository(appContext)
     }
     val entitlementRepository: EntitlementRepository by lazy {
-        entitlementRepositoryOverride ?: LocalPreviewEntitlementRepository(appContext)
+        entitlementRepositoryOverride ?: EntitlementFactory.create(appContext)
     }
     val accountAuthRepository: AccountAuthRepository by lazy {
         accountAuthRepositoryOverride ?: AccountAuthFactory.create(appContext)
@@ -60,6 +61,7 @@ class AppContainer(
             roomDao = database.roomMicroclimateDao(),
             careLogDao = database.careLogDao(),
             preferencesRepository = userPreferencesRepository,
+            runInTransaction = { block -> database.withTransaction { block() } },
         )
     }
 
@@ -67,6 +69,7 @@ class AppContainer(
         CareActionRepository(
             plantDao = database.ownedPlantDao(),
             careLogDao = database.careLogDao(),
+            runInTransaction = { block -> database.withTransaction { block() } },
         )
     }
 
@@ -74,6 +77,7 @@ class AppContainer(
         PropagationRepository(
             projectDao = database.propagationProjectDao(),
             milestoneDao = database.growthMilestoneDao(),
+            runInTransaction = { block -> database.withTransaction { block() } },
         )
     }
 

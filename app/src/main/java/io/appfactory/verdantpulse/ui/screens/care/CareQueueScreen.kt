@@ -220,7 +220,8 @@ private fun CareHeaderSection(uiState: ConservatoryUiState) {
                     text = stringResource(R.string.care_due_count_format, uiState.dueCount),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    maxLines = 1,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     modifier =
                     Modifier
                         .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -368,7 +369,8 @@ private fun PlantCareActionsRow(
                 Text(
                     text = stringResource(R.string.care_action_snooze_2d),
                     style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (mistingEnabled) {
@@ -382,7 +384,8 @@ private fun PlantCareActionsRow(
                         stringResource(
                             if (mistingDueToday) R.string.care_action_mist_now else R.string.care_action_mist,
                         ),
-                        maxLines = 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -420,17 +423,23 @@ private fun EmptyConservatoryCard(onAddClick: () -> Unit, onRestoreClick: () -> 
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(onClick = onAddClick, modifier = Modifier.testTag("btn_empty_add_plant")) {
+            Button(
+                onClick = onAddClick,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_empty_add_plant"),
+            ) {
                 Text(
                     text = stringResource(R.string.care_empty_add_first),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            OutlinedButton(onClick = onRestoreClick, modifier = Modifier.testTag("btn_empty_restore_sample")) {
+            OutlinedButton(
+                onClick = onRestoreClick,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_empty_restore_sample"),
+            ) {
                 Text(
                     text = stringResource(R.string.care_empty_restore_sample),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

@@ -45,6 +45,7 @@ class LuxMeterSampleAccumulator(private val windowSize: Int = 6) {
     private var minRaw = Float.POSITIVE_INFINITY
     private var maxRaw = 0f
 
+    @Synchronized
     fun record(rawLux: Float, calibrationFactor: Float = 1.0f): LuxSampleSnapshot {
         val safeRaw = if (rawLux.isFinite() && rawLux >= 0f) rawLux else 0f
         val safeFactor = if (calibrationFactor.isFinite()) calibrationFactor else 1.0f
@@ -72,6 +73,7 @@ class LuxMeterSampleAccumulator(private val windowSize: Int = 6) {
         )
     }
 
+    @Synchronized
     fun reset() {
         recentCalibrated.clear()
         minRaw = Float.POSITIVE_INFINITY

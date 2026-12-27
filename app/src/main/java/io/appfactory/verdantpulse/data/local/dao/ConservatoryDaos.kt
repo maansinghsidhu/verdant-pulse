@@ -55,6 +55,9 @@ interface CareLogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(entries: List<CareLogEntity>)
 
+    @Query("DELETE FROM care_logs WHERE plantId = :plantId")
+    suspend fun deleteForPlant(plantId: String)
+
     @Query("DELETE FROM care_logs")
     suspend fun deleteAll()
 }

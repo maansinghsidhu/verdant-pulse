@@ -32,18 +32,20 @@ class BackupRepository(
     suspend fun exportBackupJson(): String = exportBackupWithCount().first
 
     suspend fun exportBackupWithCount(): Pair<String, Int> = withContext(Dispatchers.IO) {
-        val plants = database.ownedPlantDao().getAllSnapshot().map { it.toDomain() }
-        val payload =
-            VerdantPulseBackup(
-                schemaVersion = CURRENT_SCHEMA_VERSION,
-                exportedAtEpochMillis = clockMillis(),
-                plants = plants,
-                rooms = database.roomMicroclimateDao().getAllSnapshot().map { it.toDomain() },
-                careLogs = database.careLogDao().getAllSnapshot().map { it.toDomain() },
-                propagations = database.propagationProjectDao().getAllSnapshot().map { it.toDomain() },
-                milestones = database.growthMilestoneDao().getAllSnapshot().map { it.toDomain() },
-            )
-        json.encodeToString(payload) to plants.size
+        database.withTransaction {
+            val plants = database.ownedPlantDao().getAllSnapshot().map { it.toDomain() }
+            val payload =
+                VerdantPulseBackup(
+                    schemaVersion = CURRENT_SCHEMA_VERSION,
+                    exportedAtEpochMillis = clockMillis(),
+                    plants = plants,
+                    rooms = database.roomMicroclimateDao().getAllSnapshot().map { it.toDomain() },
+                    careLogs = database.careLogDao().getAllSnapshot().map { it.toDomain() },
+                    propagations = database.propagationProjectDao().getAllSnapshot().map { it.toDomain() },
+                    milestones = database.growthMilestoneDao().getAllSnapshot().map { it.toDomain() },
+                )
+            json.encodeToString(payload) to plants.size
+        }
     }
 
     suspend fun restoreBackupJson(rawJson: String, replaceExisting: Boolean = true): Result<VerdantPulseBackup> =
@@ -129,9 +131,14 @@ class BackupRepository(
             fertilizerCycleDays = plant.fertilizerCycleDays.coerceIn(7, 180),
             npkRatioHint = plant.npkRatioHint.trim().take(40),
             repotCycleMonths = plant.repotCycleMonths.coerceIn(3, 60),
+            lastWateredEpochDay = clampEpochDay(plant.lastWateredEpochDay),
+            lastMistedEpochDay = plant.lastMistedEpochDay?.let(::clampEpochDay),
+            lastFertilizedEpochDay = clampEpochDay(plant.lastFertilizedEpochDay),
+            lastRepottedEpochDay = clampEpochDay(plant.lastRepottedEpochDay),
+            snoozedUntilEpochDay = plant.snoozedUntilEpochDay?.let(::clampEpochDay),
             soilDrynessRule = plant.soilDrynessRule.trim().take(120),
             customNotes = plant.customNotes.trim().take(1_000),
-            photoUri = plant.photoUri?.trim()?.takeIf { it.isNotEmpty() }?.take(512),
+            photoUri = sanitizeSafeMediaUri(plant.photoUri),
             createdAtEpochMillis = plant.createdAtEpochMillis.coerceAtLeast(0L),
         )
     }
@@ -146,6 +153,7 @@ class BackupRepository(
             plantId = plantId.take(MAX_ID_LEN),
             plantName = entry.plantName.trim().ifBlank { "Houseplant" }.take(MAX_NAME_LEN),
             timestampEpochMillis = entry.timestampEpochMillis.coerceAtLeast(0L),
+            epochDay = clampEpochDay(entry.epochDay),
             note = entry.note.trim().take(500),
         )
     }
@@ -158,6 +166,7 @@ class BackupRepository(
             plantId = project.plantId?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_ID_LEN),
             title = project.title.trim().ifBlank { "Cutting" }.take(MAX_NAME_LEN),
             speciesName = project.speciesName.trim().take(MAX_NAME_LEN),
+            startedEpochDay = clampEpochDay(project.startedEpochDay),
             targetRootLengthMm = project.targetRootLengthMm.coerceIn(15, 200),
             notes = project.notes.trim().take(1_000),
         )
@@ -171,11 +180,20 @@ class BackupRepository(
         return entry.copy(
             id = id.take(MAX_ID_LEN),
             projectId = projectId.take(MAX_ID_LEN),
+            recordedEpochDay = clampEpochDay(entry.recordedEpochDay),
             rootLengthMm = entry.rootLengthMm.coerceIn(0, 1_000),
             leafCount = entry.leafCount.coerceIn(0, 500),
-            photoUri = entry.photoUri?.trim()?.takeIf { it.isNotEmpty() }?.take(512),
+            photoUri = sanitizeSafeMediaUri(entry.photoUri),
             caption = entry.caption.trim().take(240),
         )
+    }
+
+    private fun clampEpochDay(epochDay: Long): Long = epochDay.coerceIn(MIN_EPOCH_DAY, MAX_EPOCH_DAY)
+
+    private fun sanitizeSafeMediaUri(raw: String?): String? {
+        val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() }?.take(512) ?: return null
+        val lower = trimmed.lowercase()
+        return trimmed.takeIf { lower.startsWith("content://") || lower.startsWith("file://") }
     }
 
     private fun sanitizeFiniteNonNegative(value: Float, max: Float): Float =
@@ -191,5 +209,7 @@ class BackupRepository(
         private const val MAX_LUX = 200_000f
         private const val MAX_ID_LEN = 128
         private const val MAX_NAME_LEN = 80
+        private const val MIN_EPOCH_DAY = -100_000L
+        private const val MAX_EPOCH_DAY = 100_000L
     }
 }

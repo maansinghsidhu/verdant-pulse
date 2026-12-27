@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -182,13 +184,13 @@ private fun AuthContentBody(
             )
             OutlinedButton(
                 onClick = onContinueOffline,
-                modifier = Modifier.fillMaxWidth().testTag("btn_auth_continue_offline"),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_auth_continue_offline"),
             ) {
                 Icon(Icons.Outlined.CloudOff, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(
                     stringResource(R.string.auth_continue_offline),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -237,7 +239,11 @@ private fun AuthFeedbackBanners(errorMessage: String?, resetMessage: String?, on
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_dismiss)) }
+                TextButton(
+                    onClick = onDismiss,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.action_dismiss)) }
             }
         }
     }
@@ -276,7 +282,7 @@ private fun GoogleAndEmailCard(
         Button(
             onClick = onGoogleClick,
             enabled = !authBusy,
-            modifier = Modifier.fillMaxWidth().testTag("btn_google_signin"),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_google_signin"),
         ) {
             if (authBusy) {
                 CircularProgressIndicator(
@@ -288,7 +294,7 @@ private fun GoogleAndEmailCard(
             }
             Text(
                 stringResource(R.string.auth_continue_google),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -412,14 +418,14 @@ private fun EmailPasswordFormFields(
     Button(
         onClick = onSubmit,
         enabled = canSubmit,
-        modifier = Modifier.fillMaxWidth().testTag("btn_email_auth_submit"),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_email_auth_submit"),
     ) {
         Text(
             text =
             stringResource(
                 if (isCreateAccount) R.string.auth_create_account else R.string.auth_sign_in_with_email,
             ),
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

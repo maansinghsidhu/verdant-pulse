@@ -46,6 +46,7 @@ class PropagationRepository(
     private val projectDao: PropagationProjectDao,
     private val milestoneDao: GrowthMilestoneDao,
     private val clockEpochDay: () -> Long = { LocalDate.now().toEpochDay() },
+    private val runInTransaction: suspend (suspend () -> Unit) -> Unit = { block -> block() },
 ) {
     val propagationsWithProgress: Flow<List<PropagationWithProgress>> =
         combine(
@@ -67,12 +68,14 @@ class PropagationRepository(
 
     suspend fun ensureStarterPropagationIfEmpty() {
         withContext(Dispatchers.IO) {
-            if (projectDao.getAllSnapshot().isNotEmpty()) return@withContext
-            val today = clockEpochDay()
-            val starterProject = StarterConservatoryData.starterPropagationProject(today)
-            val starterMilestones = StarterConservatoryData.starterMilestones(today)
-            projectDao.upsert(starterProject.toEntity())
-            milestoneDao.upsertAll(starterMilestones.map { it.toEntity() })
+            runInTransaction {
+                if (projectDao.getAllSnapshot().isNotEmpty()) return@runInTransaction
+                val today = clockEpochDay()
+                val starterProject = StarterConservatoryData.starterPropagationProject(today)
+                val starterMilestones = StarterConservatoryData.starterMilestones(today)
+                projectDao.upsert(starterProject.toEntity())
+                milestoneDao.upsertAll(starterMilestones.map { it.toEntity() })
+            }
         }
     }
 
@@ -104,41 +107,48 @@ class PropagationRepository(
                 snapshotSeed = projectId.hashCode(),
                 caption = "Cutting logged in ${request.medium.label}.",
             )
-        projectDao.upsert(project.toEntity())
-        milestoneDao.upsert(initialMilestone.toEntity())
+        runInTransaction {
+            projectDao.upsert(project.toEntity())
+            milestoneDao.upsert(initialMilestone.toEntity())
+        }
         project
     }
 
     suspend fun addMilestone(request: AddMilestoneRequest) {
         withContext(Dispatchers.IO) {
-            val today = clockEpochDay()
-            val project = projectDao.getAllSnapshot().firstOrNull { it.id == request.projectId } ?: return@withContext
-            val milestone =
-                GrowthMilestoneEntry(
-                    id = "ms-${UUID.randomUUID()}",
-                    projectId = request.projectId,
-                    recordedEpochDay = today,
-                    stage = request.stage,
-                    rootLengthMm = request.rootLengthMm.coerceAtLeast(0),
-                    leafCount = request.leafCount.coerceAtLeast(0),
-                    photoUri = request.photoUri,
-                    snapshotSeed = (request.projectId + today + request.rootLengthMm).hashCode(),
-                    caption = request.caption.trim().ifBlank { request.stage.label },
+            runInTransaction {
+                val today = clockEpochDay()
+                val project = projectDao.getAllSnapshot().firstOrNull { it.id == request.projectId }
+                    ?: return@runInTransaction
+                val milestone =
+                    GrowthMilestoneEntry(
+                        id = "ms-${UUID.randomUUID()}",
+                        projectId = request.projectId,
+                        recordedEpochDay = today,
+                        stage = request.stage,
+                        rootLengthMm = request.rootLengthMm.coerceAtLeast(0),
+                        leafCount = request.leafCount.coerceAtLeast(0),
+                        photoUri = request.photoUri,
+                        snapshotSeed = (request.projectId + today + request.rootLengthMm).hashCode(),
+                        caption = request.caption.trim().ifBlank { request.stage.label },
+                    )
+                milestoneDao.upsert(milestone.toEntity())
+                projectDao.upsert(
+                    project.copy(
+                        currentStage = request.stage,
+                        isCompleted = request.stage == PropagationStage.POTTED_UP,
+                    ),
                 )
-            milestoneDao.upsert(milestone.toEntity())
-            projectDao.upsert(
-                project.copy(
-                    currentStage = request.stage,
-                    isCompleted = request.stage == PropagationStage.POTTED_UP,
-                ),
-            )
+            }
         }
     }
 
     suspend fun deleteProject(projectId: String) {
         withContext(Dispatchers.IO) {
-            milestoneDao.deleteForProject(projectId)
-            projectDao.deleteById(projectId)
+            runInTransaction {
+                milestoneDao.deleteForProject(projectId)
+                projectDao.deleteById(projectId)
+            }
         }
     }
 }

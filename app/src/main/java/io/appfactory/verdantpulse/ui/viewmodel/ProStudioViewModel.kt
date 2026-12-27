@@ -28,6 +28,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -66,6 +67,7 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
         )
     private val lastArtifact = MutableStateFlow<ExportedArtifact?>(null)
     private val feedback = MutableStateFlow<String?>(null)
+    private val inFlightKeys = mutableSetOf<String>()
 
     private val careSheetLabels: CareSheetLabels
         get() = CareSheetLabels(
@@ -152,6 +154,9 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
                 lastArtifact = meta.artifact,
                 feedbackMessage = meta.msg,
             )
+        }.catch { err ->
+            if (err is CancellationException) throw err
+            emit(ProStudioUiState(feedbackMessage = appContext.getString(R.string.studio_error_export)))
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
@@ -159,21 +164,24 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
         )
 
     fun unlockProPreview() {
-        launchMutation(appContext.getString(R.string.studio_error_pro_unlock)) {
+        launchMutation("unlock_pro", appContext.getString(R.string.studio_error_pro_unlock)) {
             container.entitlementRepository.setPreviewTier(AppTier.PRO)
             feedback.value = appContext.getString(R.string.studio_feedback_pro_unlocked)
         }
     }
 
     fun createPropagation(request: CreatePropagationRequest) {
-        launchMutation(appContext.getString(R.string.studio_error_prop_start)) {
+        launchMutation("create_prop", appContext.getString(R.string.studio_error_prop_start)) {
             val created = container.propagationRepository.createProject(request)
             feedback.value = appContext.getString(R.string.studio_feedback_prop_started, created.title)
         }
     }
 
     fun addMilestone(request: AddMilestoneRequest) {
-        launchMutation(appContext.getString(R.string.studio_error_milestone)) {
+        launchMutation(
+            "milestone:${request.projectId}:${request.stage.name}",
+            appContext.getString(R.string.studio_error_milestone),
+        ) {
             container.propagationRepository.addMilestone(request)
             val stageLabel = appContext.getString(request.stage.labelRes)
             feedback.value =
@@ -182,21 +190,21 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun markFertilized(plantId: String, plantName: String) {
-        launchMutation(appContext.getString(R.string.studio_error_fed, plantName)) {
+        launchMutation("fert:$plantId", appContext.getString(R.string.studio_error_fed, plantName)) {
             container.careActionRepository.markFertilized(plantId)
             feedback.value = appContext.getString(R.string.studio_feedback_fed, plantName)
         }
     }
 
     fun markRepotted(plantId: String, plantName: String) {
-        launchMutation(appContext.getString(R.string.studio_error_repotted, plantName)) {
+        launchMutation("repot:$plantId", appContext.getString(R.string.studio_error_repotted, plantName)) {
             container.careActionRepository.markRepotted(RepotPlantRequest(plantId = plantId))
             feedback.value = appContext.getString(R.string.studio_feedback_repotted, plantName)
         }
     }
 
     fun relocatePlantToRoom(plantId: String, targetRoom: RoomMicroclimate) {
-        launchMutation(appContext.getString(R.string.studio_error_moved, targetRoom.name)) {
+        launchMutation("relocate:$plantId", appContext.getString(R.string.studio_error_moved, targetRoom.name)) {
             val plant =
                 uiState.value.nutrientItems.firstOrNull { it.plant.id == plantId }?.plant ?: return@launchMutation
             container.conservatoryRepository.updatePlant(
@@ -207,7 +215,7 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun upsertRoom(request: UpsertRoomRequest) {
-        launchMutation(appContext.getString(R.string.studio_error_room_save, request.name)) {
+        launchMutation("upsert_room", appContext.getString(R.string.studio_error_room_save, request.name)) {
             val room = container.roomRepository.upsertRoom(request)
             feedback.value = appContext.getString(R.string.studio_feedback_room_saved, room.name)
         }
@@ -219,7 +227,7 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
 
     fun exportCareSheet(asPdf: Boolean) {
         val sheet = uiState.value.careSheetPreview ?: return
-        launchMutation(appContext.getString(R.string.studio_error_export)) {
+        launchMutation("export_caresheet:$asPdf", appContext.getString(R.string.studio_error_export)) {
             val result =
                 if (asPdf) {
                     container.careSheetExporter.exportCareSheetPdf(sheet)
@@ -236,7 +244,8 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    private fun launchMutation(errorMessage: String, block: suspend () -> Unit) {
+    private fun launchMutation(key: String, errorMessage: String, block: suspend () -> Unit) {
+        if (!inFlightKeys.add(key)) return
         viewModelScope.launch {
             try {
                 block()
@@ -244,6 +253,8 @@ class ProStudioViewModel(private val container: AppContainer) : ViewModel() {
                 throw e
             } catch (_: Throwable) {
                 feedback.value = errorMessage
+            } finally {
+                inFlightKeys.remove(key)
             }
         }
     }

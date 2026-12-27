@@ -39,7 +39,7 @@ class AndroidLuxSensorSource(context: Context) : LuxSensorSource {
                     object : SensorEventListener {
                         override fun onSensorChanged(event: SensorEvent?) {
                             val lux = event?.values?.firstOrNull() ?: return
-                            if (lux >= 0f) {
+                            if (lux.isFinite() && lux >= 0f) {
                                 trySend(lux)
                             }
                         }
@@ -67,7 +67,7 @@ class AndroidLuxSensorSource(context: Context) : LuxSensorSource {
             if (overrideLux != null) {
                 flowOf(
                     LuxSensorReading(
-                        rawLux = overrideLux.coerceAtLeast(0f),
+                        rawLux = sanitizeLux(overrideLux),
                         isSimulated = true,
                         hasHardwareSensor = hasHardwareSensor,
                         timestampMillis = System.currentTimeMillis(),
@@ -76,7 +76,7 @@ class AndroidLuxSensorSource(context: Context) : LuxSensorSource {
             } else {
                 hardwareOrFallbackFlow.map { liveLux ->
                     LuxSensorReading(
-                        rawLux = liveLux.coerceAtLeast(0f),
+                        rawLux = sanitizeLux(liveLux),
                         isSimulated = !hasHardwareSensor,
                         hasHardwareSensor = hasHardwareSensor,
                         timestampMillis = System.currentTimeMillis(),
@@ -86,8 +86,10 @@ class AndroidLuxSensorSource(context: Context) : LuxSensorSource {
         }
 
     override fun setSimulatedLux(lux: Float?) {
-        simulatedLux.value = lux?.coerceAtLeast(0f)
+        simulatedLux.value = lux?.takeIf { it.isFinite() }?.coerceAtLeast(0f)
     }
+
+    private fun sanitizeLux(value: Float): Float = if (value.isFinite() && value >= 0f) value else 0f
 
     private companion object {
         const val DEFAULT_INDOOR_LUX = 2_850f

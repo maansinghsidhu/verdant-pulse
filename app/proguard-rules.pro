@@ -39,3 +39,14 @@
 
 # Coroutines
 -dontwarn kotlinx.coroutines.debug.**
+
+# Firebase / Play Billing / Guava R8 guards
+-dontwarn com.google.firebase.**
+-dontwarn com.google.android.gms.**
+-dontwarn com.android.billingclient.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**
+-dontwarn javax.lang.model.**
+-dontwarn com.google.auto.value.**
+-dontwarn autovalue.shaded.**

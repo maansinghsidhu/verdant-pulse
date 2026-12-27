@@ -18,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -39,6 +40,7 @@ data class ConservatoryUiState(
 class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
     private val appContext = container.appContext
     private val bannerMessage = MutableStateFlow<String?>(null)
+    private val inFlightKeys = mutableSetOf<String>()
 
     init {
         viewModelScope.launch {
@@ -89,6 +91,9 @@ class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
                 tier = tier,
                 bannerMessage = message,
             )
+        }.catch { err ->
+            if (err is CancellationException) throw err
+            emit(ConservatoryUiState(isLoading = false, bannerMessage = appContext.getString(R.string.care_error_init)))
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
@@ -96,42 +101,42 @@ class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
         )
 
     fun markWatered(plantId: String, plantName: String) {
-        launchMutation(appContext.getString(R.string.care_error_water, plantName)) {
+        launchMutation("water:$plantId", appContext.getString(R.string.care_error_water, plantName)) {
             container.careActionRepository.markWatered(plantId)
             bannerMessage.value = appContext.getString(R.string.care_banner_watered, plantName)
         }
     }
 
     fun markMisted(plantId: String, plantName: String) {
-        launchMutation(appContext.getString(R.string.care_error_mist, plantName)) {
+        launchMutation("mist:$plantId", appContext.getString(R.string.care_error_mist, plantName)) {
             container.careActionRepository.markMisted(plantId)
             bannerMessage.value = appContext.getString(R.string.care_banner_misted, plantName)
         }
     }
 
     fun snoozePlant(plantId: String, plantName: String, days: Int = 2) {
-        launchMutation(appContext.getString(R.string.care_error_snooze, plantName)) {
+        launchMutation("snooze:$plantId", appContext.getString(R.string.care_error_snooze, plantName)) {
             container.careActionRepository.snoozePlant(plantId, days)
             bannerMessage.value = appContext.getString(R.string.care_banner_snoozed, plantName, days)
         }
     }
 
     fun addPlant(request: AddPlantRequest) {
-        launchMutation(appContext.getString(R.string.care_error_add)) {
+        launchMutation("add_plant", appContext.getString(R.string.care_error_add)) {
             val saved = container.conservatoryRepository.addPlantFromSpecies(request)
             bannerMessage.value = appContext.getString(R.string.care_banner_added, saved.nickname)
         }
     }
 
     fun deletePlant(plantId: String, plantName: String) {
-        launchMutation(appContext.getString(R.string.care_error_remove, plantName)) {
+        launchMutation("delete:$plantId", appContext.getString(R.string.care_error_remove, plantName)) {
             container.conservatoryRepository.deletePlant(plantId)
             bannerMessage.value = appContext.getString(R.string.care_banner_removed, plantName)
         }
     }
 
     fun restoreStarterSample() {
-        launchMutation(appContext.getString(R.string.care_error_restore)) {
+        launchMutation("restore_starter", appContext.getString(R.string.care_error_restore)) {
             container.conservatoryRepository.restoreStarterSample()
             bannerMessage.value = appContext.getString(R.string.care_banner_restored)
         }
@@ -141,7 +146,8 @@ class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
         bannerMessage.value = null
     }
 
-    private fun launchMutation(errorMessage: String, block: suspend () -> Unit) {
+    private fun launchMutation(key: String, errorMessage: String, block: suspend () -> Unit) {
+        if (!inFlightKeys.add(key)) return
         viewModelScope.launch {
             try {
                 block()
@@ -149,6 +155,8 @@ class ConservatoryViewModel(private val container: AppContainer) : ViewModel() {
                 throw e
             } catch (_: Throwable) {
                 bannerMessage.value = errorMessage
+            } finally {
+                inFlightKeys.remove(key)
             }
         }
     }

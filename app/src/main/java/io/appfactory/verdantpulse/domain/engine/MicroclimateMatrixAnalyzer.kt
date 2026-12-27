@@ -98,10 +98,10 @@ object MicroclimateMatrixAnalyzer {
             suggestedRoomId = betterRoom?.id,
             suggestedRoomName = betterRoom?.name,
             isUnmeasuredRoom = false,
-            roomFootCandles = room.measuredFootCandles.roundToInt(),
+            roomFootCandles = safeFootCandlesInt(room.measuredFootCandles),
             roomHumidityPercent = room.humidityPercent,
             plantIdealHumidityMin = plant.idealHumidityMin,
-            suggestedRoomFootCandles = betterRoom?.measuredFootCandles?.roundToInt(),
+            suggestedRoomFootCandles = betterRoom?.let { safeFootCandlesInt(it.measuredFootCandles) },
         )
     }
 
@@ -116,7 +116,7 @@ object MicroclimateMatrixAnalyzer {
             suggestedRoomId = allRooms.firstOrNull()?.id,
             suggestedRoomName = allRooms.firstOrNull()?.name,
             isUnmeasuredRoom = true,
-            suggestedRoomFootCandles = allRooms.firstOrNull()?.measuredFootCandles?.roundToInt(),
+            suggestedRoomFootCandles = allRooms.firstOrNull()?.let { safeFootCandlesInt(it.measuredFootCandles) },
         )
 
     private fun resolveLightFit(plant: OwnedPlant, footCandles: Float, species: PlantSpecies?): PlantLightFit =
@@ -140,7 +140,7 @@ object MicroclimateMatrixAnalyzer {
         plant: OwnedPlant,
         betterRoom: RoomMicroclimate?,
     ): String {
-        val fc = room.measuredFootCandles.roundToInt()
+        val fc = safeFootCandlesInt(room.measuredFootCandles)
         return when (status) {
             MicroclimateStatus.OPTIMAL -> "${room.name} ($fc fc, ${room.humidityPercent}% RH) is ideal."
             MicroclimateStatus.BORDERLINE -> "Manageable spot; watch leaf color and soil dry-down speed."
@@ -152,10 +152,14 @@ object MicroclimateMatrixAnalyzer {
     }
 
     private fun buildMoveHint(problem: String, betterRoom: RoomMicroclimate?): String = if (betterRoom != null) {
-        "$problem — move to ${betterRoom.name} (${betterRoom.measuredFootCandles.roundToInt()} fc)."
+        val betterFc = safeFootCandlesInt(betterRoom.measuredFootCandles)
+        "$problem — move to ${betterRoom.name} ($betterFc fc)."
     } else {
         "$problem — adjust window distance or add local pebble tray / grow light."
     }
+
+    private fun safeFootCandlesInt(value: Float): Int =
+        if (value.isFinite() && value >= 0f) value.roundToInt() else 0
 
     private fun findBetterRoom(
         plant: OwnedPlant,

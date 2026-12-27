@@ -12,6 +12,8 @@ import io.appfactory.verdantpulse.data.prefs.UserPreferences
 import io.appfactory.verdantpulse.domain.model.Season
 import io.appfactory.verdantpulse.platform.AccountState
 import io.appfactory.verdantpulse.platform.AppTier
+import io.appfactory.verdantpulse.platform.BillingCatalogState
+import io.appfactory.verdantpulse.platform.BillingPlanOption
 import io.appfactory.verdantpulse.platform.CloudSyncState
 import io.appfactory.verdantpulse.platform.DeleteAccountResult
 import io.appfactory.verdantpulse.platform.EntitlementSource
@@ -26,6 +28,8 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val tier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val selectedBillingPlan: BillingPlanOption = BillingPlanOption.YEARLY,
+    val billingCatalog: BillingCatalogState = BillingCatalogState(),
     val isBillingLive: Boolean = false,
     val preferences: UserPreferences = UserPreferences(),
     val accountState: AccountState = AccountState.SignedOut,
@@ -57,6 +61,14 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     private val appContext = container.appContext
     private val meta = MutableStateFlow(SettingsMetaState())
 
+    private val billingBundle =
+        combine(
+            container.entitlementRepository.selectedPlan,
+            container.entitlementRepository.billingCatalog,
+        ) { selectedPlan, billingCatalog ->
+            selectedPlan to billingCatalog
+        }
+
     private val platformBundle =
         combine(
             container.entitlementRepository.tier,
@@ -69,10 +81,12 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         }
 
     val uiState: StateFlow<SettingsUiState> =
-        combine(platformBundle, meta) { platform, m ->
+        combine(platformBundle, billingBundle, meta) { platform, (selectedPlan, billingCatalog), m ->
             SettingsUiState(
                 tier = platform.tier,
                 entitlementSource = platform.source,
+                selectedBillingPlan = selectedPlan,
+                billingCatalog = billingCatalog,
                 isBillingLive = container.entitlementRepository.isBillingLive,
                 preferences = platform.prefs,
                 accountState = platform.account,
@@ -113,17 +127,47 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun restorePurchases() {
+    fun selectBillingPlan(plan: BillingPlanOption) {
+        launchMutation(appContext.getString(R.string.settings_error_purchases)) {
+            container.entitlementRepository.selectPlan(plan)
+        }
+    }
+
+    fun refreshBilling() {
         launchMutation(appContext.getString(R.string.settings_error_purchases)) {
             container.entitlementRepository.refreshEntitlements()
-            val activeTier = container.entitlementRepository.tier.value
+        }
+    }
+
+    fun upgradePlan(plan: BillingPlanOption, activity: Activity?) {
+        launchMutation(appContext.getString(R.string.settings_error_purchases)) {
+            container.entitlementRepository
+                .purchaseOrPreviewUpgrade(plan, activity)
+                .onSuccess { activeTier ->
+                    if (activeTier == AppTier.PRO) {
+                        meta.value = meta.value.copy(status = appContext.getString(R.string.settings_status_pro_active))
+                    }
+                }.onFailure { err ->
+                    meta.value =
+                        meta.value.copy(
+                            status = err.message ?: appContext.getString(R.string.settings_error_purchases),
+                        )
+                }
+        }
+    }
+
+    fun restorePurchases() {
+        launchMutation(appContext.getString(R.string.settings_error_purchases)) {
+            val result = container.entitlementRepository.restorePurchases()
+            val activeTier = result.getOrElse { container.entitlementRepository.tier.value }
             val message =
-                if (activeTier == AppTier.PRO) {
-                    appContext.getString(R.string.settings_status_pro_active)
-                } else if (container.entitlementRepository.isBillingLive) {
-                    appContext.getString(R.string.settings_status_no_purchases)
-                } else {
-                    appContext.getString(R.string.settings_status_billing_inactive)
+                when {
+                    result.isFailure ->
+                        result.exceptionOrNull()?.message ?: appContext.getString(R.string.settings_error_purchases)
+                    activeTier == AppTier.PRO -> appContext.getString(R.string.settings_status_pro_active)
+                    container.entitlementRepository.isBillingLive ->
+                        appContext.getString(R.string.settings_status_no_purchases)
+                    else -> appContext.getString(R.string.settings_status_billing_inactive)
                 }
             meta.value = meta.value.copy(status = message)
         }
