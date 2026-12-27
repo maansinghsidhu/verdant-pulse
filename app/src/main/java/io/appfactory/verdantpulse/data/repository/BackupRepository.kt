@@ -133,7 +133,7 @@ class BackupRepository(
             repotCycleMonths = plant.repotCycleMonths.coerceIn(3, 60),
             lastWateredEpochDay = clampEpochDay(plant.lastWateredEpochDay),
             lastMistedEpochDay = plant.lastMistedEpochDay?.let(::clampEpochDay),
-            lastFertilizedEpochDay = clampEpochDay(plant.lastFertilizedEpochDay),
+            lastFertilizedEpochDay = plant.lastFertilizedEpochDay?.let(::clampEpochDay),
             lastRepottedEpochDay = clampEpochDay(plant.lastRepottedEpochDay),
             snoozedUntilEpochDay = plant.snoozedUntilEpochDay?.let(::clampEpochDay),
             soilDrynessRule = plant.soilDrynessRule.trim().take(120),
